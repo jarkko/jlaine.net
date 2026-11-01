@@ -1,6 +1,6 @@
 # Step 2 interviews: coaches and players
 
-Owner reaches both groups himself (2026-11-01): coaches through the club coaches' WhatsApp group, boys in person at practice. No data about the boys is stored: Jarkko writes down what he saw and heard, without names. Answers go into `brief.md` (Jobs, Scenes, Assumptions A1–A3) with the source `coach interview` or `player interview` and the date.
+Jarkko contacts both groups directly (2026-11-01): coaches through the club coaches' WhatsApp group, boys in person at practice. No data about the boys is stored: Jarkko writes down what he saw and heard, without names. Answers go into `brief.md` (Jobs, Scenes, Assumptions A1–A3) with the source `coach interview` or `player interview` and the date.
 
 ## Coaches (WhatsApp, async)
 
