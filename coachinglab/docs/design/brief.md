@@ -34,6 +34,8 @@ Three uses (owner, interview 2026-11-01; moments still to be filled in):
 
 <!-- How much this is worth building before it is reshaped or stopped (Shape Up). Time, not scope. -->
 
+No hard deadline (owner, interview 2026-11-01). Scope follows the research. Work agile: get thin slices in front of real coaches and players early, and reassess after each round of real use.
+
 ## Non-goals and no-gos
 
 <!-- What this product will not do, and what it must never do. A no-go is a line that is never crossed. -->
