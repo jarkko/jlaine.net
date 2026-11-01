@@ -30,6 +30,12 @@ Three uses (owner, interview 2026-11-01; moments still to be filled in):
 
 <!-- Observable signals, each with how it is measured and the target. -->
 
+Proposed by the agent from `playbook/research/pedagogy-rotation-teaching.md`; not yet agreed with the owner:
+
+- Transfer: a player finds their own receive spot, on court, in a rotation they were not drilled on, and explains it with a principle (pairs, order, overlap) rather than a remembered picture. Measured with the at-practice check in `interviews.md`, before and after a few weeks of use.
+- Coaches: a coach who used the coach mode can teach a rotation back to a novice (teach-back), judged by the owner.
+- Use: players come back for several short sessions; a single session is known to do almost nothing (Clark et al. 2016, in `youth-media-use.md`).
+
 ## Appetite
 
 <!-- How much this is worth building before it is reshaped or stopped (Shape Up). Time, not scope. -->
