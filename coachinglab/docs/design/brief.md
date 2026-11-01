@@ -10,7 +10,7 @@ Status: draft · 2026-11-01 · owner: Jarkko Laine. Evidence and hypotheses are 
 
 Today, when a player is in the wrong spot in serve receive, the coach "just basically verbally or physically guided them to the right spot" (owner, interview 2026-11-01). The moment was in a match, with U13 and U15 boys who had just started playing 6v6. Guiding them in the moment does not make it stick: "they need to practice it for it to stick, but practice needs supporting tools, especially in cases where the coaches don't have long volleyball experience themselves" (owner, interview 2026-11-01). Experienced coaches have the same gap: "it's different to know it by heart than to be able to teach it to novices" (owner, interview 2026-11-01).
 
-The common workaround makes it worse: coaches "print out these charts and then look at and show them to players as such". The owner wants the principles taught first: the couple-positions, who goes before and after you in the rotation, the general rules. "The serve receive charts are just a function of that and potential goals (like do you want the opposite to attack from p2 in s1, or is it ok they attack from 4 and the OH from 2 in that rotation)" (owner, interview 2026-11-01).
+The common workaround makes it worse: coaches "print out these charts and then look at and show them to players as such". The owner wants the principles taught first: the couple-positions, who goes before and after you in the rotation, the general rules. "The serve receive charts are just a function of that and potential goals (like do you want the opposite to attack from p2 in s1, or is it ok they attack from 4 and the OH from 2 in that rotation)" (owner, interview 2026-11-01). Charts still matter: "they can be very important for the coaches to consult" (owner, interview 2026-11-01).
 
 ## Who and when
 
@@ -38,8 +38,7 @@ Three uses (owner, interview 2026-11-01; moments still to be filled in):
 
 <!-- What this product will not do, and what it must never do. A no-go is a line that is never crossed. -->
 
-- No-go: a serve-receive chart is never shown as a picture to memorise without the principles and the goal that produce it. Charts are derived from the rules and the team's goals, not stored as the source.
-- Non-goal: a printable chart library.
+- No-go: charts are never the only way the tool teaches players. Every chart can be traced back to the principles and the goal that produce it; charts are derived from the rules and the team's goals, not stored as the source.
 
 ## Jobs
 
