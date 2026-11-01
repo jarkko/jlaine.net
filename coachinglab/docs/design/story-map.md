@@ -59,7 +59,7 @@ Every option shares the same core: the overlap engine (feet, pairs and rows, lev
 
 - **Option A (player first):** activity 5 "where do I stand", on that core. Tested with the boys at practice.
 - **Option B (coach first):** activities 1–2 "why here" and "break it", on that core. Tested with the coaches' WhatsApp group.
-- **Option C (both, thin):** "why here" for coaches and "where do I stand" for players on the same six rotations; no streaks, levels, alternatives or goals yet. Tested with both groups.
+- **Option C (both, thin) ← walking skeleton, chosen (D2):** "why here" for coaches and "where do I stand" for players on the same six rotations; no streaks, levels, alternatives or goals yet. Tested with both groups.
 - **Later slices:** the foundations explorer (activity 1), charts with alternatives and receiver counts, goals, guess-first and coach mode, the streak and fading guidance, the systems ladder, English.
 
-Decision pending (asked 2026-11-01); recorded in `brief.md` once made.
+Decided: C (owner, 2026-11-01). Recorded as D2 in `brief.md`.
