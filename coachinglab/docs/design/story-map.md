@@ -1,37 +1,65 @@
-# <Product> story map
+# Coachinglab learning centre story map
 
 <!-- Activities left to right in the order a user does them; steps under each; stories under each step, most essential first. This is the bridge into the backlog. -->
 
-Status: draft · <YYYY-MM-DD>. Stories reference model ids (M, W) once model.md exists; they never restate the model.
+Status: draft · 2026-11-01. Stories reference model ids (M, W) once model.md exists; they never restate the model. Jobs J1–J4 are in `brief.md`; formation data comes from `playbook/pelikirja.md` §4 (5-1, six rotations, roles and alternatives).
 
 ## Activities
 
 <!-- The big things a user does, in time order. Verbs, from the user's side. -->
 
-1. Plan the shop · 2. Shop · 3. Put things away
+1. Learn the foundations · 2. Understand the roles and the system · 3. Set goals and consult the charts · 4. Teach it at practice · 5. Practise alone · 6. Take it to the court
 
 ## Steps and stories
 
 <!-- Per activity: its steps, and under each step the stories, most essential first. A story is a user-visible capability, small enough to ship in days. -->
 
-### 2. Shop
+### 1. Learn the foundations (J1, J3)
 
-- **Find what's left:** see unticked items grouped by aisle · see who added an item
-- **Tick off:** tick an item with one tap · undo a tick
+- **Where am I in the order:** see who is before and after me in the rotation · rotate everyone with one press
+- **The pairs and rows:** see the front/back pairs (4-5, 3-6, 2-1) and the left/right rows light up · see that there are no diagonal checks
+- **The feet decide:** drag a player's feet and see the rule hold or break at the foot that counts · see that level is legal
+- **When it applies:** see that only the receiving team is checked, from the whistle until the server starts the service action
+
+### 2. Understand the roles and the system (J1)
+
+- **Who's who:** see each player's role (passari, hakkuri, keskipelaaja, yleispelaaja, libero) in every rotation
+- **Why here:** tap any player in any rotation and get the reason in one line (pair, order, overlap, role, goal)
+- **Break it:** move a player to a tempting wrong spot and see which rule or which goal it breaks
+- **The ladder:** see where 5-1 sits on the systems ladder (rotating setter → 4-2 → 6-2 → 5-1)
+
+### 3. Set goals and consult the charts (J4)
+
+- **The chart for each rotation:** see the receive formation for all six rotations, with roles, for the system chosen
+- **Alternatives:** switch between the playbook's alternatives for a rotation (e.g. hakkuri nostamaan) and see that each is legal
+- **Goals:** state a goal (opposite attacks from 2 in S1) and get the formation that follows, or why it can't be met legally
+- **Number of receivers:** switch between two, three and four receivers
+
+### 4. Teach it at practice (J2)
+
+- **Guess first:** hide a player and let the team say where they stand before revealing it and the reason
+- **Teach-back:** a coach mode with the why, common errors and a question bank for each rotation
+- **Court task:** each topic ends with a task to do on court
+
+### 5. Practise alone (J3)
+
+- **Where do I stand:** tap my spot for my role in a random rotation and get instant feedback that names the principle
+- **My role only:** practise only my own role
+- **Come back:** short runs, a streak, harder items as I improve, guidance that fades
+
+### 6. Take it to the court (J2, J3)
+
+- **Check on court:** the at-practice check from `interviews.md` (find your spot in an undrilled rotation, say why)
 
 ## Release slices
 
 <!-- Horizontal cuts through the map. Mark the walking skeleton: the thinnest end-to-end slice that real users can use daily. The owner picks the first slice from A/B options in the decision format below; the outcome is recorded as a D line in brief.md. -->
 
-- **Slice 1 (walking skeleton):** add an item, see the list, tick an item, undo a tick, on one shared household list.
-- **Slice 2:** aisle grouping, who added what.
+Every option shares the same core: the overlap engine (feet, pairs and rows, level is legal, receiving team only) with a unit test for every rule, the 5-1 data from the playbook (one formation per rotation, all six rotations, roles), Finnish only, phone web.
 
-**Choice: Which slice ships first?** (asked 2026-10-20)
+- **Option A (player first):** activity 5 "where do I stand", on that core. Tested with the boys at practice.
+- **Option B (coach first):** activities 1–2 "why here" and "break it", on that core. Tested with the coaches' WhatsApp group.
+- **Option C (both, thin):** "why here" for coaches and "where do I stand" for players on the same six rotations; no streaks, levels, alternatives or goals yet. Tested with both groups.
+- **Later slices:** the foundations explorer (activity 1), charts with alternatives and receiver counts, goals, guess-first and coach mode, the streak and fading guidance, the systems ladder, English.
 
-- **A.** Slice 1 alone, in the household's daily use within two weeks. Shown: the clickable slice-1 build on the owner's phone, next to Apple Reminders' plain shared list. Tradeoff: real use starts soonest, but the list is in adding order, not aisle order.
-- **B.** Slices 1 and 2 together, in about five weeks. Shown: the slice-1 build plus an aisle-grouping prototype, next to AnyList's aisle categories. Tradeoff: the first trip already feels finished, but three more weeks pass without field feedback.
-- Recommendation: A, because field use finds problems no prototype shows, and aisle grouping can be judged from real trips.
-- Evidence: practitioner consensus: walking skeletons and thin slices into real use first (Patton's story mapping, Shape Up).
-- Strongest counter-argument: an unsorted list may lose against paper on the first trips and colour the household's verdict.
-- Reversible: yes; slice 2 follows whichever ships first.
-- Decided: A (owner, 2026-10-20). Recorded as D3.
+Decision pending (asked 2026-11-01); recorded in `brief.md` once made.
