@@ -1,7 +1,5 @@
 # Coachinglab learning centre references
 
-<!-- The bar, per core job: 2–3 best-in-class apps doing the same job, the mechanic to steal or reject, and why. Screenshots or recordings live next to this file and are linked as evidence. -->
-
 Status: draft · 2026-11-01. The owner marks favourites with ★ in the app column.
 
 Shared award reference library: references/awards/ in the design kit. Look there first for craft references outside the product's category.
@@ -11,8 +9,6 @@ How this was gathered (2026-11-01). Every row comes from a page or source file r
 Research ids in the "why" column: R and P numbers are in `playbook/research/pedagogy-rotation-teaching.md`, S and F numbers in `playbook/research/youth-media-use.md`, A numbers in `brief.md`.
 
 ### J1 Understand why each player stands where they stand (coach learning)
-
-<!-- One section per job from brief.md, named by its id and short name. One row per mechanic, not per app; an app can appear on several rows. -->
 
 | ★ | app | mechanic | steal/reject | why | evidence link |
 |---|---|---|---|---|---|
@@ -25,8 +21,6 @@ Research ids in the "why" column: R and P numbers are in `playbook/research/peda
 | | Bret Victor, "Explorable Explanations" (web, 2011-03-10, postscript 2024-02) | Reactive document: the reader drags a number in the text and the following paragraph and figures recompute ("play with the author's assumptions … and see the consequences") | steal | Exactly the owner's model: a chart is a function of rules plus a goal. Change the goal ("opposite attacks from 2") and the reasons update with the picture. Also the bridge from J1 to J4 | https://worrydream.com/ExplorableExplanations/ (E5) |
 | | Nicky Case, "Parable of the Polygons" (web, about 2014) | Each shape follows one local rule; the reader drags unhappy shapes, then turns a slider and watches the pattern emerge | steal | Shows that the global pattern follows from a local rule. For us: each player checks only their own neighbours, and the receive formation emerges, so the chart is never the source (brief no-go) | https://ncase.me/polygons/ (E6) |
 | | Nicky Case, "The Evolution of Trust" (web, July 2017, "playing time: 30 min", source notes about 3,300 words) | Play the game first, meet the characters after; before the tournament runs the reader must "PLACE YOUR BETS" | steal the bet, reject the length | Predict before reveal is the prequestion effect (R22). 30 minutes and 3,300 words is fine for a coach at home but fails the players (A1, F8) | https://ncase.me/trust/ ; text in https://github.com/ncase/trust/blob/master/words.html (E7) |
-
-<!-- One line per job: the specific thing ours must do better than the best reference, and how it will be judged. -->
 
 Ours must beat VolleyHQ's checker at being right and explaining *why*: the check follows the rulebook exactly (feet, last floor contact, level is legal, pairs and rows only), players carry their roles, and tapping any player in any rotation gives the reason in one line, traced to the pair, the order, the overlap check, the role or the goal. Judged by teach-back: three club coaches, after one session, each explain rotation 4 to a novice in two sentences and the owner rates them against the model answer.
 

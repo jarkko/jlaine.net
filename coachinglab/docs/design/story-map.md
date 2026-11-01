@@ -1,18 +1,12 @@
 # Coachinglab learning centre story map
 
-<!-- Activities left to right in the order a user does them; steps under each; stories under each step, most essential first. This is the bridge into the backlog. -->
-
 Status: draft · 2026-11-01. Stories reference model ids (M, W) once model.md exists; they never restate the model. Jobs J1–J4 are in `brief.md`; formation data comes from `playbook/pelikirja.md` §4 (5-1, six rotations, roles and alternatives).
 
 ## Activities
 
-<!-- The big things a user does, in time order. Verbs, from the user's side. -->
-
 1. Learn the foundations · 2. Understand the roles and the system · 3. Set goals and consult the charts · 4. Teach it at practice · 5. Practise alone · 6. Take it to the court
 
 ## Steps and stories
-
-<!-- Per activity: its steps, and under each step the stories, most essential first. A story is a user-visible capability, small enough to ship in days. -->
 
 ### 1. Learn the foundations (J1, J3)
 
@@ -52,8 +46,6 @@ Status: draft · 2026-11-01. Stories reference model ids (M, W) once model.md ex
 - **Check on court:** the at-practice check from `interviews.md` (find your spot in an undrilled rotation, say why)
 
 ## Release slices
-
-<!-- Horizontal cuts through the map. Mark the walking skeleton: the thinnest end-to-end slice that real users can use daily. The owner picks the first slice from A/B options in the decision format below; the outcome is recorded as a D line in brief.md. -->
 
 Every option shares the same core: the overlap engine (feet, pairs and rows, level is legal, receiving team only) with a unit test for every rule, the 5-1 data from the playbook (one formation per rotation, all six rotations, roles), Finnish only, phone web.
 

@@ -1,18 +1,12 @@
 # Coachinglab learning centre model
 
-<!-- The product model, stated once. Plans, stories, specs and checklists reference M, W and D ids and never restate it. A change here is discussed with the owner first and recorded as a D that supersedes the old text. -->
-
 Status: draft · 2026-11-01. Scope: the first slice (D2 in `brief.md`). Rules are cited to `playbook/research/rules-2026-27.md`; formation data comes from `playbook/pelikirja.md` §4. UI copy is written in Finnish later from `voice.md`; this file names concepts, not strings.
 
 ## Mental model
 
-<!-- How the user thinks about the product, in their words. Vocabulary is derived from this paragraph. -->
-
 A team is six players in a fixed order. Each player has a role. Every time the team wins the serve back, everyone moves one place on. In serve receive each player stands where their role needs them, but only inside what the overlap rule allows: each front-row player is in front of their back-row pair, and each row keeps its left-to-right order, judged by the feet. A receive chart is the result of those rules plus the team's goals; it is never something to learn by heart on its own. (Built from the owner's words in `brief.md`, Problem.)
 
 ## Objects
-
-<!-- One ### section per object the user sees and names. Each lists relationships, actions and attributes, then its lifecycle as numbered M rules: create, edit, finish, close, reopen, archive, delete, and what is never lost. -->
 
 ### Court
 
@@ -62,15 +56,11 @@ A team is six players in a fixed order. Each player has a role. Every time the t
 
 ## Vocabulary
 
-<!-- One term per concept, per language, lives in termbase.tsv. List here only the core terms and the concept each names; superseded terms become forbid patterns there. -->
-
 Terms: [termbase.tsv](termbase.tsv), generated from `sanasto.tsv` (`tools/termbase-from-sanasto.py`). Core: paikka (place 1–6), etupelaaja, takapelaaja, kierto (rotation; "rotaatio" is superseded), P1–P6, passari, hakkuri, keskipelaaja, yleispelaaja, libero, vastaanottoryhmitys (receive formation), sijoittumisvirhe (positional fault).
 
 The front/back pair is "vastaava etupelaaja / vastaava takapelaaja" and level is "samassa linjassa" (official rulebook terms, Lentopallon säännöt 2025, 7.4.2.1 and 7.4.3). Missing, for the owner to name: the court question "are you legal here?".
 
 ## Places and navigation
-
-<!-- A breadboard: places, what is on each, and how you move between them. Per place: primary, secondary and rare tasks with frequency, and a density stance. -->
 
 | Place | Primary task (frequency) | Secondary | Rare | Density |
 |---|---|---|---|---|
@@ -82,8 +72,6 @@ Breadboard: Start → Why here ⇄ rotate; Start → Where do I stand → answer
 
 ## Errors, recovery, interruption and resume
 
-<!-- For each lifecycle step: what can fail, what the user sees, and how they recover. Then what happens when the app is interrupted mid-task and how it resumes. -->
-
 - A drag that ends off the court snaps back, and the reason says why (inside the court at the hit, M5).
 - A tap between two possible spots is judged as tapped; the answer shows where the tap landed.
 - Interrupted run: reopening the link starts a new run. Nothing is lost because nothing is stored (M11).
@@ -91,18 +79,12 @@ Breadboard: Start → Why here ⇄ rotate; Start → Where do I stand → answer
 
 ## Trust moments
 
-<!-- Where the user needs proof that something worked, and what that proof is. -->
-
 - A coach doubts a verdict: every verdict can be opened to the rule text it applies and its source (FIVB 7.4.3, SM §16.5.3).
 - A level placement is accepted: the explanation shows the two feet that are level and the "level with" wording.
 
 ## Walkthroughs
 
-<!-- Numbered end-to-end paths a reviewer walks in the running app. Each has a Pass when line. Mark a walkthrough that only a real device can test with device: and say why. Tests are named after these ids. -->
-
 ### W0 First run and empty states
-
-<!-- Mandatory. The first launch, every empty state, and the path to the first useful result. -->
 
 Open the link from WhatsApp on a phone, choose either door, reach the first useful result: a reason (why here) or a judged answer (where do I stand).
 
@@ -124,21 +106,15 @@ Pass when: each answer is judged as in M9 and shown at once (M10), the illegal a
 
 ## Signature moments
 
-<!-- The 1–2 interactions this product should own, each with a written quality bar. -->
-
 - Breaking the rule by dragging a foot: as the deciding foot crosses its partner's line, the pair lights up at the two feet that decide, and the reason appears; moving back clears it. No lag on a mid-range phone; the verdict is never wrong against M4.
 - Tapping your spot: the answer lands under the thumb before the finger lifts away, with the reason in one short line or a picture.
 
 ## Non-goals
-
-<!-- What the product model deliberately leaves out. -->
 
 - In this slice: streaks, levels, alternatives, goals, two- and four-receiver variants, the systems ladder, English (all in `story-map.md` later slices).
 - Adult hobby players (brief).
 - Accounts, team rosters, player names.
 
 ## Decisions
-
-<!-- Product-model decisions only; design decisions live in brief.md, and D ids are one sequence across both files. Every model change is first put to the owner as a choice in the format below, then recorded verbatim as a D line in this exact format. Evidence is a grade (research, practitioner consensus, anecdote or opinion) with its basis, never the owner-only provenance label; when the owner decides against the evidence, Dissent records it. In the same change: search docs, plans, UI strings and identifiers for the superseded concept; rewrite or remove every hit and list each changed passage under Changed; quote the superseded wording under Supersedes and add a forbid pattern for it to termbase.tsv; then play back the updated model to the owner as an experience ("You tick the eggs… tomorrow you open the list and…") before moving on. -->
 
 - **D3** (2026-11-01) In "where do I stand", a legal answer away from the planned spot is told as legal, then why the plan puts the player elsewhere; only the planned spot counts as correct (M9). Supersedes: none. Changed: model.md M9. Evidence: research: feedback that names the reason beats right/wrong alone (playbook/research/pedagogy-rotation-teaching.md); counter-argument: a two-part message may be too much for non-readers (A1), B would be the cleaner signal. Dissent: none.
