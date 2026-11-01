@@ -1,0 +1,155 @@
+# Design kit configuration for this project.
+#
+# Lists the modules that are on, the modules that are off (each with a
+# one-line reason), the project's settings, where each kit document lives,
+# and per-module overrides. Proposed at intake and confirmed by the owner;
+# a later change is an ordinary, reviewed change. A module whose dependency
+# is off is refused, not quietly weakened:
+#   lint needs tokens · a11y needs visual · review needs model · critique needs review
+#
+# `command` runs through the shell from the repo root. `{files}` is replaced
+# by the changed files, shell-quoted. A command that prints findings JSON
+# (see the kit's findings schema) reports those findings; otherwise a
+# non-zero exit is one error carrying the last 40 lines of output.
+
+# Stacks this project ships: web, ios, macos.
+stacks = ["web"]
+
+# Every shipped region. Screens and reviews cover each one (fi_FI has a decimal comma).
+regions = ["fi_FI", "en_GB"]
+
+# Files whose changes count as UI changes: they trigger the gate and key the review hash.
+ui_globs = ["lib/**/*_web/**/*.{ex,heex}", "assets/css/**/*.css", "priv/gettext/**/*.po"]
+
+# Never scanned or counted, even when they match ui_globs.
+ignore_globs = ["deps/**", "node_modules/**", "_build/**", "**/*.generated.*"]
+
+[modules]
+on = [
+  "brief", "references", "storymap", "model", "sprint", "tokens", "catalog",
+  "termbase", "lint", "visual", "a11y", "review", "critique", "feedback",
+  "audit", "walkthrough", "perf", "invariants", "imagery",
+]
+
+# A module moved here leaves `on`. The reason is required and shown in every gate run.
+[modules.off]
+# sprint = "Visual direction inherited from the parent brand; no new sprint."
+
+# Where each kit document lives. A retrofit maps its existing files here instead of renaming them.
+[docs]
+brief = "docs/design/brief.md"
+references = "docs/design/references.md"
+storymap = "docs/design/story-map.md"
+opportunities = "docs/design/opportunity-tree.md"
+model = "docs/design/model.md"
+termbase = "docs/design/termbase.tsv"
+rules = "docs/design/README.md"
+voice = "docs/design/voice.md"
+tokens = "docs/design/tokens.json"
+contrast_pairs = "docs/design/contrast-pairs.json"
+provenance = "docs/design/provenance.tsv"
+
+# Bootstrap step 1-2: the brief. Process-only; no command by default.
+[brief]
+# command = "test -s docs/design/brief.md"
+
+# Bootstrap step 3: the teardown. Process-only.
+[references]
+# command = "test -s docs/design/references.md"
+
+# Bootstrap step 4: the story map. Process-only.
+[storymap]
+# command = "test -s docs/design/story-map.md"
+
+# Bootstrap step 5: the product model. Built in: `ds model check` maps each M and W to a passed test.
+[model]
+results = ["_build/test/junit/*.xml"]
+# command = "mix test --only model"
+
+# Bootstrap step 6: visual direction and feel prototypes, run in a separate sandbox.
+[sprint]
+# command = "make -C ../<project>-brand boards"
+
+# One DTCG token source compiled for every stack; the command fails on drift.
+[tokens]
+command = "make tokens.check"
+
+# The component catalog; the command fails when a component has no catalog entry.
+[catalog]
+command = "mix test test/design/catalog_test.exs"
+
+# Built in: `ds terms` scans these globs (plus ui_globs) for the termbase's forbid patterns.
+[termbase]
+globs = ["docs/**/*.md", "**/*.po", "**/*.xcstrings", "**/*.strings"]
+# command = "make gettext.check"
+
+# Per-file design lint at edit time: raw colours, fonts, spacing, raw elements.
+[lint]
+command = "mix design.lint {files}"
+
+# Web pages: what perf, a11y, invariants and visual render. They run in a local container
+# (Docker), built from tools/ds/web/ on first use; set a module's command to use your own tool.
+[web]
+static_dir = "output"                 # a built site, served inside the container; or:
+# base_url = "http://host.docker.internal:4000"   # a running app
+build = "bin/bridgetown build"
+routes = ["/", "/work/", "/contact/"]
+# ready = "main[data-ready]"          # wait for this before measuring
+# Third-party origins the pages may load. Everything else is blocked and reported.
+allow_origins = []                    # [{ origin = "https://…", reason = "why" }]
+# Files that can change a rendered page (default: ui_globs).
+render_globs = ["src/**", "frontend/**", "config/**"]
+
+# Which routes a changed file affects. A rendering file matching no entry affects every route.
+[web.route_map]
+"src/_pages/work/**" = ["/work/"]
+
+# Full-page screenshots across the matrix, compared on linux/amd64 against committed baselines.
+[visual]
+# command = "make visual"
+
+# Accessibility violations (axe) across the matrix.
+[a11y]
+command = "make a11y"
+
+# Defect review, verified by `ds review verify`. Branches matching these always need an independent critique.
+[review]
+milestone_branches = ["milestone/*"]
+# command = "<launch the reviewer through your adapter>"
+
+# Quality critique: required for new flows, model changes and milestones; not blocking.
+[critique]
+# command = "<launch the critic through your adapter>"
+
+# Real-use feedback: friction notes, crash reports, beta channel. Feeds the opportunity tree.
+[feedback]
+# command = "make friction.import"
+
+# Weekly drift audit: lint debt, untested model rules, unmapped screens, forbidden-term leftovers.
+[audit]
+# command = "make design.audit"
+
+# Lab performance per route: Lighthouse, mobile, median of 3 runs, against the kit's budgets.
+[perf]
+# command = "npx lhci autorun"
+
+# Loosening a budget needs a reason; tightening doesn't.
+[perf.budgets."/"]
+# lcp_ms = 2200
+# reason = "Hero video poster; tracked in the opportunity tree."
+
+# Deterministic geometry on every route: overflow, 44 px tap targets, clipped or truncated text.
+[invariants]
+# command = "make invariants"
+
+# Milestone walkthrough: the runbook is generated from the reviewer's executed steps.
+[walkthrough]
+# command = "make runbook"
+
+# Real photos and videos: the owner's own, with provenance, consent and only canonical files. Built in: `ds imagery`.
+[imagery]
+# Every image and video the product ships. Each needs a row in [docs].provenance.
+assets = ["priv/static/images/**/*", "priv/static/videos/**/*"]
+# Required: the owner's own cameras as EXIF make and model pairs. The owner confirms the list once per project.
+cameras = [{ make = "Apple", model = "iPhone 15 Pro" }]
+# command = "make imagery.check"

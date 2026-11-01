@@ -1,0 +1,2 @@
+id	fi	en	definition	forbid	note
+tick	ruksata	tick	Mark an item as bought. Lifecycle: M2.	\bbought items (disappear|vanish)\b|\bremoved? (when|once) bought\b|ostetut (katoavat|poistuvat)	Superseded wording from D4. The forbid regex is case-insensitive RE2 syntax (no lookaround or backreferences) and scans docs, UI strings and identifiers; model.md Decisions and this file are exempt. Keep it narrow: a pattern that flags ordinary prose gets ignored.
