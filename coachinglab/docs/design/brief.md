@@ -8,9 +8,19 @@ Status: draft · 2026-11-01 · owner: Jarkko Laine. Evidence and hypotheses are 
 
 <!-- Quote or paraphrase a real moment the user described. No product language, no solution. -->
 
+Today, when a player is in the wrong spot in serve receive, the coach "just basically verbally or physically guided them to the right spot" (owner, interview 2026-11-01). The moment was in a match, with U13 and U15 boys who had just started playing 6v6. Guiding them in the moment does not make it stick: "they need to practice it for it to stick, but practice needs supporting tools, especially in cases where the coaches don't have long volleyball experience themselves" (owner, interview 2026-11-01). Experienced coaches have the same gap: "it's different to know it by heart than to be able to teach it to novices" (owner, interview 2026-11-01).
+
+The common workaround makes it worse: coaches "print out these charts and then look at and show them to players as such". The owner wants the principles taught first: the couple-positions, who goes before and after you in the rotation, the general rules. "The serve receive charts are just a function of that and potential goals (like do you want the opposite to attack from p2 in s1, or is it ok they attack from 4 and the OH from 2 in that rotation)" (owner, interview 2026-11-01).
+
 ## Who and when
 
 <!-- The person and the moment they reach for the product. One line per person; no invented personas. -->
+
+Three uses (owner, interview 2026-11-01; moments still to be filled in):
+
+- A coach learning the systems for themselves, or learning how to teach them to novices (experienced coaches included).
+- A coach using it as teaching material with the team.
+- A player using it on their own as a self-help tool.
 
 ## What changes for them
 
@@ -27,6 +37,9 @@ Status: draft · 2026-11-01 · owner: Jarkko Laine. Evidence and hypotheses are 
 ## Non-goals and no-gos
 
 <!-- What this product will not do, and what it must never do. A no-go is a line that is never crossed. -->
+
+- No-go: a serve-receive chart is never shown as a picture to memorise without the principles and the goal that produce it. Charts are derived from the rules and the team's goals, not stored as the source.
+- Non-goal: a printable chart library.
 
 ## Jobs
 
@@ -45,6 +58,9 @@ Status: draft · 2026-11-01 · owner: Jarkko Laine. Evidence and hypotheses are 
 
 | id | assumption | risk | evidence (owner-only/user-tested/data) | status and next test |
 |---|---|---|---|---|
+| A1 | Most junior boys will not read anything that takes deep thought, so the player-facing part cannot rely on reading. | High: a text-led player tool goes unused. | owner-only (interview 2026-11-01) | Unvalidated. Test with the club's boys in the first tester round. |
+| A2 | Rotations stick only through practice, and coaches need supporting tools to run that practice: inexperienced coaches because they don't know the systems, experienced ones because knowing a system is not the same as teaching it to novices. | High: if they don't, the coach-facing practice tools are not worth building. | owner-only (interview 2026-11-01) | Unvalidated. Ask 3–5 club coaches. |
+| A3 | The moment a coach reaches for the tool (planning at home, the bench during practice, a huddle with players) is not known yet. | High: it decides device, layout and input. | owner-only: the owner doesn't know (interview 2026-11-01) | Unvalidated. Ask 3–5 club coaches in step 2. |
 
 ## Decisions
 
