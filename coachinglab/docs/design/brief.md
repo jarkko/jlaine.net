@@ -10,7 +10,7 @@ Status: draft · 2026-11-01 · owner: Jarkko Laine. Evidence and hypotheses are 
 
 Today, when a player is in the wrong spot in serve receive, the coach "just basically verbally or physically guided them to the right spot" (owner, interview 2026-11-01). The moment was in a match, with U13 and U15 boys who had just started playing 6v6. Guiding them in the moment does not make it stick: "they need to practice it for it to stick, but practice needs supporting tools, especially in cases where the coaches don't have long volleyball experience themselves" (owner, interview 2026-11-01). Experienced coaches have the same gap: "it's different to know it by heart than to be able to teach it to novices" (owner, interview 2026-11-01).
 
-The common workaround makes it worse: coaches "print out these charts and then look at and show them to players as such". The owner wants the principles taught first: the couple-positions, who goes before and after you in the rotation, the general rules. "The serve receive charts are just a function of that and potential goals (like do you want the opposite to attack from p2 in s1, or is it ok they attack from 4 and the OH from 2 in that rotation)" (owner, interview 2026-11-01). Charts still matter: "they can be very important for the coaches to consult" (owner, interview 2026-11-01).
+The common workaround makes it worse: coaches "print out these charts and then look at and show them to players as such". The owner wants the principles taught first: the couple-positions, who goes before and after you in the rotation, the general rules. "The serve receive charts are just a function of that and potential goals (like do you want the opposite to attack from p2 in s1, or is it ok they attack from 4 and the OH from 2 in that rotation)" (owner, interview 2026-11-01). Charts still matter: "they can be very important for the coaches to consult" (owner, interview 2026-11-01). The spot is not only a function of rotation: "it's also your role (if playing with roles. if not, much of this is overengineered anyway)" (owner, 2026-11-01).
 
 ## Who and when
 
@@ -51,6 +51,13 @@ No hard deadline (owner, interview 2026-11-01). Scope follows the research. Work
 ## Jobs
 
 <!-- Job stories from real moments: "When…, I want…, so I can…". One per line; the user's situation, not a feature. -->
+
+Draft from the interview of 2026-11-01; scenes still to come from the coach and player interviews.
+
+- J1. When I have to coach a system I don't know well (or know but have never taught), I want to understand why each player stands where they stand, so I can explain it to novices instead of handing out charts.
+- J2. When I'm teaching the team a rotation, I want material that makes players work out their spot from the principles, so it sticks after practice.
+- J3. When I'm a player on my own (before practice, at home), I want to practise finding my spot and my role's job in each rotation, in short sessions without reading, so I know it in the match.
+- J4. When I'm planning a line-up or a goal for a rotation (e.g. opposite attacks from 2 in S1), I want to see the serve-receive chart that follows, so I can consult it and check it is legal.
 
 ## Scenes
 
