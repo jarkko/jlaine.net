@@ -436,8 +436,10 @@ designed to build PCK.
    drives PCK and pupil learning (R27), and novice coaches can't diagnose errors
    (R29), coach mode should include:
    - The "why" behind each rule.
-   - A common-errors list, e.g. thinking overlap still applies after the serve,
-     or forgetting it applies to the serving team too.
+   - A common-errors list, e.g. thinking overlap still applies once the server
+     starts the service action, or thinking the serving team must still be in
+     order (since FIVB 2025–28 rule 7.4, only the receiving team must; see
+     `rules-2026-27.md`).
    - A question bank.
    - The systems ladder (F5: keskeltä passaa → 2-paikan passari → 6-2 → 5-1;
      P1).
