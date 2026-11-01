@@ -300,8 +300,7 @@ Roolit: **P** = passari, **H** = hakkuri, **K** = keskipelaaja,
 **Y** = yleispelaaja, **L** = libero (keskipelaajan tilalla takakentällä).
 Lihavoitu sijainti = vastaanottaja.
 
-Jokainen muodostelma tarkistetaan vaiheessa 1 järjestyssääntöä vasten
-(merkintä ⚠ = tiukka asettelu, tarkistettava).
+Jokainen muodostelma on tarkistettu sijoittumissääntöä vasten (FIVB 7.4.3).
 
 #### Passari 1-paikalla (hakkuri 4, keskipelaaja 3)
 
@@ -350,7 +349,7 @@ vitonen ei ole nelosta lähempänä verkkoa.
 | Y | 6 | **keskikenttä keskellä** | **keskikenttä vasen-keski** |
 | L | 1 | **keskikenttä oikea** | **keskikenttä oikea-keski** |
 
-#### Passari 4-paikalla (hakkuri 1, keskipelaaja 3) ⚠
+#### Passari 4-paikalla (hakkuri 1, keskipelaaja 3)
 
 - hakkuri ykköspaikalla pois nostosta; tarvittaessa voidaan ottaa hakkuri nostamaan ja etukentällä oleva yleispelaaja pois nostosta
 - hyökkäysmahdollisuudet nelospaikka, keskihyökkäys, hakkuri ykköspaikalla ja yleispelaaja kuutospaikalla
@@ -364,7 +363,7 @@ vitonen ei ole nelosta lähempänä verkkoa.
 | L | 6 | **keskikenttä oikea-keski** | **keskikenttä keskellä** |
 | H | 1 | takakenttä oikea | **keskikenttä oikea** |
 
-⚠ Kakkospaikan yleispelaaja ottaa vastaan aivan vasemmalla. Hän ei saa olla
+Huom. Kakkospaikan yleispelaaja ottaa vastaan aivan vasemmalla. Hän ei saa olla
 kolmosen vasemmalla puolella eikä ykköstä kauempana verkosta.
 
 #### Passari 3-paikalla (hakkuri 6, keskipelaaja 2)

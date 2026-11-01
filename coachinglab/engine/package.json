@@ -1,0 +1,19 @@
+{
+  "name": "coachinglab-engine",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Overlap engine for the coachinglab learning centre: FIVB 7.4.3 receive-formation check, rotation and answer judging. No dependencies.",
+  "type": "module",
+  "main": "src/index.js",
+  "exports": {
+    ".": "./src/index.js",
+    "./data/5-1.js": "./data/5-1.js"
+  },
+  "scripts": {
+    "test": "node --test",
+    "coverage": "node --test --experimental-test-coverage --test-coverage-include='src/**' --test-coverage-include='data/**'"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
