@@ -66,7 +66,7 @@ A team is six players in a fixed order. Each player has a role. Every time the t
 
 Terms: [termbase.tsv](termbase.tsv), generated from `sanasto.tsv` (`tools/termbase-from-sanasto.py`). Core: paikka (place 1–6), etupelaaja, takapelaaja, kierto (rotation; "rotaatio" is superseded), P1–P6, passari, hakkuri, keskipelaaja, yleispelaaja, libero, vastaanottoryhmitys (receive formation), sijoittumisvirhe (positional fault).
 
-Missing, for the owner to name: the front/back pair (4–5, 3–6, 2–1; the owner's "couple-positions") and the court question "are you legal here?".
+The front/back pair is "vastaava etupelaaja / vastaava takapelaaja" and level is "samassa linjassa" (official rulebook terms, Lentopallon säännöt 2025, 7.4.2.1 and 7.4.3). Missing, for the owner to name: the court question "are you legal here?".
 
 ## Places and navigation
 
