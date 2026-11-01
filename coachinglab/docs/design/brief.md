@@ -46,6 +46,8 @@ No hard deadline (owner, interview 2026-11-01). Scope follows the research. Work
 
 <!-- What this product will not do, and what it must never do. A no-go is a line that is never crossed. -->
 
+- Non-goal: adult hobby players. The hobby-group anecdote is evidence only; the audience is juniors and their coaches (owner, 2026-11-01).
+
 - No-go: charts are never the only way the tool teaches players. Every chart can be traced back to the principles and the goal that produce it; charts are derived from the rules and the team's goals, not stored as the source.
 
 ## Jobs
