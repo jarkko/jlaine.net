@@ -59,7 +59,7 @@ No hard deadline (owner, interview 2026-11-01). Scope follows the research. Work
 
 | id | assumption | risk | evidence (owner-only/user-tested/data) | status and next test |
 |---|---|---|---|---|
-| A1 | Most junior boys will not read anything that takes deep thought, so the player-facing part cannot rely on reading. | High: a text-led player tool goes unused. | owner-only (interview 2026-11-01) | Unvalidated. Test with the club's boys in the first tester round. |
+| A1 | Most junior boys will not read anything that takes deep thought, so the player-facing part cannot rely on reading. | High: a text-led player tool goes unused. | owner-only (interview 2026-11-01); population data agrees: PISA 2018, 63 % of Finnish boys read "vain, jos on pakko" (playbook/research/youth-media-use.md) | Unvalidated for the club's boys. Test in the first tester round. |
 | A2 | Rotations stick only through practice, and coaches need supporting tools to run that practice: inexperienced coaches because they don't know the systems, experienced ones because knowing a system is not the same as teaching it to novices. | High: if they don't, the coach-facing practice tools are not worth building. | owner-only (interview 2026-11-01) | Unvalidated. Ask 3–5 club coaches. |
 | A3 | The moment a coach reaches for the tool (planning at home, the bench during practice, a huddle with players) is not known yet. | High: it decides device, layout and input. | owner-only: the owner doesn't know (interview 2026-11-01) | Unvalidated. Ask 3–5 club coaches in step 2. |
 
