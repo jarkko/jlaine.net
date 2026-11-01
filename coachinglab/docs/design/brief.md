@@ -34,7 +34,7 @@ Three uses (owner, interview 2026-11-01; moments still to be filled in):
 
 <!-- How much this is worth building before it is reshaped or stopped (Shape Up). Time, not scope. -->
 
-No hard deadline (owner, interview 2026-11-01). Scope follows the research. Work agile: get thin slices in front of real coaches and players early, and reassess after each round of real use.
+No hard deadline (owner, interview 2026-11-01). Scope follows the research. Work agile: get thin slices in front of real coaches and players early, and reassess after each round of real use. The product is "cheap and easy to tweak", so being wrong early costs little (owner, 2026-11-01).
 
 ## Non-goals and no-gos
 
