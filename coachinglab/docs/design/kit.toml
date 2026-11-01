@@ -16,10 +16,11 @@
 stacks = ["web"]
 
 # Every shipped region. Screens and reviews cover each one (fi_FI has a decimal comma).
-regions = ["fi_FI", "en_GB"]
+regions = ["fi_FI", "en_GB"]   # Finnish first; English follows the FI release
 
 # Files whose changes count as UI changes: they trigger the gate and key the review hash.
-ui_globs = ["lib/**/*_web/**/*.{ex,heex}", "assets/css/**/*.css", "priv/gettext/**/*.po"]
+# The playbook app lives in app/ (stack undecided until after bootstrap step 5). Prose never matches.
+ui_globs = ["app/**"]
 
 # Never scanned or counted, even when they match ui_globs.
 ignore_globs = ["deps/**", "node_modules/**", "_build/**", "**/*.generated.*"]
@@ -28,15 +29,19 @@ ignore_globs = ["deps/**", "node_modules/**", "_build/**", "**/*.generated.*"]
 on = [
   "brief", "references", "storymap", "model", "sprint", "tokens", "catalog",
   "termbase", "lint", "visual", "a11y", "review", "critique", "feedback",
-  "audit", "walkthrough", "perf", "invariants", "imagery",
+  "audit", "walkthrough", "perf", "invariants",
 ]
 
 # A module moved here leaves `on`. The reason is required and shown in every gate run.
 [modules.off]
-# sprint = "Visual direction inherited from the parent brand; no new sprint."
+imagery = "Phase 1 ships only drawn SVG courts, no photos or video. Turn on before any card, video or page uses a photo: club players are mostly minors."
 
 # Where each kit document lives. A retrofit maps its existing files here instead of renaming them.
 [docs]
+# Existing coachinglab sources the kit documents point at (not rewritten):
+#   content source: playbook/pelikirja.md (2026-27 edition), formation tables in it
+#   research and citations: playbook/research/*.md, mechanics.md
+#   vocabulary source: sanasto.tsv -> termbase.tsv is generated from it (fi, en, definition, banned_fi as forbid)
 brief = "docs/design/brief.md"
 references = "docs/design/references.md"
 storymap = "docs/design/story-map.md"
@@ -63,7 +68,7 @@ provenance = "docs/design/provenance.tsv"
 
 # Bootstrap step 5: the product model. Built in: `ds model check` maps each M and W to a passed test.
 [model]
-results = ["_build/test/junit/*.xml"]
+# results = ["_build/test/junit/*.xml"]   # set with the stack
 # command = "mix test --only model"
 
 # Bootstrap step 6: visual direction and feel prototypes, run in a separate sandbox.
@@ -72,37 +77,38 @@ results = ["_build/test/junit/*.xml"]
 
 # One DTCG token source compiled for every stack; the command fails on drift.
 [tokens]
-command = "make tokens.check"
+# command = "make tokens.check"   # set with the stack
 
 # The component catalog; the command fails when a component has no catalog entry.
 [catalog]
-command = "mix test test/design/catalog_test.exs"
+# command = "mix test test/design/catalog_test.exs"   # set with the stack
 
 # Built in: `ds terms` scans these globs (plus ui_globs) for the termbase's forbid patterns.
 [termbase]
-globs = ["docs/**/*.md", "**/*.po", "**/*.xcstrings", "**/*.strings"]
+# All coachinglab prose: one vocabulary across playbook, lessons, posts and social drafts.
+globs = ["docs/**/*.md", "playbook/**/*.md", "lessons/**/*.md", "posts/**/*.md", "social/**/*.md", "*.md"]
 # command = "make gettext.check"
 
 # Per-file design lint at edit time: raw colours, fonts, spacing, raw elements.
 [lint]
-command = "mix design.lint {files}"
+# command = "mix design.lint {files}"   # set with the stack
 
 # Web pages: what perf, a11y, invariants and visual render. They run in a local container
 # (Docker), built from tools/ds/web/ on first use; set a module's command to use your own tool.
 [web]
-static_dir = "output"                 # a built site, served inside the container; or:
+static_dir = "app/dist"             # placeholder; set with the stack                 # a built site, served inside the container; or:
 # base_url = "http://host.docker.internal:4000"   # a running app
-build = "bin/bridgetown build"
-routes = ["/", "/work/", "/contact/"]
+# build = "bin/bridgetown build"   # set with the stack
+routes = ["/"]
 # ready = "main[data-ready]"          # wait for this before measuring
 # Third-party origins the pages may load. Everything else is blocked and reported.
 allow_origins = []                    # [{ origin = "https://…", reason = "why" }]
 # Files that can change a rendered page (default: ui_globs).
-render_globs = ["src/**", "frontend/**", "config/**"]
+render_globs = ["app/**"]             # the app code only, never the prose
 
 # Which routes a changed file affects. A rendering file matching no entry affects every route.
 [web.route_map]
-"src/_pages/work/**" = ["/work/"]
+# routes per app path, once routes exist
 
 # Full-page screenshots across the matrix, compared on linux/amd64 against committed baselines.
 [visual]
@@ -110,7 +116,7 @@ render_globs = ["src/**", "frontend/**", "config/**"]
 
 # Accessibility violations (axe) across the matrix.
 [a11y]
-command = "make a11y"
+# command = "make a11y"   # set with the stack
 
 # Defect review, verified by `ds review verify`. Branches matching these always need an independent critique.
 [review]
@@ -151,5 +157,5 @@ milestone_branches = ["milestone/*"]
 # Every image and video the product ships. Each needs a row in [docs].provenance.
 assets = ["priv/static/images/**/*", "priv/static/videos/**/*"]
 # Required: the owner's own cameras as EXIF make and model pairs. The owner confirms the list once per project.
-cameras = [{ make = "Apple", model = "iPhone 15 Pro" }]
+# cameras = []   # Jarkko confirms his cameras when imagery is turned on
 # command = "make imagery.check"
