@@ -23,7 +23,7 @@ regions = ["fi_FI", "en_GB"]   # Finnish first; English follows the FI release
 ui_globs = ["app/**"]
 
 # Never scanned or counted, even when they match ui_globs.
-ignore_globs = ["deps/**", "node_modules/**", "_build/**", "**/*.generated.*"]
+ignore_globs = ["deps/**", "node_modules/**", "_build/**", "**/*.generated.*", "playbook/pelikirja-2018.md"]   # the 2018 transcription stays verbatim
 
 [modules]
 on = [

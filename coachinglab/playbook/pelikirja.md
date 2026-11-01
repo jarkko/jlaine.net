@@ -652,7 +652,7 @@ Laajempi sanasto synonyymeineen ja lähteineen: `../sanasto.tsv`.
 | 13 | Vastaanottokierrot (diat 15–16) | Selitetty, että "hakkuri ykköspaikalla" tarkoittaa hyökkäyspaikkaa vaihdon jälkeen | Teksti näytti ristiriitaiselta kierron kanssa | 2018 diat 15–17 |
 | 14 | Vastaanottokierrot (dia 14) | ⚠-merkintä tiukasta asettelusta | Tarkistetaan vaiheessa 1 | FIVB 7.4.3 |
 | 15 | Vastaanotto (dia 10) | Nostokohde "metri irti verkosta, 2–3-paikan väliin" → 1,5 m irti verkosta, vähän 2-puolella; 20/40/40, 5 m ja libero vitosessa merkitty seuran linjaukseksi | Liiton lajilinjaukset; muille ei suomalaista eikä kansainvälistä vahvistusta | Lentopalloliitto, Lajilinjaukset 2025; research/fi-federation-coaching.md |
-| 16 | Hyökkäys (dia 26) | "3m hyökkäys" → takakentän hyökkäys; lisätty takakenttähyökkäyksen ja peipin säännöt | Sääntöteksti; Suomen 2026–27 peippitulkinta | FIVB 13.2.2; SM §16.5.1 |
+| 16 | Hyökkäys (dia 26) | Alkuperäisen kolmen metrin hyökkäyksen nimitys → takakentän hyökkäys; lisätty takakenttähyökkäyksen ja peipin säännöt | Sääntöteksti; Suomen 2026–27 peippitulkinta | FIVB 13.2.2; SM §16.5.1 |
 | 17 | Varmistus (dia 28) | Lähdeviite lisätty | Malli vastaa lähdettä | Forman, *Hitter coverage strategy* |
 | 18 | Vastaanotto, puolustus, hyökkäys (diat 11–16, 19–20, 23–26, 28) | Hyökkäysnuolet ja osa sijoittumiskaavioista jätetty tekstistä pois | Piirretään vaiheessa 1; tiedot ovat tiedostossa pelikirja-2018.md | pelikirja-2018.md |
 | 19 | "rotaatio" | → kierto | Termibase | termbase.tsv |
