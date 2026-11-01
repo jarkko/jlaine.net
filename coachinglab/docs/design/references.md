@@ -6,7 +6,7 @@ Status: draft · 2026-11-01. The owner marks favourites with ★ in the app colu
 
 Shared award reference library: references/awards/ in the design kit. Look there first for craft references outside the product's category.
 
-How this was gathered (2026-11-01). Every row comes from a page or source file retrieved this session: web pages through a text fetch (no screenshots were taken), App Store listings as text, and Lichess and Nicky Case from their public GitHub source. "As seen" means the version or date shown on that page that day. A row marked **Unverified** rests on a search snippet or a page that would not load. The award library (sports-events, saas-product, ios-app-landing, studio-portfolio) compares sites at the same craft level, not the same job; none of its entries teaches rotation or practice, so it is for the visual critique in step 6, not for these rows. The ★ column is left empty for Jarkko.
+How this was gathered (2026-11-01). Every row comes from a page or source file retrieved this session: web pages through a text fetch (screenshots captured afterwards with headless Chrome at 390 and 1440 px, 2026-11-01, in `references/`), App Store listings as text, and Lichess and Nicky Case from their public GitHub source. "As seen" means the version or date shown on that page that day. A row marked **Unverified** rests on a search snippet or a page that would not load. The award library (sports-events, saas-product, ios-app-landing, studio-portfolio) compares sites at the same craft level, not the same job; none of its entries teaches rotation or practice, so it is for the visual critique in step 6, not for these rows. The ★ column is left empty for Jarkko.
 
 Research ids in the "why" column: R and P numbers are in `playbook/research/pedagogy-rotation-teaching.md`, S and F numbers in `playbook/research/youth-media-use.md`, A numbers in `brief.md`.
 
@@ -16,7 +16,7 @@ Research ids in the "why" column: R and P numbers are in `playbook/research/peda
 
 | ★ | app | mechanic | steal/reject | why | evidence link |
 |---|---|---|---|---|---|
-| | VolleyHQ Overlap & Alignment Checker (web, footer © 2026, no version) | Drag six players to where they stand at the serve; a live status reads "Legal alignment / No violations / Every adjacent player is on the correct side and depth"; the page lists the adjacent pairs that are compared and says only adjacent players count | steal | The coach learns the rule by breaking it, and the rule is stated as neighbour relations, the same reduction as Forman's "Check your neighbors" (P2) and the district's "oman takapelaaja parin etupuolella" (F5). How a violation is shown was not visible on the page: **unverified** | https://www.volleyhq.com/volleyball-rotation-checker (E1) |
+| | VolleyHQ Overlap & Alignment Checker (web, footer © 2026, no version) | Drag six players to where they stand at the serve; a live status reads "Legal alignment / No violations / Every adjacent player is on the correct side and depth"; a violation reads "1 overlap violation" with "• Middle front (3) must be in front of middle back (6)" (verified by dragging 3 behind 6); the page lists the adjacent pairs that are compared and says only adjacent players count | steal | The coach learns the rule by breaking it, and the rule is stated as neighbour relations, the same reduction as Forman's "Check your neighbors" (P2) and the district's "oman takapelaaja parin etupuolella" (F5). How a violation is shown was not visible on the page: **unverified** | https://www.volleyhq.com/volleyball-rotation-checker (E1) |
 | | VolleyHQ Overlap & Alignment Checker | "Rotate" moves everyone one spot clockwise, with a "Rotation 1 of 6" counter | steal | Who comes before and after you is the order principle; seeing one press move all six teaches it better than six separate charts (P1: "recognize relationships", not "memorize six diagrams") | https://www.volleyhq.com/volleyball-rotation-checker (E1) |
 | | volleyball-rotations.com Viewer (web, no version or date) | A setter start-zone picker; "the rest of the lineup shifts to match". A Serving/Receiving toggle with the note "Only the receiving team has to obey overlap rules at the moment of serve" | steal | One reference player anchors the whole picture, Forman's "Setter in 2" (P1). The note matches FIVB 2025–2028 rule 7.4 (`playbook/research/rules-2026-27.md` A1); note that the common-errors list in `pedagogy-rotation-teaching.md` §5.9 ("forgetting it applies to the serving team too") is out of date against that rule | https://volleyball-rotations.com/ (E2) |
 | | volleyball-rotations.com Learn (web) | A text guide ("What are volleyball rotations?", "Overlap rules (FIVB Rule 7.4)") with static zone and system diagrams; the hands-on parts are separate pages | reject | Prose plus a separate tool is the manual R28 criticises; knowing about the rule is not knowing how to teach it (owner, brief). The why has to sit on the court picture, not on another page | https://volleyball-rotations.com/learn (E3) |
@@ -70,6 +70,46 @@ Ours must beat Rotations Coach at a three-minute session a U13 boy finishes with
 | | Rizzler Sports Free Volleyball Rotation Generator (web) | Per search snippet only: 5-1, 6-2, 4-2, 6-3, 5-2, live overlap checking, libero handling, printable sheets, shareable links, no account | **Unverified** | The page returned HTTP 403 to the fetch. Capture by hand before relying on it | https://rizzlersports.com/tools/volleyball/free-rotation-generator (E22) |
 
 Ours must beat Rotate123 at turning a goal into a chart: the coach states the goal, gets a legal receive formation for each rotation with one line of reason per player, and when the goal cannot be met legally, the app says which pair conflicts. Judged by the owner reproducing his own 5-1 receive charts from goals alone, with zero illegal formations against the rules engine's test set.
+
+## Evidence captured
+
+In `references/`, 2026-11-01, headless Chrome 390 (mobile) and 1440 px, first screen only:
+
+- `references/E1-volleyhq-checker-1440.png`
+- `references/E1-volleyhq-checker-390.png`
+- `references/E1-volleyhq-checker-violation-1440.png`
+- `references/E12-vbrotations-quiz-1440.png`
+- `references/E12-vbrotations-quiz-390.png`
+- `references/E13-lichess-learn-1440.png`
+- `references/E13-lichess-learn-390.png`
+- `references/E14-lichess-streak-1440.png`
+- `references/E14-lichess-streak-390.png`
+- `references/E15-lichess-storm-1440.png`
+- `references/E15-lichess-storm-390.png`
+- `references/E16-lichess-training-1440.png`
+- `references/E16-lichess-training-390.png`
+- `references/E19-rotate123-generator-1440.png`
+- `references/E19-rotate123-generator-390.png`
+- `references/E2-vbrotations-viewer-1440.png`
+- `references/E2-vbrotations-viewer-390.png`
+- `references/E20-volleyroster-1440.png`
+- `references/E20-volleyroster-390.png`
+- `references/E21-lichess-editor-1440.png`
+- `references/E21-lichess-editor-390.png`
+- `references/E3-vbrotations-learn-1440.png`
+- `references/E3-vbrotations-learn-390.png`
+- `references/E4-ciechanowski-gears-1440.png`
+- `references/E4-ciechanowski-gears-390.png`
+- `references/E5-victor-explorable-1440.png`
+- `references/E5-victor-explorable-390.png`
+- `references/E6-ncase-polygons-1440.png`
+- `references/E6-ncase-polygons-390.png`
+- `references/E7-ncase-trust-1440.png`
+- `references/E7-ncase-trust-390.png`
+- `references/E9-coachboard-1440.png`
+- `references/E9-coachboard-390.png`
+
+Not captured: E8, E11 (iOS apps), E17 Duolingo and E18 Brilliant (apps; need a phone), E10 (Rotate123 needs a trial account), E22 (Rizzler returns 403 to automated browsers). Interactive states other than the VolleyHQ violation are still to do.
 
 ## Evidence to capture
 
