@@ -39,7 +39,7 @@ A team is six players in a fixed order. Each player has a role. Every time the t
 - Relationships: one per rotation per system; places the six players; marks the receivers.
 - Actions: view; (coach) tap any player for the reason; drag a player to break it.
 - Attributes: system (5-1 in this slice), rotation, players' feet, receivers, a reason per player.
-- **M7** Every player in a formation has a reason: one line that names what decides the spot (the pair, the order, the overlap check, the role, or the team's goal). A chart without reasons is never shown to players. (Brief, no-go.)
+- **M7** Every player in a formation has a reason: one line that names what decides the spot (the pair, the order, the overlap check, the role, or the team's goal). A chart without reasons is never shown to players. (Brief, no-go.) Every player has at least the overlap reason for their place, computed from the place (owner, 2026-11-02: "there's always at least the basic reason 'position 4 needs to be in front of (or parallel to) position 5 and left (or parallel) from pos 3'"); a playbook quote follows where one exists. A sentence that describes an alternative formation is never a reason for the base formation.
 - **M8** Dragging a player in "why here" never changes the stored formation. Releasing shows whether the new spot is legal (M4) and, if it is, what the role or goal loses there; reset returns to the formation.
 
 ### Question ("where do I stand?")
