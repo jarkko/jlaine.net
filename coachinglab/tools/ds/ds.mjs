@@ -10861,7 +10861,7 @@ function validateConfig(cfg) {
   const usesWeb = [...cfg.on].some(
     (id) => builtinRunner(id) === "web" && cfg.section(id).command === void 0
   );
-  if (usesWeb || Object.keys(cfg.web).length > 0) {
+  if (cfg.stack !== UNDECIDED && (usesWeb || Object.keys(cfg.web).length > 0)) {
     const web2 = webConfig(cfg);
     if (Array.isArray(web2)) out.push(...web2);
   }
