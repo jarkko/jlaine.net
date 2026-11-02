@@ -356,3 +356,4 @@ legal (level with 3 at x = 0.7). One millimetre more and `judge` returns `illega
 ## Owner corrections to the slides
 
 - **P1 keskipelaaja, x 4.5** (base and alternative; slide 11: 5.5 and 4.9). Owner, 2026-11-02: "in many rotations the MB is way too much to the right. please understand the direction from where we want a righthanded MB to approach … mainly the issue was P1". A right-handed middle approaches the quick from the setter's left; the setter's target is "2-3-paikan väliin metri irti verkosta" (pelikirja-2018), x ≈ 6. The start is the court's centre, from the owner's earlier "why not start from the more or less best position in the middle?". Depth kept from the slide.
+- **P3 and P6 keskipelaaja stay on the right, as on slides 12 and 15.** Owner, 2026-11-02: "in P3 and P6 the middle needs to be on the right anyway, so this doesn't apply to them at all".
