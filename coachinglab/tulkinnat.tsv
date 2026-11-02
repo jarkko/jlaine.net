@@ -31,7 +31,7 @@ P5-vaihtoehto	Y1	vastaanottaja;hyokkays_taka_kuutonen
 P5-vaihtoehto	K1	vastaanottaja		
 P4	P	passari_paikalle		
 P4	K2	keski_sijoittuminen		
-P4	Y2	vastaanottaja;hyokkays_nelonen	Otan syötön vastaan aivan vasemmalla. Pelikirjamme mukaan hyökkään nelosesta.	pelikirja.md §4 P4 huomautus
+P4	Y2	vastaanottaja;hyokkays_nelonen	Otan syötön vastaan aivan vasemmalla. Hyökkään nelosesta.	pelikirja.md §4 P4 huomautus
 P4	Y1	vastaanottaja;hyokkays_taka_kuutonen		
 P4	K1	vastaanottaja		
 P4	H	pois_vastaanotosta;hyokkays_taka_ykkonen		
