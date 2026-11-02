@@ -112,3 +112,4 @@ front_opposite	etuhakkuri	front-row opposite	Etuhakkuri on etukentällä oleva h
 back_opposite	takahakkuri	back-row opposite	Takahakkuri on takakentällä oleva hakkuri.		status: preferred; register: coaching; generated from sanasto.tsv; edit there
 front_outside	etuyleispelaaja	front-row outside hitter	Etuyleispelaaja on etukentällä oleva yleispelaaja.		status: preferred; register: coaching; generated from sanasto.tsv; edit there
 back_outside	takayleispelaaja	back-row outside hitter	Takayleispelaaja on takakentällä oleva yleispelaaja.		status: preferred; register: coaching; generated from sanasto.tsv; edit there
+rotation	rotaatio	rotation	Rotaatio on joukkueen kuuden pelaajan järjestys kentällä; P1–P6 kertoo, millä paikalla passari on.		status: preferred; synonyms: kierto; register: coaching; generated from sanasto.tsv; edit there
