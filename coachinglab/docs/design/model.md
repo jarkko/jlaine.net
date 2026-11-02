@@ -18,7 +18,7 @@ A team is six players in a fixed order. Each player has a role. Every time the t
 - Relationships: holds one role; stands in one place in each rotation; has two feet on the court.
 - Actions: (coach) tap for the reason; drag a foot to test the rule; (player) be the one asked "where do I stand?".
 - Attributes: role (passari, hakkuri, keskipelaaja, yleispelaaja, libero), place in the rotation (1–6), feet (two floor points), receiver or not.
-- **M1** A player is drawn with the feet the overlap check reads, never only as a dot whose centre decides. The foot that decides a comparison is the one shown when the comparison is explained. (Owner, 2026-11-01: "it's the footprints that matter"; FIVB 7.4.3.)
+- **M1** A player is drawn as one role marker centred on where the player stands; feet are not drawn (D5). The overlap check still reads the feet (M4): the engine places a standard stance under each marker. When a comparison is explained, the two players it compares are highlighted, not feet.
 - **M2** Every player in a formation carries a role. The libero replaces the back-row middle in back-row places, as in `pelikirja.md` §4.
 
 ### Rotation
@@ -107,7 +107,7 @@ Pass when: each answer is judged as in M9 and shown at once (M10), the illegal a
 
 ## Signature moments
 
-- Breaking the rule by dragging a foot: as the deciding foot crosses its partner's line, the pair lights up at the two feet that decide, and the reason appears; moving back clears it. No lag on a mid-range phone; the verdict is never wrong against M4.
+- Breaking the rule by dragging a player: as the player crosses the partner's line, the pair lights up, and the verdict appears; moving back clears it. No lag on a mid-range phone; the verdict is never wrong against M4.
 - Tapping your spot: the answer lands under the thumb before the finger lifts away, with the reason in one short line or a picture.
 
 ## Non-goals
@@ -117,6 +117,8 @@ Pass when: each answer is judged as in M9 and shown at once (M10), the illegal a
 - Accounts, team rosters, player names.
 
 ## Decisions
+
+- **D5** (2026-11-02) Feet are not drawn; each player is one role marker. The engine still judges by the feet of a standard stance under the marker. Supersedes: M1's feet drawing (2026-11-01). Changed: model.md M1; signature moment "dragging a foot" becomes dragging a player. Evidence: owner, after trying the prototypes: "let's just take off the feet altogether, they just confuse everything". Counter-argument: with markers only, a level placement can look like an overlap, which was the owner's objection to VolleyHQ's circles; the verdict stays correct because the engine reads the stance. Dissent: none.
 
 - **D4** (2026-11-02) Receive positions come from the 2018 playbook diagrams (`playbook/pelikirja-2018.md`, slides 11–16) as examples only; they are never absolute as long as they are legal. "Where do I stand" accepts every legal answer and shows the 2018 spot as an example. Supersedes: D3. Changed: model.md M9; engine data. Evidence: owner ("they are never absolute as long as they are legal", "the position of the passers depends on many, many things"); the 2026 timing rule (SM §16.5.3). Dissent: none.
 
