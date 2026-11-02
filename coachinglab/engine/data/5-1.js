@@ -1,10 +1,15 @@
 // 5-1 serve-receive formations: the six base formations ("perusmuodostelma")
 // of playbook/pelikirja.md §4 "Vastaanotto: yksi passari takaa (5-1)".
 //
+// Positions are measured from the 2018 playbook diagrams (playbook/
+// pelikirja-2018.md, slides 11–16, left diagram on each slide), not chosen:
+// each marker centre was converted to metres and rounded to 0.1 m. They are
+// examples, not the answer (model.md D4, M9). The measurement, calibration and
+// provenance table are in README.md ("Data: 2018 slides 11–16").
+//
 // Coordinates follow src/geometry.js (metres; x from the left side line,
 // y from the centre line). Each player stands in the default `stance` centred
-// on a lane point taken from the playbook's words; the mapping table and every
-// deviation from it are in README.md ("Data").
+// on the measured marker centre.
 //
 // Player ids are line-up slots, stable across rotations, so rotating one
 // formation's line-up (M3) lands every id on its place in the next one:
@@ -12,84 +17,81 @@
 // The libero takes the slot of whichever middle is in the back row (M2), so a
 // K slot carries role 'libero' in places 5, 6 and 1.
 //
-// `receiver` = bold in the playbook table. `reason` is the one-line reason for
-// the spot (M7), written later in Finnish by the owner. `spot` keeps the
-// playbook's words for the spot.
+// `receiver` = in reception on the slide (bold in the playbook table). `reason`
+// is the one-line reason for the spot (M7), written later in Finnish by the
+// owner. `spot` keeps the current playbook's words for the spot.
 import { stance } from '../src/geometry.js';
-
-// Width lanes and depths (README.md, "Mapping table").
-const X = { vasen: 1.5, 'vasen-keski': 3.0, keskellä: 4.5, 'oikea-keski': 6.0, oikea: 7.5 };
-const Y = { verkolla: 0.5, etukenttä: 1.5, hyökkäysraja: 2.7, keskikenttä: 5.0, takakenttä: 7.0 };
 
 const player = (id, role, place, x, y, spot, receiver = false) => ({
   id, role, place, feet: stance(x, y), receiver, reason: null, spot,
 });
 
-const formation = (id, players) => ({
-  id, system: '5-1', source: `pelikirja.md §4, Passari ${id.slice(1)}-paikalla, perusmuodostelma`, players,
+const formation = (id, slide, players) => ({
+  id,
+  system: '5-1',
+  source: `pelikirja-2018 dia ${slide}, vasen kuva; pelikirja.md §4, Passari ${id.slice(1)}-paikalla, perusmuodostelma`,
+  players,
 });
 
 export const formations = {
-  // Passari 1-paikalla (hakkuri 4, keskipelaaja 3)
-  P1: formation('P1', [
-    player('H', 'hakkuri', 4, X.vasen, Y.hyökkäysraja, 'etukenttä vasen, hyökkäysrajan tuntumassa'),
-    player('K1', 'keskipelaaja', 3, X.keskellä, Y.etukenttä, 'etukenttä keskellä'),
-    player('Y1', 'yleispelaaja', 2, X['oikea-keski'], Y.keskikenttä, 'keskikenttä oikea-keski', true),
-    // "2:n takana": 0.6 m deeper than 2 so the setter is behind 2, still mid court.
-    player('P', 'passari', 1, X.oikea, 5.6, '2:n takana keskikentällä oikealla, lähtee passarin paikalle'),
-    player('Y2', 'yleispelaaja', 5, X['vasen-keski'], Y.keskikenttä, 'keskikenttä vasen-keski', true),
-    player('K2', 'libero', 6, X.keskellä, Y.keskikenttä, 'keskikenttä keskellä', true),
+  // Passari 1-paikalla (hakkuri 4, keskipelaaja 3), dia 11
+  P1: formation('P1', 11, [
+    player('H', 'hakkuri', 4, 0.5, 3.2, 'etukenttä vasen, hyökkäysrajan tuntumassa'),
+    player('K1', 'keskipelaaja', 3, 5.5, 2.6, 'etukenttä keskellä'),
+    player('Y1', 'yleispelaaja', 2, 7.8, 5.8, 'keskikenttä oikea-keski', true),
+    player('P', 'passari', 1, 8.7, 6.4, '2:n takana keskikentällä oikealla, lähtee passarin paikalle'),
+    player('Y2', 'yleispelaaja', 5, 1.9, 5.8, 'keskikenttä vasen-keski', true),
+    player('K2', 'libero', 6, 5.0, 5.8, 'keskikenttä keskellä', true),
   ]),
 
-  // Passari 6-paikalla (hakkuri 3, keskipelaaja 2)
-  P6: formation('P6', [
-    player('Y2', 'yleispelaaja', 4, X.vasen, Y.keskikenttä, 'keskikenttä vasen', true),
-    player('H', 'hakkuri', 3, X['oikea-keski'], Y.verkolla, 'verkolla oikea-keski'),
-    player('K1', 'keskipelaaja', 2, X.oikea, Y.verkolla, 'verkolla oikealla'),
-    player('K2', 'libero', 5, X.keskellä, Y.keskikenttä, 'keskikenttä keskellä', true),
-    player('P', 'passari', 6, X['oikea-keski'], Y.etukenttä, 'etukenttä oikea-keski, lähtee passarin paikalle'),
-    player('Y1', 'yleispelaaja', 1, X['oikea-keski'], Y.keskikenttä, 'keskikenttä oikea-keski', true),
+  // Passari 6-paikalla (hakkuri 3, keskipelaaja 2), dia 12
+  P6: formation('P6', 12, [
+    player('Y2', 'yleispelaaja', 4, 1.5, 6.0, 'keskikenttä vasen', true),
+    player('H', 'hakkuri', 3, 7.9, 2.0, 'verkolla oikea-keski'),
+    player('K1', 'keskipelaaja', 2, 8.4, 3.5, 'verkolla oikealla'),
+    player('K2', 'libero', 5, 4.2, 6.3, 'keskikenttä keskellä', true),
+    player('P', 'passari', 6, 6.3, 2.6, 'etukenttä oikea-keski, lähtee passarin paikalle'),
+    player('Y1', 'yleispelaaja', 1, 7.1, 6.3, 'keskikenttä oikea-keski', true),
   ]),
 
-  // Passari 5-paikalla (hakkuri 2, keskipelaaja 4)
-  P5: formation('P5', [
-    player('K2', 'keskipelaaja', 4, X.vasen, Y.etukenttä, 'etukenttä vasen'),
-    player('Y2', 'yleispelaaja', 3, X.vasen, Y.keskikenttä, 'keskikenttä vasen', true),
-    player('H', 'hakkuri', 2, X.oikea, Y.etukenttä, 'etukenttä oikea'),
-    player('P', 'passari', 5, X['vasen-keski'], Y.etukenttä, 'etukenttä vasen-keski, lähtee passarin paikalle'),
-    player('Y1', 'yleispelaaja', 6, X.keskellä, Y.keskikenttä, 'keskikenttä keskellä', true),
-    player('K1', 'libero', 1, X.oikea, Y.keskikenttä, 'keskikenttä oikea', true),
+  // Passari 5-paikalla (hakkuri 2, keskipelaaja 4), dia 13
+  P5: formation('P5', 13, [
+    player('K2', 'keskipelaaja', 4, 0.8, 2.4, 'etukenttä vasen'),
+    player('Y2', 'yleispelaaja', 3, 1.6, 5.9, 'keskikenttä vasen', true),
+    player('H', 'hakkuri', 2, 8.3, 2.5, 'etukenttä oikea'),
+    player('P', 'passari', 5, 3.5, 3.1, 'etukenttä vasen-keski, lähtee passarin paikalle'),
+    player('Y1', 'yleispelaaja', 6, 4.3, 6.1, 'keskikenttä keskellä', true),
+    player('K1', 'libero', 1, 7.2, 6.2, 'keskikenttä oikea', true),
   ]),
 
-  // Passari 4-paikalla (hakkuri 1, keskipelaaja 3) ⚠
-  P4: formation('P4', [
-    // 0.5 m left of the "vasen" lane so that 3 can be "4:n oikealla".
-    player('P', 'passari', 4, 1.0, Y.verkolla, 'verkolla vasemmalla'),
-    player('K2', 'keskipelaaja', 3, X.vasen, Y.etukenttä, 'etukenttä vasen (4:n oikealla)'),
-    player('Y2', 'yleispelaaja', 2, X.vasen, Y.keskikenttä, 'keskikenttä vasen (3:n takana)', true),
-    player('Y1', 'yleispelaaja', 5, X['vasen-keski'], Y.keskikenttä, 'keskikenttä vasen-keski', true),
-    player('K1', 'libero', 6, X['oikea-keski'], Y.keskikenttä, 'keskikenttä oikea-keski', true),
-    player('H', 'hakkuri', 1, X.oikea, Y.takakenttä, 'takakenttä oikea'),
+  // Passari 4-paikalla (hakkuri 1, keskipelaaja 3) ⚠, dia 14
+  P4: formation('P4', 14, [
+    player('P', 'passari', 4, 0.5, 0.7, 'verkolla vasemmalla'),
+    player('K2', 'keskipelaaja', 3, 1.1, 2.8, 'etukenttä vasen (4:n oikealla)'),
+    player('Y2', 'yleispelaaja', 2, 1.5, 6.0, 'keskikenttä vasen (3:n takana)', true),
+    player('Y1', 'yleispelaaja', 5, 4.2, 6.1, 'keskikenttä vasen-keski', true),
+    player('K1', 'libero', 6, 6.9, 6.2, 'keskikenttä oikea-keski', true),
+    player('H', 'hakkuri', 1, 8.3, 8.1, 'takakenttä oikea'),
   ]),
 
-  // Passari 3-paikalla (hakkuri 6, keskipelaaja 2)
-  P3: formation('P3', [
-    player('Y1', 'yleispelaaja', 4, X.vasen, Y.keskikenttä, 'keskikenttä vasen', true),
-    player('P', 'passari', 3, X.keskellä, Y.verkolla, 'verkolla keskellä'),
-    player('K2', 'keskipelaaja', 2, X.oikea, Y.etukenttä, 'etukenttä oikea'),
-    player('K1', 'libero', 5, X['vasen-keski'], Y.keskikenttä, 'keskikenttä vasen-keski', true),
-    player('H', 'hakkuri', 6, X.keskellä, Y.takakenttä, 'takakenttä keskellä'),
-    player('Y2', 'yleispelaaja', 1, X['oikea-keski'], Y.keskikenttä, 'keskikenttä oikea-keski', true),
+  // Passari 3-paikalla (hakkuri 6, keskipelaaja 2), dia 15
+  P3: formation('P3', 15, [
+    player('Y1', 'yleispelaaja', 4, 1.6, 5.7, 'keskikenttä vasen', true),
+    player('P', 'passari', 3, 5.5, 1.2, 'verkolla keskellä'),
+    player('K2', 'keskipelaaja', 2, 8.0, 2.8, 'etukenttä oikea'),
+    player('K1', 'libero', 5, 4.5, 5.9, 'keskikenttä vasen-keski', true),
+    player('H', 'hakkuri', 6, 5.6, 8.0, 'takakenttä keskellä'),
+    player('Y2', 'yleispelaaja', 1, 7.1, 5.9, 'keskikenttä oikea-keski', true),
   ]),
 
-  // Passari 2-paikalla (hakkuri 5, keskipelaaja 4)
-  P2: formation('P2', [
-    player('K1', 'keskipelaaja', 4, X.vasen, Y.etukenttä, 'etukenttä vasen'),
-    player('Y1', 'yleispelaaja', 3, X.vasen, Y.keskikenttä, 'keskikenttä vasen', true),
-    player('P', 'passari', 2, X['oikea-keski'], Y.verkolla, 'verkolla oikea-keski'),
-    player('H', 'hakkuri', 5, X['vasen-keski'], Y.takakenttä, 'takakenttä vasen-keski'),
-    player('Y2', 'yleispelaaja', 6, X.keskellä, Y.keskikenttä, 'keskikenttä keskellä', true),
-    player('K2', 'libero', 1, X.oikea, Y.keskikenttä, 'keskikenttä oikea', true),
+  // Passari 2-paikalla (hakkuri 5, keskipelaaja 4), dia 16
+  P2: formation('P2', 16, [
+    player('K1', 'keskipelaaja', 4, 0.8, 2.8, 'etukenttä vasen'),
+    player('Y1', 'yleispelaaja', 3, 1.7, 5.6, 'keskikenttä vasen', true),
+    player('P', 'passari', 2, 5.8, 1.4, 'verkolla oikea-keski'),
+    player('H', 'hakkuri', 5, 2.8, 8.1, 'takakenttä vasen-keski'),
+    player('Y2', 'yleispelaaja', 6, 4.3, 6.0, 'keskikenttä keskellä', true),
+    player('K2', 'libero', 1, 7.1, 6.1, 'keskikenttä oikea', true),
   ]),
 };
 

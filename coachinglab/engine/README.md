@@ -3,7 +3,7 @@
 Plain JavaScript (ES modules, no dependencies, no build). It implements the
 learning centre's rule core from `docs/design/model.md`: M3 (rotation), M4
 (overlap check), M5's static part (one snapshot), M6 (every formation passes),
-and M9/D3 (judging an answer). The 5-1 receive formations from
+and M9/D4 (judging an answer). The 5-1 receive formations from
 `playbook/pelikirja.md` §4 are in `data/5-1.js`.
 
 ```sh
@@ -11,7 +11,7 @@ npm test                                   # node --test
 node --test --experimental-test-coverage   # 100 % lines, branches, functions
 ```
 
-Test names carry the model ids (`M4 7.4.3.1 …`, `M9 D3 …`).
+Test names carry the model ids (`M4 7.4.3.1 …`, `M9 D4 …`).
 
 ## Coordinates
 
@@ -60,19 +60,20 @@ feature = { playerId, foot: 0 | 1, edge: 'front'|'back'|'left'|'right', point: {
 - `text` is an English developer sentence. Finnish UI copy is built from the structured fields.
 - Throws on a malformed formation (not six players, a place missing or repeated, not two feet, non-finite coordinates).
 
-### `judge(formation, hiddenPlayerId, tap, tolerance)` (M9, D3)
+### `judge(formation, hiddenPlayerId, tap)` (M9, D4)
 
 ```js
-{ verdict: 'illegal' | 'legal-not-planned' | 'correct', violations, planned: {x, y}, distance }
+{ verdict: 'illegal' | 'legal', violations, example: {x, y}, distance }
 ```
 
 The tap is read as the hidden player standing in the default `stance` centred on
-the tap: two parallel feet, 30 cm apart, facing the net. Legality comes first: that
-stance is checked against the other five players' stored feet, and any violation
-makes the verdict `illegal`, even right next to the plan. If it is legal,
-`correct` means the tap is within `tolerance` metres of the centre of the planned
-feet (`centreOf`), inclusive. Anything else is `legal-not-planned`. The formation
-is never changed (M8).
+the tap: two parallel feet, 30 cm apart, facing the net. That stance is checked
+against the other five players' stored feet. Any violation makes the verdict
+`illegal` and names the broken pair or row; otherwise it is `legal`. Every legal
+answer is accepted (D4): there is no "correct" spot and no tolerance. `example` is
+the centre of the 2018 spot (`centreOf` the stored feet) and `distance` the tap's
+distance from it, for the UI to show afterwards as one example. They never change
+the verdict. The formation is never changed (M8).
 
 ### `rotate(players, steps = 1)`, `rotatePlace(place, steps = 1)` (M3)
 
@@ -141,57 +142,119 @@ etupelaajan etummainen jalka").
   service action (Sarjamääräykset 2026–27 §16.5.3). Being inside the court at the
   service hit is not part of the check (that is the UI's drag snap-back).
 
-## Data (`data/5-1.js`)
+## Data: 2018 slides 11–16 (`data/5-1.js`)
 
 The six base formations ("perusmuodostelma") of `pelikirja.md` §4. Ids are line-up
 slots that stay the same across rotations: `P` passari, `H` hakkuri, `Y1`/`Y2`
 yleispelaajat, `K1`/`K2` keskipelaajat. The libero takes the back-row K slot
 (role `libero`). `ROTATION_ORDER = ['P1','P6','P5','P4','P3','P2']`, and a test checks
 that rotating each formation forward gives the next one, including the K↔libero swap.
-Each player has `receiver` (bold in the playbook), `reason: null` (M7, the owner
-writes these), and `spot` (the playbook's words). The "Vaihtoehto" columns are not
-encoded, because alternatives are a later slice (model.md non-goals).
+Each player has `receiver` (in reception on the slide), `reason: null` (M7, the owner
+writes these), and `spot` (the current playbook's words). The alternative diagrams
+(right-hand diagrams, "Vaihtoehto" columns) are not encoded, because alternatives are
+a later slice (model.md non-goals).
 
-### Mapping table
+**Every position is measured from the left diagram of the 2018 slide** (D4: the
+positions are examples, never the answer, as long as they are legal). Nothing is
+chosen by hand.
 
-Each player stands in the default stance (feet 30 cm apart, 26 × 10 cm
-footprints, facing the net), centred on:
+### How it was measured
 
-| Playbook word | Meaning | Coordinate |
-|---|---|---|
-| vasen | left | x = 1.5 |
-| vasen-keski | left-centre | x = 3.0 |
-| keskellä | centre | x = 4.5 |
-| oikea-keski | right-centre | x = 6.0 |
-| oikea | right | x = 7.5 |
-| verkolla | at the net | y = 0.5 |
-| etukenttä | front court (0–3 m) | y = 1.5 |
-| hyökkäysrajan tuntumassa | near the attack line | y = 2.7 |
-| keskikenttä | mid court (receive line "noin 5 metrissä", club line) | y = 5.0 |
-| takakenttä | back court | y = 7.0 |
+- Slides 11–16 of *LP Kangasala – Junioreiden pelikirja* (2018) rendered at 300 dpi
+  (`pdftoppm -r 300`). Colour key and zones as in `playbook/pelikirja-2018.md`.
+- The drawing is not to scale, so each diagram is calibrated on its own, x and y
+  separately:
+  - x: the centres of the court's two side lines = 0 and 9 m.
+  - y: the net (the red line that crosses past both side lines) = 0, our end line
+    (the bottom edge of the court) = 9 m.
+- Each marker's centre is found by fitting the marker's ellipse (104 × 93 px at
+  300 dpi, about 1.5 m wide on the x scale) to its visible outline, so the centre is
+  right even where one marker is drawn over another (slides 11 and 12). The centre is
+  converted to metres and rounded to 0.1 m. The player stands in the default
+  `stance` centred on it.
 
-The x lanes are the centres of three equal thirds (1.5 / 4.5 / 7.5), with the
-in-between words halfway. The pelikirja-2018 transcription gives depths as mid court ≈ 4–6 m and back
-court ≈ 6–9 m. Deviations from the table (both flagged below):
+Calibration check: where our attack line lands, given the net and the end line.
 
-- P1, setter: "2:n takana keskikentällä oikealla" is placed at (7.5, **5.6**), 0.6 m deeper than 2, so that it really is behind 2.
-- P4, setter: "verkolla vasemmalla" is placed at x = **1.0**, so that 3 ("4:n oikealla") can be to its right in the 1.5 lane.
+| Slide | x scale (px/m) | y scale (px/m) | Attack line | Residual | Opponent half as drawn |
+|---|---|---|---|---|---|
+| 11 | 69.9 | 45.9 | 3.08 m | +0.08 m | 9.0 m |
+| 12 | 70.0 | 51.7 | 2.74 m | −0.26 m | 7.0 m |
+| 13 | 70.0 | 51.7 | 2.74 m | −0.26 m | 7.0 m |
+| 14 | 70.0 | 51.7 | 2.74 m | −0.26 m | 7.0 m |
+| 15 | 69.9 | 51.6 | 2.75 m | −0.25 m | 7.0 m |
+| 16 | 69.9 | 51.6 | 2.74 m | −0.26 m | 7.0 m |
+
+On slides 12–16 the net is drawn above the middle of the court (the opponent's half
+is drawn 7 m deep), and our attack line sits 0.26 m short of 3 m on the net–end-line
+scale. Positions near the attack line are therefore uncertain by about ±0.25 m,
+depending on whether one reads them against the attack line or against the end
+line. The data uses the net–end-line scale throughout.
+
+### Provenance
+
+Measured = marker centre in metres, 2 decimals. Stored = the measured value rounded
+to 0.1 m, the only change made. No player was moved to make a formation legal: all
+six measured formations pass `check()` as measured (unrounded) and as stored.
+
+| Rotation (slide) | Player | Place, role | Measured x, y (m) | Stored x, y (m) |
+|---|---|---|---|---|
+| P1 (11) | H | 4 hakkuri | 0.54, 3.17 | 0.5, 3.2 |
+| | K1 | 3 keskipelaaja | 5.47, 2.62 | 5.5, 2.6 |
+| | Y1 | 2 yleispelaaja, receiver | 7.81, 5.76 | 7.8, 5.8 |
+| | P | 1 passari | 8.66, 6.41 | 8.7, 6.4 |
+| | Y2 | 5 yleispelaaja, receiver | 1.94, 5.79 | 1.9, 5.8 |
+| | K2 | 6 libero, receiver | 5.04, 5.79 | 5.0, 5.8 |
+| P6 (12) | Y2 | 4 yleispelaaja, receiver | 1.55, 6.03 | 1.5, 6.0 |
+| | H | 3 hakkuri | 7.89, 2.01 | 7.9, 2.0 |
+| | K1 | 2 keskipelaaja | 8.38, 3.49 | 8.4, 3.5 |
+| | K2 | 5 libero, receiver | 4.23, 6.28 | 4.2, 6.3 |
+| | P | 6 passari | 6.34, 2.63 | 6.3, 2.6 |
+| | Y1 | 1 yleispelaaja, receiver | 7.12, 6.28 | 7.1, 6.3 |
+| P5 (13) | K2 | 4 keskipelaaja | 0.77, 2.43 | 0.8, 2.4 |
+| | Y2 | 3 yleispelaaja, receiver | 1.65, 5.91 | 1.6, 5.9 |
+| | H | 2 hakkuri | 8.35, 2.49 | 8.3, 2.5 |
+| | P | 5 passari | 3.51, 3.09 | 3.5, 3.1 |
+| | Y1 | 6 yleispelaaja, receiver | 4.26, 6.09 | 4.3, 6.1 |
+| | K1 | 1 libero, receiver | 7.25, 6.17 | 7.2, 6.2 |
+| P4 (14) | P | 4 passari | 0.51, 0.73 | 0.5, 0.7 |
+| | K2 | 3 keskipelaaja | 1.09, 2.84 | 1.1, 2.8 |
+| | Y2 | 2 yleispelaaja, receiver | 1.54, 6.03 | 1.5, 6.0 |
+| | Y1 | 5 yleispelaaja, receiver | 4.19, 6.11 | 4.2, 6.1 |
+| | K1 | 6 libero, receiver | 6.89, 6.19 | 6.9, 6.2 |
+| | H | 1 hakkuri | 8.28, 8.10 | 8.3, 8.1 |
+| P3 (15) | Y1 | 4 yleispelaaja, receiver | 1.61, 5.71 | 1.6, 5.7 |
+| | P | 3 passari | 5.53, 1.23 | 5.5, 1.2 |
+| | K2 | 2 keskipelaaja | 7.98, 2.76 | 8.0, 2.8 |
+| | K1 | 5 libero, receiver | 4.48, 5.86 | 4.5, 5.9 |
+| | H | 6 hakkuri | 5.60, 8.03 | 5.6, 8.0 |
+| | Y2 | 1 yleispelaaja, receiver | 7.11, 5.87 | 7.1, 5.9 |
+| P2 (16) | K1 | 4 keskipelaaja | 0.76, 2.82 | 0.8, 2.8 |
+| | Y1 | 3 yleispelaaja, receiver | 1.67, 5.59 | 1.7, 5.6 |
+| | P | 2 passari | 5.79, 1.37 | 5.8, 1.4 |
+| | H | 5 hakkuri | 2.83, 8.09 | 2.8, 8.1 |
+| | Y2 | 6 yleispelaaja, receiver | 4.30, 5.98 | 4.3, 6.0 |
+| | K2 | 1 libero, receiver | 7.06, 6.09 | 7.1, 6.1 |
+
+Markers drawn across a line are taken at their centre as drawn: P1 setter and P4
+setter overlap a side line, P4 setter overlaps the net line. Their stored feet are
+inside the court.
 
 ### Room to spare (all six pass `check`)
 
+`margin` of the tightest comparisons in the stored data (level = 0 is legal).
+
 | Rotation | Tightest comparisons (margin) |
 |---|---|
-| P1 | none under 0.45 m |
-| P6 | 4–5 same depth (0.26 m); 6–1 same lane (0.40 m) |
-| P5 | 4–5 and 3–6 same depth (0.26 m); 4–3 same lane (0.40 m) |
-| P4 ⚠ | 3–2 same lane (0.40 m) |
-| P3 | 4–5 same depth (0.26 m) |
-| P2 | 3–6 same depth (0.26 m); 4–3 same lane (0.40 m) |
+| P1 | 2–1 (0.86 m) |
+| P6 | 4–5 (0.56 m); 3–6 (0.86 m) |
+| P5 | 3–6 (0.46 m) |
+| P4 ⚠ | 3–2 row (0.80 m); 4–3 row (1.00 m) |
+| P3 | 4–5 (0.46 m) |
+| P2 | 3–6 (0.66 m) |
 
-"Same depth" leaves one foot length (0.26 m) to spare and "same lane" one stance width
-(0.40 m), because level is legal. In P4, the place-2 receiver may move up to 0.40 m
-left of the plan and still be legal. One centimetre more and the player is left of 3, and
-`judge` returns `illegal` (there is a test for it).
+In P4, the place-2 receiver may move up to 0.80 m left of the 2018 spot and still be
+legal (level with 3 at x = 0.7). One millimetre more and `judge` returns `illegal`
+(there is a test for it).
 
 ## For Jarkko to confirm
 
@@ -205,23 +268,20 @@ left of the plan and still be legal. One centimetre more and the player is left 
    the foot that reaches furthest in that direction. This only matters if a foot is
    turned sideways or the legs are crossed. I found nothing in the rulebook or the
    casebook on it.
-3. **Receive-line width.** Taken literally, the lane words put the three receivers at
-   x = 3.0 / 4.5 / 6.0 in P1, 1.5 / 4.5 / 6.0 in P6, 1.5 / 3.0 / 6.0 in P4 and P3, and
-   1.5 / 4.5 / 7.5 in P5 and P2. So in P1 all three receivers are within the middle
-   3 m, and in P4 and P3 two of them are 1.5 m apart and the third is 3 m away.
-   Is that the intent (shaded receive), or should the receive line be spread wider?
-   I did not change the positions, because the playbook doesn't say.
-4. **P1 setter depth** at 5.6 m ("2:n takana", 0.6 m deeper than 2). The playbook gives no depth.
-5. **P4 setter** at x = 1.0 instead of the 1.5 lane, so that 3 is "4:n oikealla" as written.
-   With all three at x = 1.5 the formation is also legal (level).
-6. **2018 detail dropped in the current edition.** I followed `pelikirja.md`, not the 2018
-   diagrams: P6 setter "etukenttä" (2018: just ahead of the attack line); P5 middle in 4
-   "etukenttä vasen" (2018: near the attack line); P3 middle in 2 "etukenttä oikea"
-   (2018: on the attack line). All of these are legal either way.
-7. **The ⚠ on P4** is not tight under the rule as modelled: 0.40 m to spare between 3 and 2,
-   and over 2 m between 2 and 1. Keep the ⚠ as a teaching flag, or drop it?
-8. **Answer stance.** A tap means "feet 30 cm apart, facing the net, centred on the tap".
+3. **Slides 12–16 calibration.** The net is drawn above the middle of the court, and
+   our attack line lands at 2.74 m on the net–end-line scale (−0.26 m). The data uses
+   that scale. Read against the attack line instead, players drawn near it would move
+   by up to about 0.25 m. Which reading do you want? None of the six formations comes
+   near illegal either way (tightest margin 0.46 m).
+4. **Playbook words vs. the 2018 diagram.** `spot` keeps the current playbook's words,
+   and some disagree with the measured 2018 spot: P6 middle in 2 "verkolla oikealla"
+   (drawn at 3.5 m, behind the attack line), P6 opposite in 3 "verkolla" (2.0 m), P3 and
+   P2 setter "verkolla" (1.2 m and 1.4 m), P5 setter "etukenttä" (3.1 m, just behind the
+   drawn attack line). The coordinates follow the diagram. Should the words change?
+5. **The ⚠ on P4** is not tight under the rule as modelled: 0.80 m to spare between 3
+   and 2, and over 2 m between 2 and 1. Keep the ⚠ as a teaching flag, or drop it?
+6. **Answer stance.** A tap means "feet 30 cm apart, facing the net, centred on the tap".
    Real receivers face the server at an angle, which moves the footprint edges by a few
-   centimetres. The UI tolerance for `correct` is a parameter, and no value is chosen yet.
-9. **Foot size** is 26 × 10 cm (adult shoe, U15 and older). It is a constant. Smaller feet
+   centimetres.
+7. **Foot size** is 26 × 10 cm (adult shoe, U15 and older). It is a constant. Smaller feet
    only reduce the room to spare.
