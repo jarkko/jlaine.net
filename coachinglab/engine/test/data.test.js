@@ -1,9 +1,12 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { check, rotate, centreOf, ROLES } from '../src/index.js';
+import { readFileSync } from 'node:fs';
 import { formations, ROTATION_ORDER } from '../data/5-1.js';
 
 const BACK_ROW = new Set([5, 6, 1]);
+const ALTERNATIVES = ROTATION_ORDER.flatMap((key) => formations[key].alternatives);
+const ALL = [...ROTATION_ORDER.map((key) => formations[key]), ...ALTERNATIVES];
 
 test('M6 every formation in data/5-1.js passes check', () => {
   assert.deepEqual(Object.keys(formations).sort(), ['P1', 'P2', 'P3', 'P4', 'P5', 'P6']);
@@ -13,9 +16,49 @@ test('M6 every formation in data/5-1.js passes check', () => {
   }
 });
 
-test('M2 every player carries a role; the libero is only in the back row', () => {
+test('M6 every alternative formation in data/5-1.js passes check', () => {
+  assert.equal(ALTERNATIVES.length, 5);
+  for (const f of ALTERNATIVES) {
+    const r = check(f);
+    assert.equal(r.legal, true, `${f.id}: ${r.violations.map((v) => v.text).join('; ')}`);
+  }
+});
+
+test('alternatives: one per 2018 slide that has a right-hand diagram (none for P6, slide 12)', () => {
+  assert.deepEqual(
+    ROTATION_ORDER.filter((key) => formations[key].alternatives.length > 0),
+    ['P1', 'P5', 'P4', 'P3', 'P2'],
+  );
+  assert.deepEqual(formations.P6.alternatives, []);
+});
+
+test('alternatives: the name is the 2018 slide sentence, verbatim', () => {
+  const slides = readFileSync(new URL('../../playbook/pelikirja-2018.md', import.meta.url), 'utf8');
+  for (const f of ALTERNATIVES) {
+    assert.equal(typeof f.name, 'string');
+    assert.ok(slides.includes(f.name), `${f.id}: "${f.name}" not in pelikirja-2018.md`);
+    assert.match(f.source, /oikea kuva/);
+    assert.equal(f.id, `${f.rotation}-vaihtoehto`);
+  }
+});
+
+test('M2 alternatives keep the rotation: every slot in the same place and role as the base formation', () => {
   for (const key of ROTATION_ORDER) {
-    const f = formations[key];
+    const base = formations[key];
+    for (const alt of base.alternatives) {
+      assert.equal(alt.rotation, key);
+      for (const p of alt.players) {
+        const q = base.players.find((b) => b.id === p.id);
+        assert.equal(p.place, q.place, `${alt.id} ${p.id}`);
+        assert.equal(p.role, q.role, `${alt.id} ${p.id}`);
+      }
+    }
+  }
+});
+
+test('M2 every player carries a role; the libero is only in the back row', () => {
+  for (const f of ALL) {
+    const key = f.id;
     assert.equal(f.players.length, 6);
     for (const p of f.players) {
       assert.ok(ROLES.includes(p.role), `${key} ${p.id}: role ${p.role}`);
@@ -52,8 +95,8 @@ test('M3 the six formations are one rotation cycle (P1 → P6 → … → P2 →
 });
 
 test('M7 data: three receivers marked and a reason slot per player', () => {
-  for (const key of ROTATION_ORDER) {
-    const f = formations[key];
+  for (const f of ALL) {
+    const key = f.id;
     assert.equal(f.players.filter((p) => p.receiver === true).length, 3, key);
     for (const p of f.players) {
       assert.equal(typeof p.receiver, 'boolean');
@@ -64,8 +107,8 @@ test('M7 data: three receivers marked and a reason slot per player', () => {
 });
 
 test('M5 data: every foot is inside the 9 × 9 m court', () => {
-  for (const key of ROTATION_ORDER) {
-    for (const p of formations[key].players) {
+  for (const { id: key, players } of ALL) {
+    for (const p of players) {
       for (const f of p.feet) {
         for (const pt of [f.heel, f.toe]) {
           assert.ok(pt.x >= 0.05 && pt.x <= 8.95 && pt.y >= 0.05 && pt.y <= 8.95, `${key} ${p.id}`);

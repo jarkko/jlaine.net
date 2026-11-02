@@ -144,19 +144,36 @@ etupelaajan etummainen jalka").
 
 ## Data: 2018 slides 11–16 (`data/5-1.js`)
 
-The six base formations ("perusmuodostelma") of `pelikirja.md` §4. Ids are line-up
+The six base formations ("perusmuodostelma") of `pelikirja.md` §4, each with its
+alternative ("vaihtoehto") where the slide has one. Ids are line-up
 slots that stay the same across rotations: `P` passari, `H` hakkuri, `Y1`/`Y2`
 yleispelaajat, `K1`/`K2` keskipelaajat. The libero takes the back-row K slot
 (role `libero`). `ROTATION_ORDER = ['P1','P6','P5','P4','P3','P2']`, and a test checks
 that rotating each formation forward gives the next one, including the K↔libero swap.
 Each player has `receiver` (in reception on the slide), `reason: null` (M7, the owner
-writes these), and `spot` (the current playbook's words). The alternative diagrams
-(right-hand diagrams, "Vaihtoehto" columns) are not encoded, because alternatives are
-a later slice (model.md non-goals).
+writes these), and `spot` (the current playbook's words).
 
-**Every position is measured from the left diagram of the 2018 slide** (D4: the
-positions are examples, never the answer, as long as they are legal). Nothing is
-chosen by hand.
+**Alternatives.** Each formation has `alternatives: [formation, …]`, the right-hand
+diagram of the same slide (the "Vaihtoehto" column of `pelikirja.md` §4). Slides 11
+and 13–16 have one; slide 12 (P6) has none, so `formations.P6.alternatives` is `[]`.
+An alternative has `id` (`'P1-vaihtoehto'`), `rotation` (`'P1'`), `name` (the slide
+sentence that names it, verbatim; a test checks it against `pelikirja-2018.md`),
+`source` (`… oikea kuva; … vaihtoehto`) and the same player shape; `spot` is the
+Vaihtoehto column's words ("sama" written out as the base spot). Every slot keeps its
+place and role from the base formation. `formations[id]` is still the base formation.
+
+| Rotation | `name` (slide text, verbatim) |
+|---|---|
+| P1 | nelospaikalta voi siirtää hakkurin nostamaan ja kakkospaikalta yleispelaaja pois nostosta |
+| P6 | (no alternative on slide 12) |
+| P5 | tarvittaessa voi vaihtaa hakkurin nostamaan ja kolmospaikalla oleva yleispelaaja pois nostosta |
+| P4 | tarvittaessa voidaan ottaa hakkuri nostamaan ja etukentällä oleva yleispelaaja pois nostosta |
+| P3 | tarvittaessa voi tulla nostamaan ja ottaa nelospaikan yleispelaaja pois nostosta |
+| P2 | tarvittaessa voidaan ottaa hakkuri nostamaan ja kolmospaikalla oleva yleispelaaja pois nostosta |
+
+**Every position is measured from the 2018 slide**: base formations from the left
+diagram, alternatives from the right diagram (D4: the positions are examples, never
+the answer, as long as they are legal). Nothing is chosen by hand.
 
 ### How it was measured
 
@@ -169,7 +186,8 @@ chosen by hand.
     (the bottom edge of the court) = 9 m.
 - Each marker's centre is found by fitting the marker's ellipse (104 × 93 px at
   300 dpi, about 1.5 m wide on the x scale) to its visible outline, so the centre is
-  right even where one marker is drawn over another (slides 11 and 12). The centre is
+  right even where one marker is drawn over another (left diagrams of slides 11 and
+  12; right diagrams of slides 11, 13, 14 and 16). The centre is
   converted to metres and rounded to 0.1 m. The player stands in the default
   `stance` centred on it.
 
@@ -183,6 +201,16 @@ Calibration check: where our attack line lands, given the net and the end line.
 | 14 | 70.0 | 51.7 | 2.74 m | −0.26 m | 7.0 m |
 | 15 | 69.9 | 51.6 | 2.75 m | −0.25 m | 7.0 m |
 | 16 | 69.9 | 51.6 | 2.74 m | −0.26 m | 7.0 m |
+
+Right-hand diagrams (alternatives), measured the same way:
+
+| Slide | x scale (px/m) | y scale (px/m) | Attack line | Residual | Opponent half as drawn |
+|---|---|---|---|---|---|
+| 11 | 70.0 | 45.8 | 3.06 m | +0.06 m | 9.1 m |
+| 13 | 69.9 | 51.7 | 2.75 m | −0.25 m | 7.0 m |
+| 14 | 70.0 | 51.7 | 2.74 m | −0.26 m | 7.0 m |
+| 15 | 69.9 | 51.6 | 2.75 m | −0.25 m | 7.0 m |
+| 16 | 70.0 | 51.6 | 2.75 m | −0.25 m | 7.0 m |
 
 On slides 12–16 the net is drawn above the middle of the court (the opponent's half
 is drawn 7 m deep), and our attack line sits 0.26 m short of 3 m on the net–end-line
@@ -235,11 +263,49 @@ six measured formations pass `check()` as measured (unrounded) and as stored.
 | | Y2 | 6 yleispelaaja, receiver | 4.30, 5.98 | 4.3, 6.0 |
 | | K2 | 1 libero, receiver | 7.06, 6.09 | 7.1, 6.1 |
 
-Markers drawn across a line are taken at their centre as drawn: P1 setter and P4
-setter overlap a side line, P4 setter overlaps the net line. Their stored feet are
-inside the court.
+Alternatives (right diagram). Same rule: measured unrounded and stored, all five
+pass `check()`; nothing was moved.
 
-### Room to spare (all six pass `check`)
+| Rotation (slide) | Player | Place, role | Measured x, y (m) | Stored x, y (m) |
+|---|---|---|---|---|
+| P1 (11) | H | 4 hakkuri, receiver | 1.62, 5.87 | 1.6, 5.9 |
+| | K1 | 3 keskipelaaja | 4.91, 2.61 | 4.9, 2.6 |
+| | Y1 | 2 yleispelaaja | 8.11, 2.22 | 8.1, 2.2 |
+| | P | 1 passari | 8.61, 3.53 | 8.6, 3.5 |
+| | Y2 | 5 yleispelaaja, receiver | 4.38, 5.99 | 4.4, 6.0 |
+| | K2 | 6 libero, receiver | 7.22, 5.99 | 7.2, 6.0 |
+| P5 (13) | K2 | 4 keskipelaaja | 0.57, 2.04 | 0.6, 2.0 |
+| | Y2 | 3 yleispelaaja | 0.96, 3.65 | 1.0, 3.6 |
+| | H | 2 hakkuri, receiver | 7.72, 6.34 | 7.7, 6.3 |
+| | P | 5 passari | 1.69, 2.37 | 1.7, 2.4 |
+| | Y1 | 6 yleispelaaja, receiver | 2.26, 6.50 | 2.3, 6.5 |
+| | K1 | 1 libero, receiver | 5.13, 6.42 | 5.1, 6.4 |
+| P4 (14) | P | 4 passari | 0.57, 0.88 | 0.6, 0.9 |
+| | K2 | 3 keskipelaaja | 0.78, 2.16 | 0.8, 2.2 |
+| | Y2 | 2 yleispelaaja | 0.85, 3.51 | 0.9, 3.5 |
+| | Y1 | 5 yleispelaaja, receiver | 1.99, 6.19 | 2.0, 6.2 |
+| | K1 | 6 libero, receiver | 4.81, 6.21 | 4.8, 6.2 |
+| | H | 1 hakkuri, receiver | 7.37, 6.19 | 7.4, 6.2 |
+| P3 (15) | Y1 | 4 yleispelaaja | 0.61, 2.80 | 0.6, 2.8 |
+| | P | 3 passari | 5.60, 1.31 | 5.6, 1.3 |
+| | K2 | 2 keskipelaaja | 8.11, 2.55 | 8.1, 2.5 |
+| | K1 | 5 libero, receiver | 1.98, 6.04 | 2.0, 6.0 |
+| | H | 6 hakkuri, receiver | 4.64, 6.04 | 4.6, 6.0 |
+| | Y2 | 1 yleispelaaja, receiver | 7.23, 6.12 | 7.2, 6.1 |
+| P2 (16) | K1 | 4 keskipelaaja | 0.76, 1.94 | 0.8, 1.9 |
+| | Y1 | 3 yleispelaaja | 1.09, 3.09 | 1.1, 3.1 |
+| | P | 2 passari | 5.85, 1.29 | 5.8, 1.3 |
+| | H | 5 hakkuri, receiver | 1.86, 6.00 | 1.9, 6.0 |
+| | Y2 | 6 yleispelaaja, receiver | 4.41, 5.98 | 4.4, 6.0 |
+| | K2 | 1 libero, receiver | 6.96, 5.96 | 7.0, 6.0 |
+
+Markers drawn across a line are taken at their centre as drawn: P1 setter and P4
+setter overlap a side line, P4 setter overlaps the net line (and in the alternatives,
+the P1 setter overlaps the right side line; the P5 middle, the P4 setter and the P3
+place-4 player overlap the left one).
+Their stored feet are inside the court.
+
+### Room to spare (all six and all five alternatives pass `check`)
 
 `margin` of the tightest comparisons in the stored data (level = 0 is legal).
 
@@ -251,6 +317,16 @@ inside the court.
 | P4 ⚠ | 3–2 row (0.80 m); 4–3 row (1.00 m) |
 | P3 | 4–5 (0.46 m) |
 | P2 | 3–6 (0.66 m) |
+
+Alternatives (stored data):
+
+| Rotation | Tightest comparisons (margin) |
+|---|---|
+| P1 | 4–5 (0.36 m) |
+| P5 | 2–1 (0.36 m); 4–5 (0.66 m); 4–3 row (0.80 m) |
+| P4 | 3–2 row (0.50 m); 4–3 row (0.60 m) |
+| P3 | 3–2 row (2.90 m) |
+| P2 | 4–3 row (0.70 m) |
 
 In P4, the place-2 receiver may move up to 0.80 m left of the 2018 spot and still be
 legal (level with 3 at x = 0.7). One millimetre more and `judge` returns `illegal`
