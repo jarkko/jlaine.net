@@ -11,6 +11,13 @@ const RULES = [
   [/\b[Kk]ierto\b(?! \(hyökkäyskuvio\))|\b[Kk]ierro(?:t|ssa|n|ksi)\b/g, 'termi: "rotaatio", ei "kierto" (omistaja 2026-11-02)'],
   [/\b[Kk]un\b[^.,]*\baloittaa\b[^.]*,\s*(?:menen|lähden|siirryn|liikun)\b/g, 'aikamuoto: tapahtuman jälkeen perfekti, "kun syöttäjä on aloittanut syötön, lähden …"'],
   [/\b(?:Se|se) (?:odottaa|ottaa|hyökkää|seisoo|menee|lähtee|pysyy|peruuttaa|siirtyy|nostaa)\b/g, 'pelaaja on "hän", ei "se" (omistaja 2026-11-02): tarkista, viittaako "se" pelaajaan'],
+  [/, tai samassa linjassa\b/g, 'vaikutusala: anna jokaiselle vertailulle oma "tai samassa linjassa", ei pilkkua ennen tai-sanaa'],
+  [/\b(?:on|ovat|olen|olet|olemme) (?:oikealla|vasemmalla)(?=[.,;:]|$)/g, 'sivu ilman viitekohtaa: kenen oikealla tai vasemmalla puolella?'],
+  [/\blähesty\p{L}* (?:\p{L}+ )?hyökkäy(?:stä|ksen|s)\b/gu, 'käännöslaina: "lähestyy hyökkäystä" → "tulee hyökkäykseen"'],
+  [/\b\d+(?:,\d+)? metrissä\b/g, 'etäisyys ilman viitekohtaa: "noin viiden metrin päässä verkosta"'],
+  [/\bett(?:ei|en|et|emme|ette|eivät)\b[^.]*?, (?:ehtii|ehdin|pääsee|pääsen|saa|saan)\b/g, 'kielto ulottuu rinnasteisiin verbeihin: "että olen poissa X:n tieltä, ehdin …"'],
+  [/\bpääs\p{L}* (?:\p{L}+ )?vauhtiin\b/gu, 'idiomi: "saa hyvän vauhdin hyökkäykseen"'],
+  [/\bpassarin paikal(?:le|la|ta)\b/g, 'termi: "kotipesä" (sanasto setter_target)'],
 ];
 
 let hits = 0;
