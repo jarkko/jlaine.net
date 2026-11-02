@@ -95,7 +95,7 @@ Pass when: a first-time user reaches their first reason or judged answer within 
 
 Open P1. Tap all six players and read each reason. Drag the hakkuri to a spot that breaks the pair with the back-row player, release, read the verdict, reset. Rotate to P6 and tap the setter.
 
-Pass when: every reason names a principle from M7, the broken pair is shown at the deciding feet (M1), reset restores the formation (M8), and rotating moves all six together (M3).
+Pass when: every reason names a principle from M7, the broken pair is highlighted (M1), reset restores the formation (M8), and rotating moves all six together (M3).
 
 ### W2 Where do I stand, a short run
 
