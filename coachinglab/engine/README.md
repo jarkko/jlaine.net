@@ -227,7 +227,7 @@ six measured formations pass `check()` as measured (unrounded) and as stored.
 | Rotation (slide) | Player | Place, role | Measured x, y (m) | Stored x, y (m) |
 |---|---|---|---|---|
 | P1 (11) | H | 4 hakkuri | 0.54, 3.17 | 0.5, 3.2 |
-| | K1 | 3 keskipelaaja | 5.47, 2.62 | 5.5, 2.6 |
+| | K1 | 3 keskipelaaja | 5.47, 2.62 | **4.5**, 2.6 (owner) |
 | | Y1 | 2 yleispelaaja, receiver | 7.81, 5.76 | 7.8, 5.8 |
 | | P | 1 passari | 8.66, 6.41 | 8.7, 6.4 |
 | | Y2 | 5 yleispelaaja, receiver | 1.94, 5.79 | 1.9, 5.8 |
@@ -269,7 +269,7 @@ pass `check()`; nothing was moved.
 | Rotation (slide) | Player | Place, role | Measured x, y (m) | Stored x, y (m) |
 |---|---|---|---|---|
 | P1 (11) | H | 4 hakkuri, receiver | 1.62, 5.87 | 1.6, 5.9 |
-| | K1 | 3 keskipelaaja | 4.91, 2.61 | 4.9, 2.6 |
+| | K1 | 3 keskipelaaja | 4.91, 2.61 | **4.5**, 2.6 (owner) |
 | | Y1 | 2 yleispelaaja | 8.11, 2.22 | 8.1, 2.2 |
 | | P | 1 passari | 8.61, 3.53 | 8.6, 3.5 |
 | | Y2 | 5 yleispelaaja, receiver | 4.38, 5.99 | 4.4, 6.0 |
@@ -352,3 +352,7 @@ legal (level with 3 at x = 0.7). One millimetre more and `judge` returns `illega
    centimetres.
 7. **Foot size** is 26 × 10 cm (adult shoe, U15 and older). It is a constant. Smaller feet
    only reduce the room to spare.
+
+## Owner corrections to the slides
+
+- **P1 keskipelaaja, x 4.5** (base and alternative; slide 11: 5.5 and 4.9). Owner, 2026-11-02: "in many rotations the MB is way too much to the right. please understand the direction from where we want a righthanded MB to approach … mainly the issue was P1". A right-handed middle approaches the quick from the setter's left; the setter's target is "2-3-paikan väliin metri irti verkosta" (pelikirja-2018), x ≈ 6. The start is the court's centre, from the owner's earlier "why not start from the more or less best position in the middle?". Depth kept from the slide.

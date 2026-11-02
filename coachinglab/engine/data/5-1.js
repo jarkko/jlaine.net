@@ -51,7 +51,7 @@ export const formations = {
   // Passari 1-paikalla (hakkuri 4, keskipelaaja 3), dia 11
   P1: formation('P1', 11, [
     player('H', 'hakkuri', 4, 0.5, 3.2, 'etukenttä vasen, hyökkäysrajan tuntumassa'),
-    player('K1', 'keskipelaaja', 3, 5.5, 2.6, 'etukenttä keskellä'),
+    player('K1', 'keskipelaaja', 3, 4.5, 2.6, 'etukenttä keskellä'), // x: owner 2026-11-02, oikeakätinen keskipelaaja lähestyy passarin vasemmalta; aloittaa keskeltä ("the more or less best position in the middle"). Dia 11: 5.5,
     player('Y1', 'yleispelaaja', 2, 7.8, 5.8, 'keskikenttä oikea-keski', true),
     player('P', 'passari', 1, 8.7, 6.4, '2:n takana keskikentällä oikealla, lähtee passarin paikalle'),
     player('Y2', 'yleispelaaja', 5, 1.9, 5.8, 'keskikenttä vasen-keski', true),
@@ -59,7 +59,7 @@ export const formations = {
   ], [
     alternative('P1', 11, 'nelospaikalta voi siirtää hakkurin nostamaan ja kakkospaikalta yleispelaaja pois nostosta', [
       player('H', 'hakkuri', 4, 1.6, 5.9, 'keskikenttä vasen', true),
-      player('K1', 'keskipelaaja', 3, 4.9, 2.6, 'etukenttä keskellä'),
+      player('K1', 'keskipelaaja', 3, 4.5, 2.6, 'etukenttä keskellä'), // x: kuten perusmuodostelma. Dia 11 oikea: 4.9,
       player('Y1', 'yleispelaaja', 2, 8.1, 2.2, 'verkolla oikealla'),
       player('P', 'passari', 1, 8.6, 3.5, '2:n takana verkolla'),
       player('Y2', 'yleispelaaja', 5, 4.4, 6.0, 'keskikenttä vasen-keski', true),
