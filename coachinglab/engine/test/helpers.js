@@ -13,12 +13,15 @@ const ROLE_BY_PLACE = {
   4: 'hakkuri', 5: 'yleispelaaja', 6: 'libero',
 };
 
-/** A player standing in the default stance centred on (x, y). */
+/** Real shoes, for the rule tests (M4): the rule reads feet; the app's default stance spans the marker (D6). */
+export const SHOES = { width: 0.3, length: 0.26 };
+
+/** A player standing in shoes centred on (x, y). */
 export const standing = (place, x, y) => ({
   id: `p${place}`,
   role: ROLE_BY_PLACE[place],
   place,
-  feet: stance(x, y),
+  feet: stance(x, y, SHOES),
 });
 
 /**
@@ -39,4 +42,4 @@ export const withFeet = (formation, place, feet) => ({
 });
 
 /** Move the player in `place` to stand centred on (x, y). */
-export const moveTo = (formation, place, x, y) => withFeet(formation, place, stance(x, y));
+export const moveTo = (formation, place, x, y) => withFeet(formation, place, stance(x, y, SHOES));

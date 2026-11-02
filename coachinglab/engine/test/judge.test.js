@@ -37,22 +37,22 @@ test('M9 D4 judge: the verdict is only ever illegal or legal, and there is no to
 });
 
 test('M9 D4 judge: an illegal answer names the row it breaks (left of 3)', () => {
-  // Centred on x = 0.5 the player spans 0.30–0.70; K2 in place 3 starts at 0.90.
-  const r = judge(P4, 'Y2', { x: 0.5, y: example.y });
+  // D6: the player is the 0.68 m circle. Centred on x = 0.3 it spans −0.04–0.64; K2 (place 3) starts at 0.76.
+  const r = judge(P4, 'Y2', { x: 0.3, y: example.y });
   assert.equal(r.verdict, 'illegal');
   assert.deepEqual(r.violations.map((v) => [v.rule, ...v.players]), [['7.4.3.2', 'K2', 'Y2']]);
 });
 
 test('M9 D4 judge: an illegal answer names the pair it breaks (behind 1)', () => {
-  const r = judge(P4, 'Y2', { x: example.x, y: 8.5 });
+  const r = judge(P4, 'Y2', { x: example.x, y: 8.85 }); // H (place 1) at y 8.1: circles apart
   assert.equal(r.verdict, 'illegal');
   assert.deepEqual(r.violations.map((v) => [v.rule, ...v.players]), [['7.4.3.1', 'Y2', 'H']]);
 });
 
 test('M9 D4 judge: level with 3 is legal; 1 mm further left is illegal', () => {
-  // Y2's rightmost point is x + 0.20; K2's leftmost is 0.90.
-  assert.equal(judge(P4, 'Y2', { x: 0.7, y: example.y }).verdict, 'legal');
-  assert.equal(judge(P4, 'Y2', { x: 0.699, y: example.y }).verdict, 'illegal');
+  // D6: Y2's rightmost point is x + 0.34; K2's leftmost is 1.1 − 0.34 = 0.76. Touching circles are level.
+  assert.equal(judge(P4, 'Y2', { x: 0.42, y: example.y }).verdict, 'legal');
+  assert.equal(judge(P4, 'Y2', { x: 0.419, y: example.y }).verdict, 'illegal');
 });
 
 test('M8 judge never changes the stored formation', () => {

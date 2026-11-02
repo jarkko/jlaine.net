@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { check, stance, CHECK_MOMENT } from '../src/index.js';
+import { check, stance, CHECK_MOMENT, centreOf as centre } from '../src/index.js';
 import { foot, standing, baseline, withFeet, moveTo } from './helpers.js';
 
 const only = (result, rule) => result.violations.filter((v) => v.rule === rule);
@@ -227,4 +227,18 @@ test('M4 check rejects malformed formations', () => {
   assert.throws(() => check(withFeet(baseline(), 3, [{ heel: { x: 1, y: 1 } }, foot(1, 1, 1, 1)])), /coordinates/);
   assert.throws(() => check(withFeet(baseline(), 3, [foot(1, 1, 1, 1, -0.1), foot(1, 1, 1, 1)])), /half-width/);
   assert.throws(() => check(null), /six players/);
+});
+
+test('D6 markers that still overlap front-to-back are legal; once apart, a fault', async () => {
+  const { baseline, withFeet } = await import('./helpers.js');
+  // Everyone as a drawn circle (default stance).
+  const f = { players: baseline().players.map((p) => ({ ...p, feet: stance(...(({ x, y }) => [x, y])(centre(p))) })) };
+  const moveTo = (fm, place, x, y) => withFeet(fm, place, stance(x, y));
+  const c = centre(f.players.find((p) => p.place === 2));
+  // Back player's centre 0.5 m closer to the net than the front player's: markers overlap.
+  assert.equal(check(moveTo(f, 1, c.x + 0.2, c.y - 0.5)).legal, true);
+  // 0.75 m closer: markers apart, fault on the pair 2–1.
+  const r = check(moveTo(f, 1, c.x + 0.2, c.y - 0.75));
+  assert.equal(r.legal, false);
+  assert.equal(r.violations[0].rule, '7.4.3.1');
 });

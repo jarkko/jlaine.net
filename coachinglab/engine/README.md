@@ -87,7 +87,7 @@ formations.
 
 `stance(x, y, {width, length, halfWidth})`, `centreOf(player)`,
 `footExtreme(foot, side)`, `playerExtreme(player, side)`, and the constants
-`FOOT_LENGTH` (0.26), `FOOT_HALF_WIDTH` (0.05), `STANCE_WIDTH` (0.30), `PAIRS`,
+`PLAYER_SIZE` (0.68, the drawn circle's diameter; D6), `FOOT_LENGTH` (= `PLAYER_SIZE`), `FOOT_HALF_WIDTH` (0.05), `STANCE_WIDTH` (`PLAYER_SIZE` − 0.1, so the feet's outer edges span the circle), `PAIRS`,
 `ROWS`, `ROLES`, `CHECK_MOMENT`, `EPSILON` (1e-9; floating-point noise only).
 
 ## Foot model and why

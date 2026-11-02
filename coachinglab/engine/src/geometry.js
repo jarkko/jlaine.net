@@ -12,10 +12,17 @@
 
 /** Half the width of a footprint, metres (a 10 cm wide shoe). */
 export const FOOT_HALF_WIDTH = 0.05;
-/** Footprint length heel end to toe end used by `stance`, metres (EU 41–42 shoe). */
-export const FOOT_LENGTH = 0.26;
-/** Distance between the two feet's centre lines in `stance`, metres. */
-export const STANCE_WIDTH = 0.3;
+/**
+ * Diameter of the drawn player marker, metres. Feet are not drawn (D5), so the
+ * check reads the marker: `stance` spans exactly the marker's extent, and two
+ * markers that overlap front-to-back (or side-to-side) are level or better (D6;
+ * owner, 2026-11-02: "the circles are still clearly overlapping").
+ */
+export const PLAYER_SIZE = 0.68;
+/** Footprint length heel end to toe end used by `stance`, metres: the marker's depth (D6). */
+export const FOOT_LENGTH = PLAYER_SIZE;
+/** Distance between the two feet's centre lines in `stance`, metres: outer edges span the marker's width (D6). */
+export const STANCE_WIDTH = PLAYER_SIZE - 2 * FOOT_HALF_WIDTH;
 
 const SIDES = {
   front: ['y', -1], // towards the centre line

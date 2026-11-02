@@ -18,7 +18,7 @@ A team is six players in a fixed order. Each player has a role. Every time the t
 - Relationships: holds one role; stands in one place in each rotation; has two feet on the court.
 - Actions: (coach) tap for the reason; drag a foot to test the rule; (player) be the one asked "where do I stand?".
 - Attributes: role (passari, hakkuri, keskipelaaja, yleispelaaja, libero), place in the rotation (1–6), feet (two floor points), receiver or not.
-- **M1** A player is drawn as one role marker centred on where the player stands; feet are not drawn (D5). The overlap check still reads the feet (M4): the engine places a standard stance under each marker. When a comparison is explained, the two players it compares are highlighted, not feet.
+- **M1** A player is drawn as one circle, 0.68 m across, centred on where the player stands; feet are not drawn (D5). The circle is the player: the engine's stance spans exactly the circle, so two circles that overlap front-to-back or side-to-side are level, which is legal (D6). When a comparison is explained, the two players it compares are highlighted, not feet.
 - **M2** Every player in a formation carries a role. The libero replaces the back-row middle in back-row places, as in `pelikirja.md` §4.
 
 ### Rotation
@@ -117,6 +117,8 @@ Pass when: each answer is judged as in M9 and shown at once (M10), the illegal a
 - Accounts, team rosters, player names.
 
 ## Decisions
+
+- **D6** (2026-11-02) Players are circles, and the check reads the circle: the default stance spans the 0.68 m circle front-to-back and side-to-side, so overlapping circles are level (legal). Every direction draws players as that circle. Supersedes: D5's stance of real-size shoes under the marker. Changed: model.md M1; engine `stance` defaults (`PLAYER_SIZE`); rule tests keep real shoes. Evidence: owner, on a P1 passari drag judged a fault while the circles still overlapped: "the circles are still clearly overlapping", "even in our logic here the overlapping is allowed, but now we need to use circles as the players". Counter-argument: a real player's two feet span less than 0.68 m, so the tool accepts some placements a referee would call; the picture and the verdict now agree, which D5 named as the risk. Dissent: none.
 
 - **D5** (2026-11-02) Feet are not drawn; each player is one role marker. The engine still judges by the feet of a standard stance under the marker. Supersedes: M1's feet drawing (2026-11-01). Changed: model.md M1; signature moment "dragging a foot" becomes dragging a player. Evidence: owner, after trying the prototypes: "let's just take off the feet altogether, they just confuse everything". Counter-argument: with markers only, a level placement can look like an overlap, which was the owner's objection to VolleyHQ's circles; the verdict stays correct because the engine reads the stance. Dissent: none.
 

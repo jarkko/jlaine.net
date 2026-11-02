@@ -1,5 +1,5 @@
 export {
-  FOOT_HALF_WIDTH, FOOT_LENGTH, STANCE_WIDTH,
+  FOOT_HALF_WIDTH, FOOT_LENGTH, STANCE_WIDTH, PLAYER_SIZE,
   footExtreme, playerExtreme, centreOf, stance,
 } from './geometry.js';
 export { check, PAIRS, ROWS, ROLES, CHECK_MOMENT, EPSILON } from './overlap.js';

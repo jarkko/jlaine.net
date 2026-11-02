@@ -106,16 +106,12 @@ test('M7 data: three receivers marked and a reason slot per player', () => {
   }
 });
 
-test('M5 data: every foot is inside the 9 × 9 m court', () => {
+test('M5 data: every player stands inside the 9 × 9 m court', () => {
+  // D6: the player is the drawn circle, which may reach over a line; the centre must be inside.
   for (const { id: key, players } of ALL) {
     for (const p of players) {
-      for (const f of p.feet) {
-        for (const pt of [f.heel, f.toe]) {
-          assert.ok(pt.x >= 0.05 && pt.x <= 8.95 && pt.y >= 0.05 && pt.y <= 8.95, `${key} ${p.id}`);
-        }
-      }
       const c = centreOf(p);
-      assert.ok(c.x > 0 && c.x < 9 && c.y > 0 && c.y < 9);
+      assert.ok(c.x > 0 && c.x < 9 && c.y > 0 && c.y < 9, `${key} ${p.id}`);
     }
   }
 });

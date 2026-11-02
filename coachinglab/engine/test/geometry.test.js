@@ -2,14 +2,14 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   stance, footExtreme, playerExtreme, centreOf,
-  FOOT_HALF_WIDTH, FOOT_LENGTH, STANCE_WIDTH,
+  FOOT_HALF_WIDTH, FOOT_LENGTH, STANCE_WIDTH, PLAYER_SIZE, playerExtreme as px,
 } from '../src/index.js';
 import { foot } from './helpers.js';
 
 const close = (a, b) => assert.ok(Math.abs(a - b) < 1e-9, `${a} ≈ ${b}`);
 
 test('M1 stance: two parallel feet facing the net, centred on the point', () => {
-  const [l, r] = stance(3, 5);
+  const [l, r] = stance(3, 5); // D6: the default stance spans the drawn marker
   assert.ok(l.toe.y < l.heel.y, 'toe points to the net (smaller y)');
   close(l.heel.x, 3 - STANCE_WIDTH / 2);
   close(r.heel.x, 3 + STANCE_WIDTH / 2);
@@ -47,4 +47,10 @@ test('M1 stance options change width and foot size', () => {
   close(footExtreme(l, 'back').y - footExtreme(l, 'front').y, 0.3);
   assert.equal(l.r, 0.04);
   assert.throws(() => stance(4, 4, { length: 0.05, halfWidth: 0.05 }), /length/);
+});
+
+test('D6 stance spans the drawn marker: depth and width are PLAYER_SIZE', () => {
+  const p = { feet: stance(4, 5) };
+  close(px(p, 'back').point.y - px(p, 'front').point.y, PLAYER_SIZE);
+  close(px(p, 'right').point.x - px(p, 'left').point.x, PLAYER_SIZE);
 });
