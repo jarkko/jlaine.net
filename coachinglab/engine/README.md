@@ -268,18 +268,9 @@ legal (level with 3 at x = 0.7). One millimetre more and `judge` returns `illega
    the foot that reaches furthest in that direction. This only matters if a foot is
    turned sideways or the legs are crossed. I found nothing in the rulebook or the
    casebook on it.
-3. **Slides 12–16 calibration.** The net is drawn above the middle of the court, and
-   our attack line lands at 2.74 m on the net–end-line scale (−0.26 m). The data uses
-   that scale. Read against the attack line instead, players drawn near it would move
-   by up to about 0.25 m. Which reading do you want? None of the six formations comes
-   near illegal either way (tightest margin 0.46 m).
-4. **Playbook words vs. the 2018 diagram.** `spot` keeps the current playbook's words,
-   and some disagree with the measured 2018 spot: P6 middle in 2 "verkolla oikealla"
-   (drawn at 3.5 m, behind the attack line), P6 opposite in 3 "verkolla" (2.0 m), P3 and
-   P2 setter "verkolla" (1.2 m and 1.4 m), P5 setter "etukenttä" (3.1 m, just behind the
-   drawn attack line). The coordinates follow the diagram. Should the words change?
-5. **The ⚠ on P4** is not tight under the rule as modelled: 0.80 m to spare between 3
-   and 2, and over 2 m between 2 and 1. Keep the ⚠ as a teaching flag, or drop it?
+3. **Slides 12–16 calibration.** Resolved (2026-11-02): kept the net–end-line scale. Positions are examples, never absolute while legal (D4), so the ±0.25 m between readings doesn't matter; none of the six formations comes near illegal either way (tightest margin 0.46 m).
+4. **Playbook words vs. the 2018 diagram.** Resolved by the owner (2026-11-02): "at the net" means any distance in the vicinity of the net, so the words stay and the coordinates follow the diagram. On P6: "middle in P6 can't and shouldn't be right at the net, given that the opposite is there."
+5. **The ⚠ on P4.** Resolved: the markers were dropped from `pelikirja.md` (2026-11-01).
 6. **Answer stance.** A tap means "feet 30 cm apart, facing the net, centred on the tap".
    Real receivers face the server at an angle, which moves the footprint edges by a few
    centimetres.
