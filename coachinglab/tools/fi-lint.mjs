@@ -18,6 +18,16 @@ const RULES = [
   [/\bett(?:ei|en|et|emme|ette|eivät)\b[^.]*?, (?:ehtii|ehdin|pääsee|pääsen|saa|saan)\b/g, 'kielto ulottuu rinnasteisiin verbeihin: "että olen poissa X:n tieltä, ehdin …"'],
   [/\bpääs\p{L}* (?:\p{L}+ )?vauhtiin\b/gu, 'idiomi: "saa hyvän vauhdin hyökkäykseen"'],
   [/\bpassarin paikal(?:le|la|ta)\b/g, 'termi: "kotipesä" (sanasto setter_target)'],
+  [/^\p{Lu}\p{L}+ \p{L}+: näet\b/gmu, 'englannin kaava "Tap X: you see": "Napauta pelaajaa, niin näet …"'],
+  [/\bja näe\b/g, 'käännöslaina "and see": "…, niin näet …"'],
+  [/sääntö katkeaa/g, 'käännöslaina: sääntö ei katkea; "milloin tulee sijoittumisvirhe"'],
+  [/\btämän (?:vasemmalla|oikealla)\b|hänen [^.]*\btämän\b/gu, 'pronominiketju: toista nimi, "X:n vasemmalla puolella"'],
+  [/\bsekaisin\b/g, '"sekaisin" = sotkussa; "eri rotaatioista" tai "satunnaisessa järjestyksessä"'],
+  [/kierros arpoo/g, 'toimijaksi kierros: "Uudella kierroksella järjestys arvotaan uudelleen."'],
+  [/Vaihda rooli\b/g, '"Vaihda roolia"'],
+  [/\$\{[^}]+\} \p{L}+(?:tta|ttä|ta|tä)\b(?!\p{L})/gu, 'numero + partitiivi rikkoutuu luvulla 1: "Sallittu ${n}"'],
+  [/\b[Ll]aillis|\b[Ll]aillinen/g, 'termi: "sallittu"'],
+  [/[`'"]\$\{\w+\} (?:on|ja|ovat)\b/g, 'virke alkaa numerolla: käytä paikan nimeä ("Kolmonen on …")'],
 ];
 
 let hits = 0;
