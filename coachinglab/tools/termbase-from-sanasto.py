@@ -6,6 +6,8 @@ id, fi, en and definition are copied; banned_fi becomes the forbid regex;
 status, synonyms and register go into the note. Run from coachinglab/:
 
     python3 tools/termbase-from-sanasto.py && node tools/ds/ds.mjs terms
+
+With --stdout it prints the termbase instead (kit [termbase].generate).
 """
 import csv
 import re
@@ -24,7 +26,8 @@ def forbid_regex(banned: str) -> str:
 def main() -> int:
     with open(SRC, newline="", encoding="utf-8") as f:
         rows = list(csv.DictReader(f, delimiter="\t"))
-    with open(OUT, "w", newline="", encoding="utf-8") as f:
+    stdout = "--stdout" in sys.argv
+    with (sys.stdout if stdout else open(OUT, "w", newline="", encoding="utf-8")) as f:
         def w(cells):
             f.write("\t".join(re.sub(r"[\t\r\n]+", " ", c) for c in cells) + "\n")
         w(["id", "fi", "en", "definition", "forbid", "note"])
@@ -41,7 +44,8 @@ def main() -> int:
             )
             w([r["id"], r["fi"], r["en"], r["definition"],
                forbid_regex(r.get("banned_fi", "")), note])
-    print(f"{OUT}: {len(rows)} terms from {SRC}")
+    if not stdout:
+        print(f"{OUT}: {len(rows)} terms from {SRC}")
     return 0
 
 

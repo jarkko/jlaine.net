@@ -18,9 +18,9 @@ var __export = (target, all2) => {
 };
 var __copyProps = (to, from, except, desc) => {
   if (from && typeof from === "object" || typeof from === "function") {
-    for (let key of __getOwnPropNames(from))
-      if (!__hasOwnProp.call(to, key) && key !== except)
-        __defProp(to, key, { get: () => from[key], enumerable: !(desc = __getOwnPropDesc(from, key)) || desc.enumerable });
+    for (let key2 of __getOwnPropNames(from))
+      if (!__hasOwnProp.call(to, key2) && key2 !== except)
+        __defProp(to, key2, { get: () => from[key2], enumerable: !(desc = __getOwnPropDesc(from, key2)) || desc.enumerable });
   }
   return to;
 };
@@ -169,15 +169,15 @@ var require_code = __commonJS({
       return JSON.stringify(x).replace(/\u2028/g, "\\u2028").replace(/\u2029/g, "\\u2029");
     }
     exports.safeStringify = safeStringify;
-    function getProperty(key) {
-      return typeof key == "string" && exports.IDENTIFIER.test(key) ? new _Code(`.${key}`) : _`[${key}]`;
+    function getProperty(key2) {
+      return typeof key2 == "string" && exports.IDENTIFIER.test(key2) ? new _Code(`.${key2}`) : _`[${key2}]`;
     }
     exports.getProperty = getProperty;
-    function getEsmExportName(key) {
-      if (typeof key == "string" && exports.IDENTIFIER.test(key)) {
-        return new _Code(`${key}`);
+    function getEsmExportName(key2) {
+      if (typeof key2 == "string" && exports.IDENTIFIER.test(key2)) {
+        return new _Code(`${key2}`);
       }
-      throw new Error(`CodeGen: invalid export name: ${key}, use explicit $id name mapping`);
+      throw new Error(`CodeGen: invalid export name: ${key2}, use explicit $id name mapping`);
     }
     exports.getEsmExportName = getEsmExportName;
     function regexpCode(rx) {
@@ -804,11 +804,11 @@ var require_codegen = __commonJS({
       // returns code for object literal for the passed argument list of key-value pairs
       object(...keyValues) {
         const code = ["{"];
-        for (const [key, value] of keyValues) {
+        for (const [key2, value] of keyValues) {
           if (code.length > 1)
             code.push(",");
-          code.push(key);
-          if (key !== value || this.opts.es5) {
+          code.push(key2);
+          if (key2 !== value || this.opts.es5) {
             code.push(":");
             (0, code_1.addCodeArg)(code, value);
           }
@@ -1083,17 +1083,17 @@ var require_util = __commonJS({
       if (typeof schema === "boolean")
         return;
       const rules = self.RULES.keywords;
-      for (const key in schema) {
-        if (!rules[key])
-          checkStrictMode(it, `unknown keyword: "${key}"`);
+      for (const key2 in schema) {
+        if (!rules[key2])
+          checkStrictMode(it, `unknown keyword: "${key2}"`);
       }
     }
     exports.checkUnknownRules = checkUnknownRules;
     function schemaHasRules(schema, rules) {
       if (typeof schema == "boolean")
         return !schema;
-      for (const key in schema)
-        if (rules[key])
+      for (const key2 in schema)
+        if (rules[key2])
           return true;
       return false;
     }
@@ -1101,8 +1101,8 @@ var require_util = __commonJS({
     function schemaHasRulesButRef(schema, RULES) {
       if (typeof schema == "boolean")
         return !schema;
-      for (const key in schema)
-        if (key !== "$ref" && RULES.all[key])
+      for (const key2 in schema)
+        if (key2 !== "$ref" && RULES.all[key2])
           return true;
       return false;
     }
@@ -1680,8 +1680,8 @@ var require_defaults = __commonJS({
     function assignDefaults(it, ty) {
       const { properties, items } = it.schema;
       if (ty === "object" && properties) {
-        for (const key in properties) {
-          assignDefault(it, key, properties[key].default);
+        for (const key2 in properties) {
+          assignDefault(it, key2, properties[key2].default);
         }
       } else if (ty === "array" && Array.isArray(items)) {
         items.forEach((sch, i) => assignDefault(it, i, sch.default));
@@ -2065,8 +2065,8 @@ var require_fast_deep_equal = __commonJS({
         for (i = length; i-- !== 0; )
           if (!Object.prototype.hasOwnProperty.call(b, keys[i])) return false;
         for (i = length; i-- !== 0; ) {
-          var key = keys[i];
-          if (!equal(a[key], b[key])) return false;
+          var key2 = keys[i];
+          if (!equal(a[key2], b[key2])) return false;
         }
         return true;
       }
@@ -2138,20 +2138,20 @@ var require_json_schema_traverse = __commonJS({
     function _traverse(opts, pre, post, schema, jsonPtr, rootSchema, parentJsonPtr, parentKeyword, parentSchema, keyIndex) {
       if (schema && typeof schema == "object" && !Array.isArray(schema)) {
         pre(schema, jsonPtr, rootSchema, parentJsonPtr, parentKeyword, parentSchema, keyIndex);
-        for (var key in schema) {
-          var sch = schema[key];
+        for (var key2 in schema) {
+          var sch = schema[key2];
           if (Array.isArray(sch)) {
-            if (key in traverse.arrayKeywords) {
+            if (key2 in traverse.arrayKeywords) {
               for (var i = 0; i < sch.length; i++)
-                _traverse(opts, pre, post, sch[i], jsonPtr + "/" + key + "/" + i, rootSchema, jsonPtr, key, schema, i);
+                _traverse(opts, pre, post, sch[i], jsonPtr + "/" + key2 + "/" + i, rootSchema, jsonPtr, key2, schema, i);
             }
-          } else if (key in traverse.propsKeywords) {
+          } else if (key2 in traverse.propsKeywords) {
             if (sch && typeof sch == "object") {
               for (var prop in sch)
-                _traverse(opts, pre, post, sch[prop], jsonPtr + "/" + key + "/" + escapeJsonPtr(prop), rootSchema, jsonPtr, key, schema, prop);
+                _traverse(opts, pre, post, sch[prop], jsonPtr + "/" + key2 + "/" + escapeJsonPtr(prop), rootSchema, jsonPtr, key2, schema, prop);
             }
-          } else if (key in traverse.keywords || opts.allKeys && !(key in traverse.skipKeywords)) {
-            _traverse(opts, pre, post, sch, jsonPtr + "/" + key, rootSchema, jsonPtr, key, schema);
+          } else if (key2 in traverse.keywords || opts.allKeys && !(key2 in traverse.skipKeywords)) {
+            _traverse(opts, pre, post, sch, jsonPtr + "/" + key2, rootSchema, jsonPtr, key2, schema);
           }
         }
         post(schema, jsonPtr, rootSchema, parentJsonPtr, parentKeyword, parentSchema, keyIndex);
@@ -2208,10 +2208,10 @@ var require_resolve = __commonJS({
       "$dynamicAnchor"
     ]);
     function hasRef(schema) {
-      for (const key in schema) {
-        if (REF_KEYWORDS.has(key))
+      for (const key2 in schema) {
+        if (REF_KEYWORDS.has(key2))
           return true;
-        const sch = schema[key];
+        const sch = schema[key2];
         if (Array.isArray(sch) && sch.some(hasRef))
           return true;
         if (typeof sch == "object" && hasRef(sch))
@@ -2221,14 +2221,14 @@ var require_resolve = __commonJS({
     }
     function countKeys(schema) {
       let count2 = 0;
-      for (const key in schema) {
-        if (key === "$ref")
+      for (const key2 in schema) {
+        if (key2 === "$ref")
           return Infinity;
         count2++;
-        if (SIMPLE_INLINED.has(key))
+        if (SIMPLE_INLINED.has(key2))
           continue;
-        if (typeof schema[key] == "object") {
-          (0, util_1.eachItem)(schema[key], (sch) => count2 += countKeys(sch));
+        if (typeof schema[key2] == "object") {
+          (0, util_1.eachItem)(schema[key2], (sch) => count2 += countKeys(sch));
         }
         if (count2 === Infinity)
           return Infinity;
@@ -2417,8 +2417,8 @@ var require_validate = __commonJS({
     function schemaCxtHasRules({ schema, self }) {
       if (typeof schema == "boolean")
         return !schema;
-      for (const key in schema)
-        if (self.RULES.all[key])
+      for (const key2 in schema)
+        if (self.RULES.all[key2])
           return true;
       return false;
     }
@@ -4513,7 +4513,7 @@ var require_core = __commonJS({
         }
       }
       // Adds schema to the instance
-      addSchema(schema, key, _meta, _validateSchema = this.opts.validateSchema) {
+      addSchema(schema, key2, _meta, _validateSchema = this.opts.validateSchema) {
         if (Array.isArray(schema)) {
           for (const sch of schema)
             this.addSchema(sch, void 0, _meta, _validateSchema);
@@ -4527,15 +4527,15 @@ var require_core = __commonJS({
             throw new Error(`schema ${schemaId} must be string`);
           }
         }
-        key = (0, resolve_1.normalizeId)(key || id);
-        this._checkUnique(key);
-        this.schemas[key] = this._addSchema(schema, _meta, key, _validateSchema, true);
+        key2 = (0, resolve_1.normalizeId)(key2 || id);
+        this._checkUnique(key2);
+        this.schemas[key2] = this._addSchema(schema, _meta, key2, _validateSchema, true);
         return this;
       }
       // Add schema that will be used to validate other schemas
       // options in META_IGNORE_OPTIONS are alway set to false
-      addMetaSchema(schema, key, _validateSchema = this.opts.validateSchema) {
-        this.addSchema(schema, key, true, _validateSchema);
+      addMetaSchema(schema, key2, _validateSchema = this.opts.validateSchema) {
+        this.addSchema(schema, key2, true, _validateSchema);
         return this;
       }
       //  Validate schema against its meta-schema
@@ -4691,14 +4691,14 @@ var require_core = __commonJS({
           let keywords = metaSchema;
           for (const seg of segments)
             keywords = keywords[seg];
-          for (const key in rules) {
-            const rule = rules[key];
+          for (const key2 in rules) {
+            const rule = rules[key2];
             if (typeof rule != "object")
               continue;
             const { $data } = rule.definition;
-            const schema = keywords[key];
+            const schema = keywords[key2];
             if ($data && schema)
-              keywords[key] = schemaOrData(schema);
+              keywords[key2] = schemaOrData(schema);
           }
         }
         return metaSchema;
@@ -4771,10 +4771,10 @@ var require_core = __commonJS({
     Ajv.MissingRefError = ref_error_1.default;
     exports.default = Ajv;
     function checkOptions(checkOpts, options, msg, log = "error") {
-      for (const key in checkOpts) {
-        const opt = key;
+      for (const key2 in checkOpts) {
+        const opt = key2;
         if (opt in options)
-          this.logger[log](`${msg}: option ${key}. ${checkOpts[opt]}`);
+          this.logger[log](`${msg}: option ${key2}. ${checkOpts[opt]}`);
       }
     }
     function getSchEnv(keyRef) {
@@ -4788,8 +4788,8 @@ var require_core = __commonJS({
       if (Array.isArray(optsSchemas))
         this.addSchema(optsSchemas);
       else
-        for (const key in optsSchemas)
-          this.addSchema(optsSchemas[key], key);
+        for (const key2 in optsSchemas)
+          this.addSchema(optsSchemas[key2], key2);
     }
     function addInitialFormats() {
       for (const name in this.opts.formats) {
@@ -5837,11 +5837,11 @@ var require_dependencies = __commonJS({
     function splitDependencies({ schema }) {
       const propertyDeps = {};
       const schemaDeps = {};
-      for (const key in schema) {
-        if (key === "__proto__")
+      for (const key2 in schema) {
+        if (key2 === "__proto__")
           continue;
-        const deps = Array.isArray(schema[key]) ? propertyDeps : schemaDeps;
-        deps[key] = schema[key];
+        const deps = Array.isArray(schema[key2]) ? propertyDeps : schemaDeps;
+        deps[key2] = schema[key2];
       }
       return [propertyDeps, schemaDeps];
     }
@@ -5918,13 +5918,13 @@ var require_propertyNames = __commonJS({
         if ((0, util_1.alwaysValidSchema)(it, schema))
           return;
         const valid = gen.name("valid");
-        gen.forIn("key", data, (key) => {
-          cxt.setParams({ propertyName: key });
+        gen.forIn("key", data, (key2) => {
+          cxt.setParams({ propertyName: key2 });
           cxt.subschema({
             keyword: "propertyNames",
-            data: key,
+            data: key2,
             dataTypes: ["string"],
-            propertyName: key,
+            propertyName: key2,
             compositeRule: true
           }, valid);
           gen.if((0, codegen_1.not)(valid), () => {
@@ -5973,38 +5973,38 @@ var require_additionalProperties = __commonJS({
         checkAdditionalProperties();
         cxt.ok((0, codegen_1._)`${errsCount} === ${names_1.default.errors}`);
         function checkAdditionalProperties() {
-          gen.forIn("key", data, (key) => {
+          gen.forIn("key", data, (key2) => {
             if (!props.length && !patProps.length)
-              additionalPropertyCode(key);
+              additionalPropertyCode(key2);
             else
-              gen.if(isAdditional(key), () => additionalPropertyCode(key));
+              gen.if(isAdditional(key2), () => additionalPropertyCode(key2));
           });
         }
-        function isAdditional(key) {
+        function isAdditional(key2) {
           let definedProp;
           if (props.length > 8) {
             const propsSchema = (0, util_1.schemaRefOrVal)(it, parentSchema.properties, "properties");
-            definedProp = (0, code_1.isOwnProperty)(gen, propsSchema, key);
+            definedProp = (0, code_1.isOwnProperty)(gen, propsSchema, key2);
           } else if (props.length) {
-            definedProp = (0, codegen_1.or)(...props.map((p) => (0, codegen_1._)`${key} === ${p}`));
+            definedProp = (0, codegen_1.or)(...props.map((p) => (0, codegen_1._)`${key2} === ${p}`));
           } else {
             definedProp = codegen_1.nil;
           }
           if (patProps.length) {
-            definedProp = (0, codegen_1.or)(definedProp, ...patProps.map((p) => (0, codegen_1._)`${(0, code_1.usePattern)(cxt, p)}.test(${key})`));
+            definedProp = (0, codegen_1.or)(definedProp, ...patProps.map((p) => (0, codegen_1._)`${(0, code_1.usePattern)(cxt, p)}.test(${key2})`));
           }
           return (0, codegen_1.not)(definedProp);
         }
-        function deleteAdditional(key) {
-          gen.code((0, codegen_1._)`delete ${data}[${key}]`);
+        function deleteAdditional(key2) {
+          gen.code((0, codegen_1._)`delete ${data}[${key2}]`);
         }
-        function additionalPropertyCode(key) {
+        function additionalPropertyCode(key2) {
           if (opts.removeAdditional === "all" || opts.removeAdditional && schema === false) {
-            deleteAdditional(key);
+            deleteAdditional(key2);
             return;
           }
           if (schema === false) {
-            cxt.setParams({ additionalProperty: key });
+            cxt.setParams({ additionalProperty: key2 });
             cxt.error();
             if (!allErrors)
               gen.break();
@@ -6013,22 +6013,22 @@ var require_additionalProperties = __commonJS({
           if (typeof schema == "object" && !(0, util_1.alwaysValidSchema)(it, schema)) {
             const valid = gen.name("valid");
             if (opts.removeAdditional === "failing") {
-              applyAdditionalSchema(key, valid, false);
+              applyAdditionalSchema(key2, valid, false);
               gen.if((0, codegen_1.not)(valid), () => {
                 cxt.reset();
-                deleteAdditional(key);
+                deleteAdditional(key2);
               });
             } else {
-              applyAdditionalSchema(key, valid);
+              applyAdditionalSchema(key2, valid);
               if (!allErrors)
                 gen.if((0, codegen_1.not)(valid), () => gen.break());
             }
           }
         }
-        function applyAdditionalSchema(key, valid, errors) {
+        function applyAdditionalSchema(key2, valid, errors) {
           const subschema = {
             keyword: "additionalProperties",
-            dataProp: key,
+            dataProp: key2,
             dataPropType: util_1.Type.Str
           };
           if (errors === false) {
@@ -6153,19 +6153,19 @@ var require_patternProperties = __commonJS({
           }
         }
         function validateProperties(pat) {
-          gen.forIn("key", data, (key) => {
-            gen.if((0, codegen_1._)`${(0, code_1.usePattern)(cxt, pat)}.test(${key})`, () => {
+          gen.forIn("key", data, (key2) => {
+            gen.if((0, codegen_1._)`${(0, code_1.usePattern)(cxt, pat)}.test(${key2})`, () => {
               const alwaysValid = alwaysValidPatterns.includes(pat);
               if (!alwaysValid) {
                 cxt.subschema({
                   keyword: "patternProperties",
                   schemaProp: pat,
-                  dataProp: key,
+                  dataProp: key2,
                   dataPropType: util_2.Type.Str
                 }, valid);
               }
               if (it.opts.unevaluated && props !== true) {
-                gen.assign((0, codegen_1._)`${props}[${key}]`, true);
+                gen.assign((0, codegen_1._)`${props}[${key2}]`, true);
               } else if (!alwaysValid && !it.allErrors) {
                 gen.if((0, codegen_1.not)(valid), () => gen.break());
               }
@@ -6667,15 +6667,15 @@ var require_unevaluatedProperties = __commonJS({
           throw new Error("ajv implementation error");
         const { allErrors, props } = it;
         if (props instanceof codegen_1.Name) {
-          gen.if((0, codegen_1._)`${props} !== true`, () => gen.forIn("key", data, (key) => gen.if(unevaluatedDynamic(props, key), () => unevaluatedPropCode(key))));
+          gen.if((0, codegen_1._)`${props} !== true`, () => gen.forIn("key", data, (key2) => gen.if(unevaluatedDynamic(props, key2), () => unevaluatedPropCode(key2))));
         } else if (props !== true) {
-          gen.forIn("key", data, (key) => props === void 0 ? unevaluatedPropCode(key) : gen.if(unevaluatedStatic(props, key), () => unevaluatedPropCode(key)));
+          gen.forIn("key", data, (key2) => props === void 0 ? unevaluatedPropCode(key2) : gen.if(unevaluatedStatic(props, key2), () => unevaluatedPropCode(key2)));
         }
         it.props = true;
         cxt.ok((0, codegen_1._)`${errsCount} === ${names_1.default.errors}`);
-        function unevaluatedPropCode(key) {
+        function unevaluatedPropCode(key2) {
           if (schema === false) {
-            cxt.setParams({ unevaluatedProperty: key });
+            cxt.setParams({ unevaluatedProperty: key2 });
             cxt.error();
             if (!allErrors)
               gen.break();
@@ -6685,21 +6685,21 @@ var require_unevaluatedProperties = __commonJS({
             const valid = gen.name("valid");
             cxt.subschema({
               keyword: "unevaluatedProperties",
-              dataProp: key,
+              dataProp: key2,
               dataPropType: util_1.Type.Str
             }, valid);
             if (!allErrors)
               gen.if((0, codegen_1.not)(valid), () => gen.break());
           }
         }
-        function unevaluatedDynamic(evaluatedProps, key) {
-          return (0, codegen_1._)`!${evaluatedProps} || !${evaluatedProps}[${key}]`;
+        function unevaluatedDynamic(evaluatedProps, key2) {
+          return (0, codegen_1._)`!${evaluatedProps} || !${evaluatedProps}[${key2}]`;
         }
-        function unevaluatedStatic(evaluatedProps, key) {
+        function unevaluatedStatic(evaluatedProps, key2) {
           const ps = [];
           for (const p in evaluatedProps) {
             if (evaluatedProps[p] === true)
-              ps.push((0, codegen_1._)`${key} !== ${p}`);
+              ps.push((0, codegen_1._)`${key2} !== ${p}`);
           }
           return (0, codegen_1.and)(...ps);
         }
@@ -9422,13 +9422,13 @@ var require_saxes = __commonJS({
 });
 
 // src/cli.ts
-import { join as join13, relative as relative7, resolve as resolve4 } from "node:path";
+import { join as join14, relative as relative7, resolve as resolve4 } from "node:path";
 
 // package.json
 var package_default = {
   name: "design-kit",
   private: true,
-  version: "0.1.0",
+  version: "0.2.0",
   type: "module",
   engines: {
     node: ">=24"
@@ -10023,11 +10023,11 @@ function parseInlineTable(ctx) {
     let t = res;
     let hasOwn = false;
     let errPtr = ctx.p;
-    let key = parseKey(ctx);
-    for (let i = 0; i < key.length; i++) {
+    let key2 = parseKey(ctx);
+    for (let i = 0; i < key2.length; i++) {
       if (i)
         t = hasOwn ? t[k3] : t[k3] = /* @__PURE__ */ Object.create(null);
-      k3 = key[i];
+      k3 = key2[i];
       if ((hasOwn = Object.hasOwn(t, k3)) && (typeof t[k3] !== "object" || seen.has(t[k3]))) {
         TomlError.x("trying to redefine an already defined value", ctx, errPtr);
       }
@@ -10086,13 +10086,13 @@ function parseArray(ctx) {
 }
 
 // node_modules/smol-toml/dist/parse.js
-function peekTable(ctx, key, table2, meta, type) {
+function peekTable(ctx, key2, table2, meta, type) {
   let t = table2;
   let m = meta;
   let k3;
   let hasOwn = false;
   let state;
-  for (let i = 0; i < key.length; i++) {
+  for (let i = 0; i < key2.length; i++) {
     if (i) {
       t = hasOwn ? t[k3] : t[k3] = /* @__PURE__ */ Object.create(null);
       m = (state = m[k3]).c;
@@ -10105,7 +10105,7 @@ function peekTable(ctx, key, table2, meta, type) {
         m = m[l].c;
       }
     }
-    k3 = key[i];
+    k3 = key2[i];
     if ((hasOwn = Object.hasOwn(t, k3)) && m[k3]?.t === 0 && m[k3]?.d) {
       return null;
     }
@@ -10118,7 +10118,7 @@ function peekTable(ctx, key, table2, meta, type) {
         Object.defineProperty(m, k3, { enumerable: true, configurable: true, writable: true });
       }
       m[k3] = {
-        t: i < key.length - 1 && type === 2 ? 3 : type,
+        t: i < key2.length - 1 && type === 2 ? 3 : type,
         d: false,
         i: 0,
         c: /* @__PURE__ */ Object.create(null)
@@ -10239,19 +10239,19 @@ var MODULES = registry({
   storymap: { requires: [] },
   model: { requires: [] },
   sprint: { requires: [] },
-  tokens: { requires: [] },
-  catalog: { requires: [] },
+  tokens: { requires: [], stack: true },
+  catalog: { requires: [], stack: true },
   termbase: { requires: [] },
-  lint: { requires: ["tokens"] },
-  visual: { requires: [], runner: "web" },
-  a11y: { requires: ["visual"], runner: "web" },
+  lint: { requires: ["tokens"], stack: true },
+  visual: { requires: [], runner: "web", stack: true },
+  a11y: { requires: ["visual"], runner: "web", stack: true },
   review: { requires: ["model"] },
   critique: { requires: ["review"] },
   feedback: { requires: [] },
   audit: { requires: [] },
   walkthrough: { requires: [] },
-  perf: { requires: [], runner: "web" },
-  invariants: { requires: [], runner: "web" },
+  perf: { requires: [], runner: "web", stack: true },
+  invariants: { requires: [], runner: "web", stack: true },
   imagery: { requires: [] }
 });
 var MODULE_IDS = Object.keys(MODULES);
@@ -10265,6 +10265,10 @@ function defaultCommand(id) {
 function builtinRunner(id) {
   const spec = MODULES[id];
   return spec.runner;
+}
+function needsStack(id) {
+  const spec = MODULES[id];
+  return spec.stack === true;
 }
 
 // src/placeholder.ts
@@ -10384,11 +10388,11 @@ var Reader = class {
     if (twice.length > 0) this.error(`[web] routes lists ${list(twice)} twice.`);
     return v;
   }
-  optionalString(web2, key, example) {
-    const v = web2[key];
+  optionalString(web2, key2, example) {
+    const v = web2[key2];
     if (v === void 0) return null;
     if (!isString(v) || v.trim() === "") {
-      this.error(`[web] ${key} must be a non-empty string, e.g. ${key} = ${example}.`);
+      this.error(`[web] ${key2} must be a non-empty string, e.g. ${key2} = ${example}.`);
       return null;
     }
     return v;
@@ -10530,26 +10534,26 @@ var Reader = class {
       }
       const budgets = {};
       const loosened = [];
-      for (const [key, value] of Object.entries(table2)) {
-        if (key === "reason") continue;
-        if (!BUDGET_KEYS.includes(key)) {
+      for (const [key2, value] of Object.entries(table2)) {
+        if (key2 === "reason") continue;
+        if (!BUDGET_KEYS.includes(key2)) {
           this.error(
-            `[perf.budgets."${route}"]: Unknown budget "${key}". Budgets are ${BUDGET_KEYS.join(", ")}.`
+            `[perf.budgets."${route}"]: Unknown budget "${key2}". Budgets are ${BUDGET_KEYS.join(", ")}.`
           );
           continue;
         }
-        const spec = BUDGETS[key];
+        const spec = BUDGETS[key2];
         if (typeof value !== "number" || !Number.isFinite(value) || value < 0) {
-          this.error(`[perf.budgets."${route}"] ${key} must be a number \u2265 0.`);
+          this.error(`[perf.budgets."${route}"] ${key2} must be a number \u2265 0.`);
           continue;
         }
         if (spec.bound === "min" && value > 1) {
-          this.error(`[perf.budgets."${route}"] ${key} is a score between 0 and 1.`);
+          this.error(`[perf.budgets."${route}"] ${key2} is a score between 0 and 1.`);
           continue;
         }
         const base = (isStatic ? spec.static : void 0) ?? spec.default;
-        if (spec.bound === "max" ? value > base : value < base) loosened.push(`${key} = ${value}`);
-        budgets[key] = value;
+        if (spec.bound === "max" ? value > base : value < base) loosened.push(`${key2} = ${value}`);
+        budgets[key2] = value;
       }
       const reason = table2.reason;
       if (loosened.length > 0 && !(isString(reason) && reason.trim() !== ""))
@@ -10595,8 +10599,10 @@ function webConfig(cfg) {
 // src/config.ts
 var CONFIG_PATH = "docs/design/kit.toml";
 var DEFAULT_TERMBASE = "docs/design/termbase.tsv";
+var DEFAULT_RETROFIT = "docs/design/retrofit.tsv";
 var ConfigError = class extends Error {
 };
+var UNDECIDED = "undecided";
 function flaw(path) {
   if (path === "") return "is empty";
   if (path.includes("\\")) return "uses \\; the kit separates names with /";
@@ -10662,7 +10668,7 @@ function projectPaths(root, setting, paths) {
   }
   return paths;
 }
-var mappedPaths = (docs) => Object.entries({ termbase: DEFAULT_TERMBASE, ...docs });
+var mappedPaths = (docs) => Object.entries({ termbase: DEFAULT_TERMBASE, retrofit: DEFAULT_RETROFIT, ...docs });
 function refuseLinks(root, docs) {
   for (const [role, path] of mappedPaths(docs)) {
     const problem = readProblem(root, path);
@@ -10687,6 +10693,15 @@ function stringTable(v, path) {
   for (const [k3, s] of Object.entries(t))
     if (typeof s !== "string") throw invalid(`${path}.${k3}`, "a string");
   return t;
+}
+function stackOf(v) {
+  if (v === void 0) return null;
+  if (typeof v !== "string" || v.trim() === "")
+    throw invalid(
+      "stack",
+      `a string: "${UNDECIDED}" before the stack decision, or the stack chosen in it, e.g. stack = "bridgetown"`
+    );
+  return v;
 }
 function parseToml(text3) {
   try {
@@ -10721,15 +10736,24 @@ function parseConfig(root, text3) {
   const sections = Object.fromEntries(MODULE_IDS.map((id) => [id, table(raw[id], id)]));
   strings(sections.model.results, "model.results");
   projectPaths(root, "termbase.globs", strings(sections.termbase.globs, "termbase.globs"));
+  const source = sections.termbase.source;
+  if (source !== void 0) {
+    if (typeof source !== "string")
+      throw invalid("termbase.source", 'a path, e.g. source = "docs/design/sanasto.tsv"');
+    projectPaths(root, "termbase.source", [source]);
+  }
   const docs = stringTable(raw.docs, "docs");
   for (const [role, path] of Object.entries(docs)) projectPaths(root, `docs.${role}`, [path]);
+  const stack = stackOf(raw.stack);
+  const held = (id) => stack === UNDECIDED && needsStack(id);
   return {
     root,
+    stack,
     stacks: strings(raw.stacks, "stacks"),
     regions: strings(raw.regions, "regions"),
     uiGlobs: projectPaths(root, "ui_globs", strings(raw.ui_globs, "ui_globs")),
     ignoreGlobs: projectPaths(root, "ignore_globs", strings(raw.ignore_globs, "ignore_globs")),
-    on: new Set(declaredOn.filter(isModuleId)),
+    on: new Set(declaredOn.filter(isModuleId).filter((id) => !held(id))),
     off: stringTable(modules.off, "modules.off"),
     docs,
     web: table(raw.web, "web"),
@@ -10739,17 +10763,31 @@ function parseConfig(root, text3) {
 }
 function skipNote(cfg, id) {
   const reason = cfg.off[id];
-  return reason === void 0 ? `ds: ${id} is not on in ${CONFIG_PATH}, skipping
-` : `ds: ${id} is off (${reason}), skipping
+  if (reason !== void 0) return `ds: ${id} is off (${reason}), skipping
+`;
+  return heldBack(cfg, id) ? `ds: ${id} waits for the stack decision (stack = "${UNDECIDED}" in ${CONFIG_PATH}), skipping
+` : `ds: ${id} is not on in ${CONFIG_PATH}, skipping
 `;
 }
+var heldBack = (cfg, id) => cfg.stack === UNDECIDED && needsStack(id) && cfg.declared.on.includes(id);
 function commandProblem(id, command) {
   if (command === void 0) return null;
   if (typeof command !== "string" || command.trim() === "")
     return `${id}.command must be a string holding a command, e.g. command = "npx your-${id}-tool {files}".`;
   return parseCommand(command) === null ? `${id}.command: ${PLACEHOLDER_RULE}` : null;
 }
+function termbaseGeneratorProblem(source, generate) {
+  if (source === void 0 && generate === void 0) return null;
+  if (source === void 0 || generate === void 0)
+    return '[termbase] source and generate go together: source names the richer file the termbase is made from, generate the command that prints the termbase from it, e.g. generate = "node tools/termbase.mjs".';
+  if (typeof generate !== "string" || generate.trim() === "")
+    return 'termbase.generate must be a string holding a command, e.g. generate = "node tools/termbase.mjs".';
+  if (generate.includes(PLACEHOLDER))
+    return "termbase.generate takes no {files}: it reads [termbase].source itself and prints the whole termbase on stdout.";
+  return null;
+}
 var SETTINGS = /* @__PURE__ */ new Set([
+  "stack",
   "stacks",
   "regions",
   "ui_globs",
@@ -10793,7 +10831,7 @@ function validateConfig(cfg) {
         )
       );
   }
-  for (const id of cfg.on) {
+  for (const id of new Set(cfg.declared.on.filter(isModuleId)))
     if (Object.hasOwn(cfg.off, id))
       out.push(
         finding(
@@ -10801,6 +10839,7 @@ function validateConfig(cfg) {
           `${id} is both on and off. Remove it from one of the two lists.`
         )
       );
+  for (const id of cfg.on) {
     for (const dep of MODULES[id].requires) {
       if (cfg.on.has(dep)) continue;
       const state = Object.hasOwn(cfg.off, dep) ? "off" : "not on";
@@ -10816,6 +10855,9 @@ function validateConfig(cfg) {
     const problem = commandProblem(id, cfg.section(id).command);
     if (problem !== null) out.push(finding("invalid-command", problem));
   }
+  const termbase = cfg.section("termbase");
+  const generator = termbaseGeneratorProblem(termbase.source, termbase.generate);
+  if (generator !== null) out.push(finding("termbase-source", generator));
   const usesWeb = [...cfg.on].some(
     (id) => builtinRunner(id) === "web" && cfg.section(id).command === void 0
   );
@@ -10823,7 +10865,24 @@ function validateConfig(cfg) {
     const web2 = webConfig(cfg);
     if (Array.isArray(web2)) out.push(...web2);
   }
-  const unlisted = MODULE_IDS.filter((id) => !cfg.on.has(id) && !Object.hasOwn(cfg.off, id));
+  if (cfg.stack === UNDECIDED) {
+    const held = MODULE_IDS.filter((id) => needsStack(id));
+    out.push(
+      finding(
+        "stack-undecided",
+        `stack = "${UNDECIDED}": ${held.join(", ")} wait for the stack decision and don't run. Decide the stack after the product model (design-bootstrap), record it as a D entry, then set stack to the chosen stack, fill in ui_globs, [web] and each module's command, and run ds config check.`,
+        "warn"
+      )
+    );
+  } else if (cfg.stack !== null && cfg.uiGlobs.length === 0)
+    out.push(
+      finding(
+        "ui-globs-required",
+        `stack = "${cfg.stack}" is decided, so ui_globs must list the files that count as UI, e.g. ui_globs = ["src/**/*.{ts,tsx,css}"]. Without them no change counts as UI and the UI checks never run.`
+      )
+    );
+  const declared = new Set(cfg.declared.on);
+  const unlisted = MODULE_IDS.filter((id) => !declared.has(id) && !Object.hasOwn(cfg.off, id));
   if (unlisted.length > 0)
     out.push(
       finding(
@@ -13160,8 +13219,8 @@ function fromDtcg(path, value) {
 function walk(tokens, keys) {
   let node2 = tokens;
   let type = Object(tokens).$type;
-  for (const key of keys) {
-    node2 = Object(node2)[key];
+  for (const key2 of keys) {
+    node2 = Object(node2)[key2];
     if (isObject(node2) && node2.$type !== void 0) type = node2.$type;
   }
   return { node: node2, type };
@@ -13224,10 +13283,10 @@ function resolver(tokens, file) {
     if (isObject(value) && typeof value.$ref === "string") return pointer(value.$ref, seen);
     if (!isObject(value) && !Array.isArray(value)) return { value };
     const out = Array.isArray(value) ? [] : {};
-    for (const [key, part] of Object.entries(value)) {
+    for (const [key2, part] of Object.entries(value)) {
       const resolved = deref(part, seen);
       if ("error" in resolved) return resolved;
-      out[key] = resolved.value;
+      out[key2] = resolved.value;
     }
     return { value: out };
   }
@@ -13429,10 +13488,10 @@ function pinned(root, commits, prefix, tree) {
   const read = (path) => {
     const rel = posix2.normalize(path);
     if (rel.startsWith("../") || posix2.isAbsolute(rel)) return ABSENT;
-    const key = prefix + rel;
-    const entry = tree().get(key);
+    const key2 = prefix + rel;
+    const entry = tree().get(key2);
     if (entry === void 0) {
-      if (![...tree().keys()].some((k3) => k3.startsWith(`${key}/`))) return ABSENT;
+      if (![...tree().keys()].some((k3) => k3.startsWith(`${key2}/`))) return ABSENT;
       throw new ConfigError(`${path} is a directory in commit ${commit}; ${NOT_A_FILE}`);
     }
     const [mode, oid] = entry;
@@ -13468,7 +13527,14 @@ function pinned(root, commits, prefix, tree) {
     return null;
   };
   const within = (dir) => pinned(root, commits, `${prefix}${posix2.normalize(dir).replace(/\/?$/, "/")}`, tree);
-  return { ...commits, prefix, read, text: text3, linkOn, within };
+  const onBase = () => {
+    const entries = { tree: void 0 };
+    return pinned(root, { ...commits, head: commits.base }, prefix, () => {
+      entries.tree ??= treeEntries(root, commits.base);
+      return entries.tree;
+    });
+  };
+  return { ...commits, prefix, read, text: text3, linkOn, within, onBase };
 }
 function repository(cwd) {
   const run3 = spawnGit(cwd, ["rev-parse", "--show-toplevel", "--show-prefix"]);
@@ -13528,19 +13594,19 @@ function uiDiffHash(cfg, at) {
 
 // src/imagery.ts
 import {
-  closeSync as closeSync3,
-  existsSync as existsSync5,
-  lstatSync as lstatSync4,
-  mkdtempSync as mkdtempSync2,
-  openSync as openSync3,
+  closeSync as closeSync4,
+  existsSync as existsSync6,
+  lstatSync as lstatSync5,
+  mkdtempSync as mkdtempSync3,
+  openSync as openSync4,
   readdirSync as readdirSync3,
-  readFileSync as readFileSync5,
+  readFileSync as readFileSync6,
   readSync as readSync2,
-  rmSync as rmSync2,
-  writeFileSync as writeFileSync2
+  rmSync as rmSync3,
+  writeFileSync as writeFileSync3
 } from "node:fs";
 import { tmpdir } from "node:os";
-import { basename, dirname as dirname4, extname, join as join9, matchesGlob as matchesGlob3, resolve } from "node:path";
+import { basename as basename2, dirname as dirname6, extname, join as join11, matchesGlob as matchesGlob3, resolve as resolve2 } from "node:path";
 
 // src/canonical.ts
 import { crc32, deflateSync, inflateSync } from "node:zlib";
@@ -14376,8 +14442,8 @@ function egress(base, allowOrigins) {
 
 // src/web/docker.ts
 var RUNNER = "/opt/ds-web/ds-web.mjs";
-function field(key, value) {
-  const kv = `${key}=${value}`;
+function field(key2, value) {
+  const kv = `${key2}=${value}`;
   return /[",]/.test(kv) ? `"${kv.replaceAll('"', '""')}"` : kv;
 }
 var mount = (source, target, readonly) => [
@@ -14732,6 +14798,17 @@ function argvWith(argv, at, files) {
   const safe = files.map((f2) => f2.startsWith("-") ? `./${f2}` : f2);
   return [...argv.slice(1, at), ...safe, ...argv.slice(at + 1)];
 }
+async function captureCommand(root, tool, rule, command) {
+  const run3 = await exec(command, "/bin/sh", ["-c", command], root);
+  if (!run3.failed) return { stdout: run3.stdout };
+  return {
+    finding: {
+      rule: `${tool}.${rule}`,
+      severity: "error",
+      message: `\`${command}\` ${run3.status}${tail2(run3.output)}`
+    }
+  };
+}
 async function runCommand(root, tool, command, files, opts = {}) {
   const how = parseCommand(command);
   if (how === null) throw new ConfigError(`\`${command}\`: ${PLACEHOLDER_RULE}`);
@@ -14793,11 +14870,11 @@ function isMusl() {
   return report2.header.glibcVersionRuntime === void 0;
 }
 function compositorPackage(platform = process.platform, arch = process.arch, musl = isMusl) {
-  const key = `${platform}-${arch}`;
-  if (key === "darwin-arm64" || key === "darwin-x64") return `@remotion/compositor-${key}`;
-  if (key === "linux-arm64" || key === "linux-x64")
-    return `@remotion/compositor-${key}-${musl() ? "musl" : "gnu"}`;
-  if (key === "win32-x64") return "@remotion/compositor-win32-x64-msvc";
+  const key2 = `${platform}-${arch}`;
+  if (key2 === "darwin-arm64" || key2 === "darwin-x64") return `@remotion/compositor-${key2}`;
+  if (key2 === "linux-arm64" || key2 === "linux-x64")
+    return `@remotion/compositor-${key2}-${musl() ? "musl" : "gnu"}`;
+  if (key2 === "win32-x64") return "@remotion/compositor-win32-x64-msvc";
   return null;
 }
 var EXE = { "@remotion/compositor-win32-x64-msvc": ".exe" };
@@ -14996,6 +15073,337 @@ function rowFindings(row, file, cameras) {
   return out;
 }
 
+// src/retrofit.ts
+import { mkdirSync as mkdirSync4 } from "node:fs";
+import { dirname as dirname5, join as join10 } from "node:path";
+
+// src/vendor.ts
+import { randomBytes as randomBytes2 } from "node:crypto";
+import {
+  closeSync as closeSync3,
+  constants as constants3,
+  copyFileSync as copyFileSync2,
+  cpSync,
+  existsSync as existsSync5,
+  fchmodSync,
+  globSync,
+  lstatSync as lstatSync4,
+  mkdirSync as mkdirSync3,
+  mkdtempSync as mkdtempSync2,
+  openSync as openSync3,
+  readFileSync as readFileSync5,
+  realpathSync,
+  renameSync as renameSync2,
+  rmSync as rmSync2,
+  statSync,
+  writeFileSync as writeFileSync2
+} from "node:fs";
+import { basename, dirname as dirname4, join as join9, relative as relative3, resolve, sep } from "node:path";
+import { fileURLToPath as fileURLToPath2 } from "node:url";
+var WEB_CONTEXT = ["Dockerfile", "package.json", "package-lock.json", "ds-web.mjs"];
+var TEMPLATES = join9("templates", "docs", "design");
+var AGENTS_SECTION = join9("templates", "AGENTS-section.md");
+var BEGIN = "<!-- ds:begin -->";
+var END = "<!-- ds:end -->";
+var here = () => dirname4(fileURLToPath2(import.meta.url));
+function kitFiles(from) {
+  const templates = existsSync5(join9(from, TEMPLATES)) ? globSync("**/*", { cwd: join9(from, TEMPLATES), withFileTypes: true }).filter((d) => d.isFile()).map((d) => join9(TEMPLATES, relative3(join9(from, TEMPLATES), join9(d.parentPath, d.name)))).sort() : [];
+  return [
+    "ds.mjs",
+    "ds-hook.mjs",
+    ...WEB_CONTEXT.map((f2) => join9("web", f2)),
+    AGENTS_SECTION,
+    ...templates
+  ];
+}
+var OWNED = ["ds.mjs", "ds-hook.mjs", "web", "templates"];
+function preflight(root, rel) {
+  const parts = rel.split(sep);
+  let at = root;
+  for (const [i, part] of parts.entries()) {
+    at = join9(at, part);
+    const st = lstatSync4(at, { throwIfNoEntry: false });
+    if (st === void 0) return;
+    const last = i === parts.length - 1;
+    const fix = `ds vendor writes only inside ${root}. Replace it with a real ${last ? "file" : "directory"} or remove it, then run ds vendor again.`;
+    if (st.isSymbolicLink()) throw new ConfigError(`${at} is a symbolic link. ${fix}`);
+    if (!last && !st.isDirectory()) throw new ConfigError(`${at} is not a directory. ${fix}`);
+    if (last && !st.isFile()) throw new ConfigError(`${at} is not a regular file. ${fix}`);
+  }
+}
+var TEMP_TRIES = 8;
+function reserve(file, suffix, left = TEMP_TRIES) {
+  const tmp = join9(dirname4(file), `.${basename(file)}.ds-${suffix()}`);
+  try {
+    return { tmp, fd: openSync3(tmp, "wx", 384) };
+  } catch (e3) {
+    if (e3.code !== "EEXIST" || left === 1) throw e3;
+    return reserve(file, suffix, left - 1);
+  }
+}
+function writeSafely(file, text3, suffix = () => randomBytes2(6).toString("hex")) {
+  const old = lstatSync4(file, { throwIfNoEntry: false });
+  if (old === void 0) {
+    writeFileSync2(file, text3, { flag: "wx" });
+    return;
+  }
+  const { tmp, fd } = reserve(file, suffix);
+  try {
+    try {
+      writeFileSync2(fd, text3);
+      fchmodSync(fd, old.mode & 4095);
+    } finally {
+      closeSync3(fd);
+    }
+    renameSync2(tmp, file);
+  } catch (e3) {
+    rmSync2(tmp, { force: true });
+    throw e3;
+  }
+}
+function vendorInto(dir, from = here()) {
+  const sources = kitFiles(from);
+  const missing = sources.filter((f2) => !existsSync5(join9(from, f2)));
+  if (missing.length > 0)
+    throw new ConfigError(
+      `${from} has no built kit (missing ${missing.join(", ")}). Run npm run build in the kit, then node dist/ds.mjs vendor <project>.`
+    );
+  const root = realpathSync(dir);
+  const templates = sources.filter((s) => s.startsWith(`${TEMPLATES}/`));
+  for (const rel of [
+    ...sources.map((f2) => join9("tools", "ds", f2)),
+    join9("tools", "ds", "VERSION"),
+    ".gitignore",
+    ...templates.map((f2) => join9("docs", "design", f2.slice(TEMPLATES.length + 1))),
+    "AGENTS.md"
+  ])
+    preflight(root, rel);
+  const agents = join9(root, "AGENTS.md");
+  const agentsText = withSection(agents, readFileSync5(join9(from, AGENTS_SECTION), "utf8"));
+  const path = join9(root, "tools", "ds");
+  mkdirSync3(path, { recursive: true });
+  if (realpathSync(from) !== realpathSync(path)) {
+    const stage = mkdtempSync2(join9(path, ".vendor-"));
+    try {
+      for (const f2 of sources) cpSync(join9(from, f2), join9(stage, f2));
+      for (const entry of OWNED) {
+        rmSync2(join9(path, entry), { recursive: true, force: true });
+        renameSync2(join9(stage, entry), join9(path, entry));
+      }
+    } finally {
+      rmSync2(stage, { recursive: true, force: true });
+    }
+  }
+  writeSafely(join9(path, "VERSION"), `${package_default.version}
+`);
+  const gitignore = join9(root, ".gitignore");
+  const ignored2 = existsSync5(gitignore) ? readFileSync5(gitignore, "utf8") : "";
+  if (!ignored2.split("\n").includes(".ds/out/"))
+    writeSafely(
+      gitignore,
+      `${ignored2}${ignored2 === "" || ignored2.endsWith("\n") ? "" : "\n"}.ds/out/
+`
+    );
+  for (const f2 of templates) {
+    const target = join9(root, "docs", "design", f2.slice(TEMPLATES.length + 1));
+    if (existsSync5(target)) continue;
+    mkdirSync3(dirname4(target), { recursive: true });
+    copyFileSync2(join9(path, f2), target, constants3.COPYFILE_EXCL);
+  }
+  writeSafely(agents, agentsText);
+  return { path, version: package_default.version };
+}
+var count = (text3, marker) => text3.split(marker).length - 1;
+function withSection(file, section) {
+  const text3 = existsSync5(file) ? readFileSync5(file, "utf8") : "";
+  const [begins, ends] = [count(text3, BEGIN), count(text3, END)];
+  if (begins === 0 && ends === 0)
+    return `${text3}${text3 === "" ? "" : text3.endsWith("\n") ? "\n" : "\n\n"}${section}`;
+  const at = text3.indexOf(BEGIN);
+  const to = text3.indexOf(END);
+  if (begins !== 1 || ends !== 1 || to < at)
+    throw new ConfigError(
+      `${file} has a broken ${BEGIN} \u2026 ${END} pair. Leave exactly one of each, begin first, or none, then run ds vendor again.`
+    );
+  return `${text3.slice(0, at)}${section.trimEnd()}${text3.slice(to + END.length)}`;
+}
+function vendor(io, words) {
+  const [dir, ...extra] = words;
+  if (dir === void 0 || extra.length > 0)
+    throw new ConfigError("ds vendor needs a project directory, e.g. ds vendor . Run ds --help.");
+  const target = resolve(io.cwd, dir);
+  if (!existsSync5(target) || !statSync(target).isDirectory())
+    throw new ConfigError(`${target} is not a directory. Give the project's root.`);
+  const { path, version } = vendorInto(target);
+  io.stdout.write(`ds ${version} vendored into ${path}
+`);
+  return 0;
+}
+
+// src/retrofit.ts
+var RETROFIT_HEADER = ["rule", "file", "match", "decision"];
+var DECISION = /^D\d+$/;
+var IMAGERY_RULE = /^imagery\.[a-z0-9-]+$/;
+var moduleOf = (rule) => rule === "terms.forbidden" ? "terms" : IMAGERY_RULE.test(rule) ? "imagery" : null;
+var key = (rule, file, match) => `${rule}	${file}	${match}`;
+var ESCAPES = { "\\": "\\", "	": "t", "\n": "n", "\r": "r" };
+var escapeMatch = (match) => match.replace(/[\\\t\n\r]/g, (c2) => `\\${ESCAPES[c2]}`);
+var UNESCAPES = { "\\": "\\", t: "	", n: "\n", r: "\r" };
+function unescapeMatch(field2) {
+  const bad = /\\([^\\tnr]|$)/.exec(field2.replace(/\\\\/g, ""));
+  if (bad !== null) return { bad: bad[0] };
+  return { match: field2.replace(/\\([\\tnr])/g, (_, c2) => UNESCAPES[c2]) };
+}
+var retrofitPath = (cfg) => cfg.docs.retrofit ?? DEFAULT_RETROFIT;
+function parseRetrofit(root, path, text3) {
+  const bad = (line, why) => new ConfigError(
+    `${path}:${line}: ${why}. Each row is rule, file, match and decision, separated by tabs, with an optional note; see the kit's README, "The retrofit list".`
+  );
+  const lines2 = text3.split(/\r?\n/).map((t, i) => ({ t, line: i + 1 })).filter(({ t }) => t !== "" && !t.startsWith("#"));
+  const [header, ...rows] = lines2;
+  if (header === void 0) return [];
+  const columns = header.t.split("	");
+  if (RETROFIT_HEADER.some((c2, i) => columns[i] !== c2))
+    throw bad(header.line, `the header must start with ${RETROFIT_HEADER.join(", ")}`);
+  return rows.map(({ t, line }) => {
+    const [rule = "", file = "", field2 = "", decision = ""] = t.split("	");
+    const unescaped = unescapeMatch(field2);
+    if ("bad" in unescaped)
+      throw bad(
+        line,
+        `match has the escape "${unescaped.bad}": write a backslash as \\\\, a tab as \\t and a line break as \\n or \\r`
+      );
+    const { match } = unescaped;
+    const module = moduleOf(rule);
+    if (module === null)
+      throw bad(line, `"${rule}" can't be listed: only terms.forbidden and imagery findings can`);
+    const problem = pathProblem(root, file);
+    if (problem !== null) throw bad(line, `the file "${file}" ${problem}`);
+    if (module === "terms" && match === "")
+      throw bad(line, "a terms.forbidden row needs the matched text in match, exactly as found");
+    if (module === "imagery" && match !== "")
+      throw bad(line, "an imagery row leaves match empty: its findings name a file, not text");
+    if (!DECISION.test(decision))
+      throw bad(
+        line,
+        `decision must cite the D entry that accepted the row, e.g. D3, not "${decision}"`
+      );
+    return { rule, file, match, decision, line };
+  });
+}
+function loadRetrofit(cfg) {
+  const path = retrofitPath(cfg);
+  const file = readProjectFile(cfg.root, path);
+  if (file.kind === "refused") throw mappingError("retrofit", path, file.problem);
+  return file.kind === "absent" ? [] : parseRetrofit(cfg.root, path, file.text);
+}
+function applyRetrofit(cfg, module, hits, scanned) {
+  const rows = loadRetrofit(cfg).filter((r) => moduleOf(r.rule) === module);
+  const listed = new Map(rows.map((r) => [key(r.rule, r.file, r.match), r]));
+  const used = /* @__PURE__ */ new Set();
+  const out = [];
+  let baselined = 0;
+  for (const { finding: finding2, match } of hits) {
+    const row = finding2.file === void 0 ? void 0 : listed.get(key(finding2.rule, finding2.file, match));
+    if (row === void 0) out.push(finding2);
+    else {
+      used.add(row);
+      baselined++;
+    }
+  }
+  const path = retrofitPath(cfg);
+  const looked = scanned === "all" ? null : new Set(scanned);
+  for (const row of rows)
+    if (!used.has(row) && (looked === null || looked.has(row.file)))
+      out.push({
+        rule: "retrofit.stale",
+        severity: "error",
+        file: path,
+        line: row.line,
+        message: `${row.rule} on ${row.file}${row.match === "" ? "" : ` ("${row.match}")`} is no longer found. Delete this row: the list only shrinks, and a fixed finding left on it could come back unseen.`
+      });
+  if (baselined > 0)
+    out.push({
+      rule: "retrofit.baselined",
+      severity: "warn",
+      file: path,
+      message: `${baselined} ${module} finding${baselined === 1 ? " is" : "s are"} on the retrofit list and don't block. Fix them and delete their rows.`
+    });
+  return out;
+}
+var decisionIds = (text3) => new Set([...text3.matchAll(/^\s*[-*] \*\*(D\d+)\*\*/gm)].map((m) => m[1]));
+function retrofitGrowth(cfg, at) {
+  const path = retrofitPath(cfg);
+  const head = at.text(path);
+  if (head.kind === "absent") return result("retrofit", []);
+  const rows = parseRetrofit(cfg.root, path, head.text);
+  const before = at.onBase().text(path);
+  let base = [];
+  try {
+    if (before.kind === "present") base = parseRetrofit(cfg.root, path, before.text);
+  } catch {
+  }
+  const had = new Set(base.map((r) => key(r.rule, r.file, r.match)));
+  const added = rows.filter((r) => !had.has(key(r.rule, r.file, r.match)));
+  const docs = [cfg.docs.model ?? "docs/design/model.md", cfg.docs.brief ?? "docs/design/brief.md"];
+  const ids = (on) => docs.flatMap((doc) => {
+    const file = on.text(doc);
+    return file.kind === "absent" ? [] : [...decisionIds(file.text)];
+  });
+  const earlier = new Set(ids(at.onBase()));
+  const decided = new Set(ids(at).filter((id) => !earlier.has(id)));
+  const findings = added.filter((r) => !decided.has(r.decision)).map((r) => ({
+    rule: "retrofit.grown",
+    severity: "error",
+    file: path,
+    line: r.line,
+    message: `This change adds ${r.rule} on ${r.file} to the retrofit list, citing ${r.decision}, which this change doesn't add as a decision entry in model.md or brief.md. The list only shrinks: fix the finding, or record a new D entry that accepts it, in this change, and cite it here.`
+  }));
+  const accepted = added.filter((r) => decided.has(r.decision));
+  if (accepted.length > 0)
+    findings.push({
+      rule: "retrofit.grown",
+      severity: "warn",
+      file: path,
+      message: `This change adds ${accepted.length} row${accepted.length === 1 ? "" : "s"} to the retrofit list, accepted by ${[...new Set(accepted.map((r) => r.decision))].join(", ")}. Check that each is meant to stay.`
+    });
+  return result("retrofit", findings);
+}
+function addToRetrofit(cfg, decision, hits) {
+  if (!DECISION.test(decision))
+    throw new ConfigError(
+      `--decision must name the D entry that accepts the findings, e.g. --decision D3, not "${decision}".`
+    );
+  const path = retrofitPath(cfg);
+  const problem = readProblem(cfg.root, path);
+  if (problem !== null) throw mappingError("retrofit", path, problem);
+  const file = readProjectFile(cfg.root, path);
+  const text3 = file.kind === "present" ? file.text : `# The shrink-only retrofit list: findings that existed when the project adopted the kit. They don't block.
+# Fix one, then delete its row. Each new row must cite the D entry that accepts it; see the kit's README.
+${[...RETROFIT_HEADER, "note"].join("	")}
+`;
+  const listed = new Set(
+    parseRetrofit(cfg.root, path, text3).map((r) => key(r.rule, r.file, r.match))
+  );
+  const rows = /* @__PURE__ */ new Map();
+  for (const { finding: finding2, match } of hits) {
+    const id = key(finding2.rule, finding2.file, match);
+    if (!listed.has(id))
+      rows.set(id, `${finding2.rule}	${finding2.file}	${escapeMatch(match)}	${decision}	`);
+  }
+  if (rows.size === 0) return 0;
+  const target = join10(cfg.root, path);
+  mkdirSync4(dirname5(target), { recursive: true });
+  const body = text3.endsWith("\n") ? text3 : `${text3}
+`;
+  writeSafely(target, `${body}${[...rows.values()].join("\n")}
+`);
+  return rows.size;
+}
+var listable = (hits) => hits.filter(
+  (h) => h.finding.severity === "error" && h.finding.file !== void 0 && moduleOf(h.finding.rule) !== null
+);
+
 // src/imagery.ts
 var PROVENANCE_PATH = "docs/design/provenance.tsv";
 var KINDS = new Map(
@@ -15041,7 +15449,7 @@ var BRANDS = new Map([
   ["qt  ", "a QuickTime movie"]
 ]);
 function ext(file) {
-  const name = basename(file);
+  const name = basename2(file);
   const dot = name.lastIndexOf(".");
   return dot === -1 ? "" : name.slice(dot).toLowerCase();
 }
@@ -15077,17 +15485,22 @@ function settings(cfg) {
 var matches = (file, glob) => matchesGlob3(file, glob) || matchesGlob3(file.replace(/(^|\/)\./g, "$1\u2024."), glob);
 var ignored = (cfg, path) => cfg.ignoreGlobs.some((g) => matches(path, g) || matches(`${path}/_`, g));
 function walk2(cfg, dir, files, links) {
-  for (const name of readdirSync3(join9(cfg.root, dir))) {
+  for (const name of readdirSync3(join11(cfg.root, dir))) {
     const path = dir === "" ? name : `${dir}/${name}`;
     if (ignored(cfg, path)) continue;
-    const stat = lstatSync4(join9(cfg.root, path));
+    const stat = lstatSync5(join11(cfg.root, path));
     if (stat.isSymbolicLink()) links.add(path);
     else if (stat.isDirectory()) walk2(cfg, path, files, links);
     else files.add(path);
   }
 }
-function runImagery(cfg) {
-  return cfg.section("imagery").command === void 0 ? checkImagery(cfg) : runModule(cfg, "imagery", {});
+async function runImagery(cfg) {
+  const found = await imageryHits(cfg);
+  return result(found.tool, applyRetrofit(cfg, "imagery", found.hits, "all"));
+}
+async function imageryHits(cfg) {
+  const res = cfg.section("imagery").command === void 0 ? await checkImagery(cfg) : await runModule(cfg, "imagery", {});
+  return { tool: res.tool, hits: res.findings.map((finding2) => ({ finding: finding2, match: "" })) };
 }
 function inventory(cfg, globs) {
   const files = /* @__PURE__ */ new Set();
@@ -15102,7 +15515,7 @@ function inventory(cfg, globs) {
       const prefix = base.slice(0, i).join("/");
       let stat;
       try {
-        stat = lstatSync4(join9(cfg.root, prefix));
+        stat = lstatSync5(join11(cfg.root, prefix));
       } catch {
       }
       if (stat?.isSymbolicLink() && !ignored(cfg, prefix)) links.add(prefix);
@@ -15117,13 +15530,13 @@ function siblingSidecars(root, media) {
   const out = [];
   const listings = /* @__PURE__ */ new Map();
   for (const file of media) {
-    const dir = dirname4(file);
-    if (!listings.has(dir)) listings.set(dir, readdirSync3(join9(root, dir)));
-    const name = basename(file).toLowerCase();
+    const dir = dirname6(file);
+    if (!listings.has(dir)) listings.set(dir, readdirSync3(join11(root, dir)));
+    const name = basename2(file).toLowerCase();
     const stem = name.slice(0, name.length - extname(name).length);
     const wanted = /* @__PURE__ */ new Set([`${stem}.xmp`, `${name}.xmp`, `${stem}.aae`]);
     for (const entry of listings.get(dir))
-      if (wanted.has(entry.toLowerCase())) out.push(join9(dir, entry));
+      if (wanted.has(entry.toLowerCase())) out.push(join11(dir, entry));
   }
   return out;
 }
@@ -15137,13 +15550,13 @@ function kindOf(head) {
 function unsupported(path) {
   let fd;
   try {
-    fd = openSync3(path, "r");
+    fd = openSync4(path, "r");
   } catch (e3) {
     return `It cannot be read (${e3.code}).`;
   }
   const head = Buffer.alloc(16);
   const length = readSync2(fd, head, 0, 16, 0);
-  closeSync3(fd);
+  closeSync4(fd);
   if (length === 0) return "The file is empty.";
   const reason = UNSUPPORTED.get(ext(path));
   if (reason !== void 0) return `Is ${reason}.`;
@@ -15173,40 +15586,40 @@ function codecProblem(streams) {
 }
 var canonicalImage = (kind, bytes) => kind === "a JPEG" ? canonicalJpeg(bytes) : canonicalPng(bytes);
 async function remuxed(ff, path, kind, settle) {
-  const dir = mkdtempSync2(join9(tmpdir(), "ds-remux-"));
+  const dir = mkdtempSync3(join11(tmpdir(), "ds-remux-"));
   try {
     const format = MUXER[kind];
     let from = path;
     let last;
     for (let i = 0; i < (settle ? 4 : 1); i++) {
-      const to = join9(dir, `${i}${ext(path)}`);
+      const to = join11(dir, `${i}${ext(path)}`);
       const error = await remux(ff, from, to, format);
       if (error !== void 0) return error;
-      const bytes = readFileSync5(to);
+      const bytes = readFileSync6(to);
       if (last?.equals(bytes)) return bytes;
       last = bytes;
       from = to;
     }
     return settle ? null : last;
   } finally {
-    rmSync2(dir, { recursive: true, force: true });
+    rmSync3(dir, { recursive: true, force: true });
   }
 }
 async function canonicalFinding(ff, root, file, kind) {
   const finding2 = (message, rule = "imagery.not-canonical") => [
     { rule, message, severity: "error", file }
   ];
-  const bytes = readFileSync5(join9(root, file));
+  const bytes = readFileSync6(join11(root, file));
   if (MUXER[kind] !== void 0) {
     const runtime = await ff();
-    const streams = await probe(runtime, join9(root, file));
+    const streams = await probe(runtime, join11(root, file));
     if (typeof streams === "string")
       return finding2(
         `FFmpeg can't read it (${streams}), so the kit can't vouch for it. ${REEXPORT}`
       );
     const problem = codecProblem(streams);
     if (problem !== null) return finding2(problem, "imagery.unsupported");
-    const out = await remuxed(runtime, join9(root, file), kind, false);
+    const out = await remuxed(runtime, join11(root, file), kind, false);
     if (typeof out === "string")
       return finding2(`FFmpeg can't remux it (${out}), so the kit can't vouch for it. ${REEXPORT}`);
     const sound = streams.audio ? `Has an audio track, and a canonical video has none: ${NO_SOUND}. ` : "";
@@ -15231,8 +15644,8 @@ async function checkImagery(cfg) {
     return runtime;
   };
   const { assets, cameras, provenance } = settings(cfg);
-  const path = join9(cfg.root, provenance);
-  const table2 = existsSync5(path) ? parseProvenance(readFileSync5(path, "utf8"), provenance) : { rows: [], findings: [] };
+  const path = join11(cfg.root, provenance);
+  const table2 = existsSync6(path) ? parseProvenance(readFileSync6(path, "utf8"), provenance) : { rows: [], findings: [] };
   const findings = [...table2.findings];
   const { files, links } = inventory(cfg, assets);
   const scanned = new Set(files);
@@ -15260,7 +15673,7 @@ async function checkImagery(cfg) {
       continue;
     }
     recorded.set(row.asset, row);
-    if (!existsSync5(join9(cfg.root, row.asset)))
+    if (!existsSync6(join11(cfg.root, row.asset)))
       error(
         "missing-file",
         `${row.asset} does not exist. Remove the row, or fix the path if the file moved.`
@@ -15284,7 +15697,7 @@ async function checkImagery(cfg) {
       );
       continue;
     }
-    const reason = unsupported(join9(cfg.root, file));
+    const reason = unsupported(join11(cfg.root, file));
     if (reason === null) media.set(file, KINDS.get(ext(file)));
     else
       error(
@@ -15308,14 +15721,14 @@ async function checkImagery(cfg) {
   return result("imagery", findings);
 }
 async function stripImagery(cwd, src, dst, note) {
-  const from = resolve(cwd, src);
-  const to = resolve(cwd, dst);
-  if (!existsSync5(from)) throw new ConfigError(`${src}: no such file.`);
+  const from = resolve2(cwd, src);
+  const to = resolve2(cwd, dst);
+  if (!existsSync6(from)) throw new ConfigError(`${src}: no such file.`);
   const reason = unsupported(from);
   if (reason !== null)
     throw new ConfigError(`${src}: ${reason} ds imagery strip copies ${SUPPORTED}.`);
   const kind = KINDS.get(ext(from));
-  if (existsSync5(to))
+  if (existsSync6(to))
     throw new ConfigError(`${dst} already exists. strip never overwrites a file.`);
   if (KINDS.get(ext(to)) !== kind)
     throw new ConfigError(`${dst} must be ${kind} too, like ${src}.`);
@@ -15343,19 +15756,19 @@ async function stripImagery(cwd, src, dst, note) {
     bytes = out;
   } else {
     try {
-      bytes = canonicalImage(kind, readFileSync5(from)).bytes;
+      bytes = canonicalImage(kind, readFileSync6(from)).bytes;
     } catch (e3) {
       throw new ConfigError(`${src}: the kit can't rebuild it: ${e3.message}`);
     }
   }
-  writeFileSync2(to, bytes, { flag: "wx" });
+  writeFileSync3(to, bytes, { flag: "wx" });
   if (dropped) note(`imagery strip: dropped the audio track of ${src}: ${NO_SOUND}.`);
   return result("imagery", []);
 }
 
 // src/model.ts
-import { existsSync as existsSync6, globSync, readFileSync as readFileSync6 } from "node:fs";
-import { relative as relative3, resolve as resolve2 } from "node:path";
+import { existsSync as existsSync7, globSync as globSync2, readFileSync as readFileSync7 } from "node:fs";
+import { relative as relative4, resolve as resolve3 } from "node:path";
 
 // src/junit.ts
 var import_saxes = __toESM(require_saxes(), 1);
@@ -15477,13 +15890,13 @@ function unproven(id, tests) {
   return `${id} is not proven: ${shown}. Only a test that runs and passes counts.`;
 }
 function readResults(root, globs) {
-  const files = [...new Set(globs.flatMap((g) => globSync(g, { cwd: root })))].sort();
+  const files = [...new Set(globs.flatMap((g) => globSync2(g, { cwd: root })))].sort();
   const out = { tests: [], findings: [], files: files.length };
   for (const file of files) {
-    const path = resolve2(root, file);
-    const shown = relative3(root, path);
+    const path = resolve3(root, file);
+    const shown = relative4(root, path);
     try {
-      out.tests.push(...parseJUnit(readFileSync6(path, "utf8")));
+      out.tests.push(...parseJUnit(readFileSync7(path, "utf8")));
     } catch (e3) {
       out.findings.push({
         rule: "model.bad-results",
@@ -15495,7 +15908,13 @@ function readResults(root, globs) {
   }
   return out;
 }
-function noResults(globs) {
+function noResults(globs, undecided) {
+  if (undecided)
+    return {
+      rule: "model.no-results",
+      severity: "warn",
+      message: `No test results yet, and none are expected: the tests come with the stack, and kit.toml says stack = "${UNDECIDED}". Once the stack is decided, set [model].results to the JUnit files its tests write.`
+    };
   return {
     rule: "model.no-results",
     severity: "error",
@@ -15507,8 +15926,8 @@ function resultsGlobs(cfg) {
 }
 function checkModel(cfg, resultsGlobs2, read) {
   const modelPath = cfg.docs.model ?? DEFAULT_MODEL;
-  const file = resolve2(cfg.root, modelPath);
-  const found = read?.(modelPath) ?? (existsSync6(file) ? { kind: "present", text: readFileSync6(file, "utf8") } : ABSENT);
+  const file = resolve3(cfg.root, modelPath);
+  const found = read?.(modelPath) ?? (existsSync7(file) ? { kind: "present", text: readFileSync7(file, "utf8") } : ABSENT);
   if (found.kind === "absent")
     throw new ConfigError(
       `no model at ${modelPath}${read === void 0 ? "" : " in the commit"}. Write it from the kit's model.md template, or set model under [docs] in ${CONFIG_PATH}.`
@@ -15562,7 +15981,7 @@ function checkModel(cfg, resultsGlobs2, read) {
         d.line,
         `${d.id} has no "Supersedes:" field. Name what it overturns, or write "Supersedes: none."`
       );
-  if (results.files === 0) findings.push(noResults(resultsGlobs2));
+  if (results.files === 0) findings.push(noResults(resultsGlobs2, cfg.stack === UNDECIDED));
   findings.push(...results.findings);
   return result("model", findings);
 }
@@ -15570,8 +15989,8 @@ function checkModel(cfg, resultsGlobs2, read) {
 // src/review.ts
 var import__2 = __toESM(require__(), 1);
 import { createHash as createHash3 } from "node:crypto";
-import { readFileSync as readFileSync7, realpathSync, statSync } from "node:fs";
-import { isAbsolute as isAbsolute3, join as join10, matchesGlob as matchesGlob4, relative as relative4 } from "node:path";
+import { readFileSync as readFileSync8, realpathSync as realpathSync2, statSync as statSync2 } from "node:fs";
+import { isAbsolute as isAbsolute3, join as join12, matchesGlob as matchesGlob4, relative as relative5 } from "node:path";
 
 // schemas/review.schema.json
 var review_schema_default = {
@@ -16185,17 +16604,17 @@ function baselineLinks(root, at) {
 function containedFile(root, path) {
   let real;
   try {
-    real = realpathSync(path);
+    real = realpathSync2(path);
   } catch {
     return null;
   }
-  const rel = relative4(root, real);
+  const rel = relative5(root, real);
   if (rel === "" || rel.startsWith("..") || isAbsolute3(rel)) return null;
-  return statSync(real).isFile() ? real : null;
+  return statSync2(real).isFile() ? real : null;
 }
 function workingFile(root, path) {
-  const real = containedFile(root, join10(root, path));
-  return real === null ? ABSENT : { kind: "present", bytes: readFileSync7(real) };
+  const real = containedFile(root, join12(root, path));
+  return real === null ? ABSENT : { kind: "present", bytes: readFileSync8(real) };
 }
 var same = (a, b) => a.kind === "present" && b.kind === "present" ? a.bytes.equals(b.bytes) : a.kind === b.kind;
 var Checker = class {
@@ -16214,7 +16633,7 @@ var Checker = class {
    */
   input(path) {
     if (!this.local) return this.at.text(path);
-    const disk = workingFile(realpathSync(this.cfg.root), path);
+    const disk = workingFile(realpathSync2(this.cfg.root), path);
     if (!same(disk, this.at.read(path)))
       this.add(
         "uncommitted-input",
@@ -16271,14 +16690,14 @@ ${why}`);
     const walk3 = (node2) => {
       if (Array.isArray(node2)) node2.forEach(walk3);
       else if (typeof node2 === "object" && node2 !== null)
-        for (const [key, value] of Object.entries(node2))
-          if (key === "evidence") for (const p of value) paths.add(p);
+        for (const [key2, value] of Object.entries(node2))
+          if (key2 === "evidence") for (const p of value) paths.add(p);
           else walk3(value);
     };
     walk3(review2);
     const onDisk = (p) => {
-      const root = realpathSync(this.cfg.root);
-      return [p, join10(OUT2, p)].some((q) => containedFile(root, join10(root, q)) !== null);
+      const root = realpathSync2(this.cfg.root);
+      return [p, join12(OUT2, p)].some((q) => containedFile(root, join12(root, q)) !== null);
     };
     for (const p of [...paths].filter((p2) => this.at.read(p2).kind === "absent"))
       if (this.local && onDisk(p))
@@ -16469,8 +16888,8 @@ function verifyReviews(cfg, at, branch, opts = {}) {
 }
 
 // src/terms.ts
-import { globSync as globSync2 } from "node:fs";
-import { join as join11, matchesGlob as matchesGlob5, relative as relative5, sep } from "node:path";
+import { globSync as globSync3, mkdirSync as mkdirSync5 } from "node:fs";
+import { dirname as dirname7, join as join13, matchesGlob as matchesGlob5, relative as relative6, sep as sep2 } from "node:path";
 
 // node_modules/mdast-util-to-string/lib/index.js
 var emptyOptions = {};
@@ -23532,37 +23951,37 @@ function configure(combined, extensions) {
   }
 }
 function extension(combined, extension2) {
-  let key;
-  for (key in extension2) {
-    if (own2.call(extension2, key)) {
-      switch (key) {
+  let key2;
+  for (key2 in extension2) {
+    if (own2.call(extension2, key2)) {
+      switch (key2) {
         case "canContainEols": {
-          const right = extension2[key];
+          const right = extension2[key2];
           if (right) {
-            combined[key].push(...right);
+            combined[key2].push(...right);
           }
           break;
         }
         case "transforms": {
-          const right = extension2[key];
+          const right = extension2[key2];
           if (right) {
-            combined[key].push(...right);
+            combined[key2].push(...right);
           }
           break;
         }
         case "afterExit":
         case "beforeEnter": {
-          const right = extension2[key];
+          const right = extension2[key2];
           if (right) {
-            combined[key].push(right);
+            combined[key2].push(right);
           }
           break;
         }
         case "enter":
         case "exit": {
-          const right = extension2[key];
+          const right = extension2[key2];
           if (right) {
-            Object.assign(combined[key], right);
+            Object.assign(combined[key2], right);
           }
           break;
         }
@@ -23778,14 +24197,14 @@ var LazyMap = class {
     this.initializer = initializer;
     this.cache = /* @__PURE__ */ new Map();
   }
-  has(key) {
-    return key in this.initializer;
+  has(key2) {
+    return key2 in this.initializer;
   }
-  get(key) {
-    if (this.cache.has(key)) return this.cache.get(key);
-    const fn4 = this.initializer[key];
+  get(key2) {
+    if (this.cache.has(key2)) return this.cache.get(key2);
+    const fn4 = this.initializer[key2];
     const val = fn4 ? fn4() : null;
-    this.cache.set(key, val);
+    this.cache.set(key2, val);
     return val;
   }
 };
@@ -25191,7 +25610,7 @@ var Matcher = class Matcher2 {
     args.push(originalInput);
     if (hasNamedGroups) {
       const parsedGroups = this.getNamedGroups();
-      for (const key in parsedGroups) if (parsedGroups[key] === null) parsedGroups[key] = void 0;
+      for (const key2 in parsedGroups) if (parsedGroups[key2] === null) parsedGroups[key2] = void 0;
       args.push(parsedGroups);
     }
     return args;
@@ -26894,11 +27313,11 @@ var AhoCorasick = class {
     for (const word of words) {
       let node2 = 0;
       for (let i = 0; i < word.length; i++) {
-        const key = node2 * alphabetSize + word[i];
-        let child = edges.get(key);
+        const key2 = node2 * alphabetSize + word[i];
+        let child = edges.get(key2);
         if (child === void 0) {
           child = parent.length;
-          edges.set(key, child);
+          edges.set(key2, child);
           parent.push(node2);
           unit.push(word[i]);
           depth.push(depth[node2] + 1);
@@ -30096,7 +30515,7 @@ var RE2JS = class RE2JS2 {
     const namedGroups = this.namedGroups();
     if (Object.keys(namedGroups).length > 0) {
       const parsedGroups = m.getNamedGroups();
-      for (const key in parsedGroups) if (parsedGroups[key] === null) parsedGroups[key] = void 0;
+      for (const key2 in parsedGroups) if (parsedGroups[key2] === null) parsedGroups[key2] = void 0;
       result2.groups = parsedGroups;
     } else result2.groups = void 0;
     return result2;
@@ -30168,7 +30587,7 @@ var RE2JS = class RE2JS2 {
       const namedGroups = this.namedGroups();
       if (Object.keys(namedGroups).length > 0) {
         const parsedGroups = m.getNamedGroups();
-        for (const key in parsedGroups) if (parsedGroups[key] === null) parsedGroups[key] = void 0;
+        for (const key2 in parsedGroups) if (parsedGroups[key2] === null) parsedGroups[key2] = void 0;
         result2.groups = parsedGroups;
       } else result2.groups = void 0;
       yield result2;
@@ -30241,12 +30660,12 @@ function xcstrings(content3) {
   const found = [];
   const walk3 = (node2) => {
     if (typeof node2 !== "object" || node2 === null) return;
-    for (const [key, value] of Object.entries(node2))
-      if (key === "value" && typeof value === "string") found.push(value);
+    for (const [key2, value] of Object.entries(node2))
+      if (key2 === "value" && typeof value === "string") found.push(value);
       else walk3(value);
   };
-  for (const [key, entry] of Object.entries(Object(catalog.strings))) {
-    found.push(key);
+  for (const [key2, entry] of Object.entries(Object(catalog.strings))) {
+    found.push(key2);
     walk3(entry);
   }
   return found.map((text3) => {
@@ -30331,6 +30750,8 @@ var malformed = (file, message, line) => ({
   file,
   ...line === void 0 ? {} : { line }
 });
+var noForbid = (path) => `${path} has no forbid column. Use the header from the kit's template: id, one column per language, definition, forbid, note.`;
+var hasForbid = (text3) => text3.split(/\r?\n/).filter((t) => !t.startsWith("#")).slice(0, 1).some((header) => header.split("	").some((c2) => c2.trim() === "forbid"));
 function readTermbase(root, path) {
   const file = readProjectFile(root, path);
   if (file.kind === "refused") throw mappingError("termbase", path, file.problem);
@@ -30338,21 +30759,18 @@ function readTermbase(root, path) {
     throw new ConfigError(
       `no termbase at ${path}. Copy the kit's template (templates/docs/design/termbase.tsv) there, or point [docs].termbase in ${CONFIG_PATH} at yours.`
     );
-  const [header = "", ...rows] = file.text.split(/\r?\n/);
-  const columns = header.split("	").map((c2) => c2.trim());
+  const lines2 = file.text.split(/\r?\n/).map((text3, i) => ({ text: text3, line: i + 1 })).filter(({ text: text3 }) => !text3.startsWith("#"));
+  const [header = { text: "" }, ...rows] = lines2;
+  const columns = header.text.split("	").map((c2) => c2.trim());
   const forbid = columns.indexOf("forbid");
-  if (forbid === -1)
-    throw new ConfigError(
-      `${path} has no forbid column. Use the header from the kit's template: id, one column per language, definition, forbid, note.`
-    );
+  if (forbid === -1) throw new ConfigError(noForbid(path));
   const languages = columns.flatMap((name, i) => NOT_A_LANGUAGE.has(name) ? [] : [{ name, i }]);
   const rules = [];
   const findings = [];
-  rows.forEach((row, i) => {
+  for (const { text: row, line } of rows) {
     const cells = row.split("	").map((c2) => c2.trim());
     const source = cells[forbid] ?? "";
-    if (source === "") return;
-    const line = i + 2;
+    if (source === "") continue;
     let pattern;
     try {
       pattern = RE2JS.compile(source, RE2JS.CASE_INSENSITIVE);
@@ -30364,7 +30782,7 @@ function readTermbase(root, path) {
           line
         )
       );
-      return;
+      continue;
     }
     if (pattern.matcher("").find()) {
       findings.push(
@@ -30374,15 +30792,15 @@ function readTermbase(root, path) {
           line
         )
       );
-      return;
+      continue;
     }
-    const terms = languages.flatMap(({ name: name2, i: i2 }) => {
-      const term = cells[i2];
+    const terms2 = languages.flatMap(({ name: name2, i }) => {
+      const term = cells[i];
       return term ? [`"${term}" (${name2})`] : [];
     });
     const name = cells[0];
-    rules.push({ id: name, pattern, preferred: terms.join(" or ") || `the term "${name}"` });
-  });
+    rules.push({ id: name, pattern, preferred: terms2.join(" or ") || `the term "${name}"` });
+  }
   return { rules, findings };
 }
 function inDecisions(markdown) {
@@ -30406,7 +30824,7 @@ function targets(cfg, files) {
   const matches2 = (f2, gs) => gs.some((g) => matchesGlob5(f2, g));
   if (files !== void 0)
     return files.filter((f2) => matches2(f2, globs) && !matches2(f2, cfg.ignoreGlobs));
-  const found = globSync2(globs, { cwd: cfg.root, exclude: cfg.ignoreGlobs, withFileTypes: true }).filter((d) => d.isFile()).map((d) => relative5(cfg.root, join11(d.parentPath, d.name)).split(sep).join("/")).sort();
+  const found = globSync3(globs, { cwd: cfg.root, exclude: cfg.ignoreGlobs, withFileTypes: true }).filter((d) => d.isFile()).map((d) => relative6(cfg.root, join13(d.parentPath, d.name)).split(sep2).join("/")).sort();
   for (const path of found) {
     const problem = readProblem(cfg.root, path);
     if (problem !== null)
@@ -30417,12 +30835,82 @@ function targets(cfg, files) {
   return found;
 }
 function termInputs(cfg) {
-  return [cfg.docs.termbase ?? DEFAULT_TERMBASE, CONFIG_PATH];
+  const generator = generatorOf(cfg);
+  return [
+    cfg.docs.termbase ?? DEFAULT_TERMBASE,
+    CONFIG_PATH,
+    retrofitPath(cfg),
+    ...generator === null ? [] : [generator.source]
+  ];
+}
+function generatorOf(cfg) {
+  const { source, generate } = cfg.section("termbase");
+  return typeof source === "string" && typeof generate === "string" ? { source, generate } : null;
+}
+function generated(cfg, generate) {
+  return captureCommand(cfg.root, "terms", "generate", generate);
+}
+async function staleTermbase(cfg) {
+  const generator = generatorOf(cfg);
+  if (generator === null) return [];
+  const out = await generated(cfg, generator.generate);
+  if ("finding" in out) return [out.finding];
+  const path = cfg.docs.termbase ?? DEFAULT_TERMBASE;
+  const file = readProjectFile(cfg.root, path);
+  if (file.kind === "refused") throw mappingError("termbase", path, file.problem);
+  if (file.kind === "present" && file.text === out.stdout) return [];
+  return [
+    {
+      rule: "terms.stale",
+      severity: "error",
+      file: path,
+      message: `${path} is not what \`${generator.generate}\` makes from ${generator.source}. Run ds terms generate and commit both files; edit terms in ${generator.source}, never in ${path}.`
+    }
+  ];
+}
+async function generateTermbase(cfg) {
+  const generator = generatorOf(cfg);
+  if (generator === null)
+    throw new ConfigError(
+      `ds terms generate needs [termbase] source and generate in ${CONFIG_PATH}: source names the richer file the termbase is made from, generate the command that prints the termbase from it.`
+    );
+  const path = cfg.docs.termbase ?? DEFAULT_TERMBASE;
+  const problem = readProblem(cfg.root, path);
+  if (problem !== null) throw mappingError("termbase", path, problem);
+  const out = await generated(cfg, generator.generate);
+  const done = (findings) => ({
+    result: result("terms", findings),
+    termbase: path,
+    source: generator.source
+  });
+  if ("finding" in out) return done([out.finding]);
+  if (!hasForbid(out.stdout))
+    return done([
+      {
+        rule: "terms.generate",
+        severity: "error",
+        file: path,
+        message: `\`${generator.generate}\` printed no termbase, so ${path} was kept: ${noForbid("its output")}`
+      }
+    ]);
+  const file = join13(cfg.root, path);
+  mkdirSync5(dirname7(file), { recursive: true });
+  writeSafely(file, out.stdout);
+  return done([]);
 }
 function checkTerms(cfg, files, named2 = true) {
+  const { hits, findings, scanned } = scanTerms(cfg, files, named2);
+  return result("terms", [
+    ...findings,
+    ...applyRetrofit(cfg, "terms", hits, files === void 0 ? "all" : scanned)
+  ]);
+}
+function scanTerms(cfg, files, named2 = true) {
   const termbase = cfg.docs.termbase ?? DEFAULT_TERMBASE;
   const model = cfg.docs.model ?? DEFAULT_MODEL3;
   const { rules, findings } = readTermbase(cfg.root, termbase);
+  const hits = [];
+  const scanned = [];
   for (const path of targets(cfg, files)) {
     if (path === termbase) continue;
     const file = readProjectFile(cfg.root, path);
@@ -30434,30 +30922,34 @@ function checkTerms(cfg, files, named2 = true) {
       );
     }
     const content3 = file.text;
-    const scanned = scannable(path, content3);
-    if (typeof scanned === "string") {
-      findings.push(malformed(path, `Not a valid string catalog: ${scanned}.`));
+    scanned.push(path);
+    const texts = scannable(path, content3);
+    if (typeof texts === "string") {
+      findings.push(malformed(path, `Not a valid string catalog: ${texts}.`));
       continue;
     }
     const exempt = path === model ? inDecisions(content3) : () => false;
-    for (const { text: text3, lineAt } of scanned)
+    for (const { text: text3, lineAt } of texts)
       for (const rule of rules) {
         const m = rule.pattern.matcher(text3);
         while (m.find()) {
           const found = m.group();
           const line = lineAt(m.start());
           if (found === "" || line !== void 0 && exempt(line)) continue;
-          findings.push({
-            rule: "terms.forbidden",
-            message: `"${found}" is superseded wording (termbase: ${rule.id}). Use ${rule.preferred}.`,
-            severity: "error",
-            file: path,
-            ...line === void 0 ? {} : { line }
+          hits.push({
+            match: found,
+            finding: {
+              rule: "terms.forbidden",
+              message: `"${found}" is superseded wording (termbase: ${rule.id}). Use ${rule.preferred}.`,
+              severity: "error",
+              file: path,
+              ...line === void 0 ? {} : { line }
+            }
           });
         }
       }
   }
-  return result("terms", findings);
+  return { hits, findings, scanned };
 }
 
 // src/gate.ts
@@ -30517,15 +31009,18 @@ async function gated(cfg, opts, pinned2) {
   const imagery2 = () => step("imagery", () => runImagery(cfg));
   const inputs = termInputs(cfg);
   const scope = changed?.some((f2) => inputs.includes(f2)) ? void 0 : changed ?? void 0;
-  const terms = () => step("termbase", () => checkTerms(cfg, scope, false));
+  const terms2 = () => step("termbase", async () => {
+    const checked = checkTerms(cfg, scope, false);
+    return result(checked.tool, [...checked.findings, ...await staleTermbase(cfg)]);
+  });
   if (pages?.length === 0) {
-    await terms();
+    await terms2();
     await imagery2();
     return { results, at };
   }
   if (ui.length > 0)
     await step("lint", () => runModule(cfg, "lint", { files: ui, stderr: opts.stderr }));
-  await terms();
+  await terms2();
   await imagery2();
   await step("tokens", () => checkContrast(cfg));
   await step("model", () => checkModel(cfg, resultsGlobs(cfg), pinned2?.text));
@@ -30546,172 +31041,11 @@ async function gated(cfg, opts, pinned2) {
 }
 async function ci(cfg, at, opts = {}) {
   const { results, at: gatedAt } = await gated(cfg, { ...opts, all: true }, at);
+  if (gatedAt !== void 0 && (cfg.on.has("termbase") || cfg.on.has("imagery")))
+    results.push(retrofitGrowth(cfg, gatedAt));
   if (gatedAt !== void 0 && cfg.on.has("review"))
     results.push(verifyReviews(cfg, gatedAt, opts.branch));
   return results;
-}
-
-// src/vendor.ts
-import { randomBytes as randomBytes2 } from "node:crypto";
-import {
-  closeSync as closeSync4,
-  constants as constants3,
-  copyFileSync as copyFileSync2,
-  cpSync,
-  existsSync as existsSync7,
-  fchmodSync,
-  globSync as globSync3,
-  lstatSync as lstatSync5,
-  mkdirSync as mkdirSync3,
-  mkdtempSync as mkdtempSync3,
-  openSync as openSync4,
-  readFileSync as readFileSync8,
-  realpathSync as realpathSync2,
-  renameSync as renameSync2,
-  rmSync as rmSync3,
-  statSync as statSync2,
-  writeFileSync as writeFileSync3
-} from "node:fs";
-import { basename as basename2, dirname as dirname5, join as join12, relative as relative6, resolve as resolve3, sep as sep2 } from "node:path";
-import { fileURLToPath as fileURLToPath2 } from "node:url";
-var WEB_CONTEXT = ["Dockerfile", "package.json", "package-lock.json", "ds-web.mjs"];
-var TEMPLATES = join12("templates", "docs", "design");
-var AGENTS_SECTION = join12("templates", "AGENTS-section.md");
-var BEGIN = "<!-- ds:begin -->";
-var END = "<!-- ds:end -->";
-var here = () => dirname5(fileURLToPath2(import.meta.url));
-function kitFiles(from) {
-  const templates = existsSync7(join12(from, TEMPLATES)) ? globSync3("**/*", { cwd: join12(from, TEMPLATES), withFileTypes: true }).filter((d) => d.isFile()).map((d) => join12(TEMPLATES, relative6(join12(from, TEMPLATES), join12(d.parentPath, d.name)))).sort() : [];
-  return [
-    "ds.mjs",
-    "ds-hook.mjs",
-    ...WEB_CONTEXT.map((f2) => join12("web", f2)),
-    AGENTS_SECTION,
-    ...templates
-  ];
-}
-var OWNED = ["ds.mjs", "ds-hook.mjs", "web", "templates"];
-function preflight(root, rel) {
-  const parts = rel.split(sep2);
-  let at = root;
-  for (const [i, part] of parts.entries()) {
-    at = join12(at, part);
-    const st = lstatSync5(at, { throwIfNoEntry: false });
-    if (st === void 0) return;
-    const last = i === parts.length - 1;
-    const fix = `ds vendor writes only inside ${root}. Replace it with a real ${last ? "file" : "directory"} or remove it, then run ds vendor again.`;
-    if (st.isSymbolicLink()) throw new ConfigError(`${at} is a symbolic link. ${fix}`);
-    if (!last && !st.isDirectory()) throw new ConfigError(`${at} is not a directory. ${fix}`);
-    if (last && !st.isFile()) throw new ConfigError(`${at} is not a regular file. ${fix}`);
-  }
-}
-var TEMP_TRIES = 8;
-function reserve(file, suffix, left = TEMP_TRIES) {
-  const tmp = join12(dirname5(file), `.${basename2(file)}.ds-${suffix()}`);
-  try {
-    return { tmp, fd: openSync4(tmp, "wx", 384) };
-  } catch (e3) {
-    if (e3.code !== "EEXIST" || left === 1) throw e3;
-    return reserve(file, suffix, left - 1);
-  }
-}
-function writeSafely(file, text3, suffix = () => randomBytes2(6).toString("hex")) {
-  const old = lstatSync5(file, { throwIfNoEntry: false });
-  if (old === void 0) {
-    writeFileSync3(file, text3, { flag: "wx" });
-    return;
-  }
-  const { tmp, fd } = reserve(file, suffix);
-  try {
-    try {
-      writeFileSync3(fd, text3);
-      fchmodSync(fd, old.mode & 4095);
-    } finally {
-      closeSync4(fd);
-    }
-    renameSync2(tmp, file);
-  } catch (e3) {
-    rmSync3(tmp, { force: true });
-    throw e3;
-  }
-}
-function vendorInto(dir, from = here()) {
-  const sources = kitFiles(from);
-  const missing = sources.filter((f2) => !existsSync7(join12(from, f2)));
-  if (missing.length > 0)
-    throw new ConfigError(
-      `${from} has no built kit (missing ${missing.join(", ")}). Run npm run build in the kit, then node dist/ds.mjs vendor <project>.`
-    );
-  const root = realpathSync2(dir);
-  const templates = sources.filter((s) => s.startsWith(`${TEMPLATES}/`));
-  for (const rel of [
-    ...sources.map((f2) => join12("tools", "ds", f2)),
-    join12("tools", "ds", "VERSION"),
-    ".gitignore",
-    ...templates.map((f2) => join12("docs", "design", f2.slice(TEMPLATES.length + 1))),
-    "AGENTS.md"
-  ])
-    preflight(root, rel);
-  const agents = join12(root, "AGENTS.md");
-  const agentsText = withSection(agents, readFileSync8(join12(from, AGENTS_SECTION), "utf8"));
-  const path = join12(root, "tools", "ds");
-  mkdirSync3(path, { recursive: true });
-  if (realpathSync2(from) !== realpathSync2(path)) {
-    const stage = mkdtempSync3(join12(path, ".vendor-"));
-    try {
-      for (const f2 of sources) cpSync(join12(from, f2), join12(stage, f2));
-      for (const entry of OWNED) {
-        rmSync3(join12(path, entry), { recursive: true, force: true });
-        renameSync2(join12(stage, entry), join12(path, entry));
-      }
-    } finally {
-      rmSync3(stage, { recursive: true, force: true });
-    }
-  }
-  writeSafely(join12(path, "VERSION"), `${package_default.version}
-`);
-  const gitignore = join12(root, ".gitignore");
-  const ignored2 = existsSync7(gitignore) ? readFileSync8(gitignore, "utf8") : "";
-  if (!ignored2.split("\n").includes(".ds/out/"))
-    writeSafely(
-      gitignore,
-      `${ignored2}${ignored2 === "" || ignored2.endsWith("\n") ? "" : "\n"}.ds/out/
-`
-    );
-  for (const f2 of templates) {
-    const target = join12(root, "docs", "design", f2.slice(TEMPLATES.length + 1));
-    if (existsSync7(target)) continue;
-    mkdirSync3(dirname5(target), { recursive: true });
-    copyFileSync2(join12(path, f2), target, constants3.COPYFILE_EXCL);
-  }
-  writeSafely(agents, agentsText);
-  return { path, version: package_default.version };
-}
-var count = (text3, marker) => text3.split(marker).length - 1;
-function withSection(file, section) {
-  const text3 = existsSync7(file) ? readFileSync8(file, "utf8") : "";
-  const [begins, ends] = [count(text3, BEGIN), count(text3, END)];
-  if (begins === 0 && ends === 0)
-    return `${text3}${text3 === "" ? "" : text3.endsWith("\n") ? "\n" : "\n\n"}${section}`;
-  const at = text3.indexOf(BEGIN);
-  const to = text3.indexOf(END);
-  if (begins !== 1 || ends !== 1 || to < at)
-    throw new ConfigError(
-      `${file} has a broken ${BEGIN} \u2026 ${END} pair. Leave exactly one of each, begin first, or none, then run ds vendor again.`
-    );
-  return `${text3.slice(0, at)}${section.trimEnd()}${text3.slice(to + END.length)}`;
-}
-function vendor(io, words) {
-  const [dir, ...extra] = words;
-  if (dir === void 0 || extra.length > 0)
-    throw new ConfigError("ds vendor needs a project directory, e.g. ds vendor . Run ds --help.");
-  const target = resolve3(io.cwd, dir);
-  if (!existsSync7(target) || !statSync2(target).isDirectory())
-    throw new ConfigError(`${target} is not a directory. Give the project's root.`);
-  const { path, version } = vendorInto(target);
-  io.stdout.write(`ds ${version} vendored into ${path}
-`);
-  return 0;
 }
 
 // src/cli.ts
@@ -30726,7 +31060,9 @@ Commands:
                             after the motion it starts, under .ds/out/frames/
   model check               Check that every M and W in model.md has a passing test
   vendor <dir>              Copy this ds into <dir>/tools/ds/
-  terms [--files \u2026]         Find superseded wording from the termbase (module termbase)
+  terms [--files \u2026]         Find superseded wording from the termbase (module termbase);
+                            without --files, also check a generated termbase is up to date
+  terms generate            Write the termbase from [termbase].source with [termbase].generate
   contrast                  Check colour pairs against WCAG 2.x minimums (module tokens)
   gate [--base <ref>] [--all] [--branch <name>] [--no-docker]
                             Run every enabled check on what changed since the base; page
@@ -30740,6 +31076,9 @@ Commands:
                             route, then verify the review
   imagery                   Check real photos and videos: provenance, consent, canonical files
   imagery strip <src> <dst> Write the canonical copy of a photo or video
+  retrofit add --decision <D>
+                            List every term and imagery finding that blocks now on the
+                            shrink-only retrofit list, citing decision <D>
 
 Options:
   --files <path\u2026>    Pass these files to the command as {files}
@@ -30750,6 +31089,7 @@ Options:
   --all              In gate: check every file, not just the changed ones
   --update           In run visual: write changed renders as baselines, for review
   --action <sel>     In web frames: the element to click
+  --decision <D>     In retrofit add: the D entry that accepts the listed findings
   --no-docker        In gate and ci: this machine has no Docker; report each built-in web
                      module as not run (a warning) instead of failing
   --json             Print results as JSON, and a config error as a finding
@@ -30773,7 +31113,8 @@ function parseArgs(argv) {
     all: false,
     noDocker: false,
     update: false,
-    action: void 0
+    action: void 0,
+    decision: void 0
   };
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
@@ -30790,6 +31131,11 @@ function parseArgs(argv) {
       if (selector === void 0 || selector === "" || selector.startsWith("--"))
         throw new UsageError('--action needs a selector, e.g. --action "#open"');
       args.action = selector;
+    } else if (a === "--decision") {
+      const id = argv[++i];
+      if (id === void 0 || id.startsWith("--"))
+        throw new UsageError("--decision needs a D entry, e.g. --decision D3");
+      args.decision = id;
     } else if (a === "--base") {
       const ref = argv[++i];
       if (ref === void 0 || ref.startsWith("--")) throw new UsageError("--base needs a ref");
@@ -30955,11 +31301,57 @@ async function ciCommand(io, args, base) {
     const at = dir === "" ? top : top.within(dir);
     const kit = at.text(CONFIG_PATH);
     if (kit.kind === "absent") continue;
-    const cfg = admit(io, args, parseConfig(join13(repo.root, dir), kit.text), null);
+    const cfg = admit(io, args, parseConfig(join14(repo.root, dir), kit.text), null);
     return typeof cfg === "number" ? cfg : report(io, await ci(cfg, at, opts), args.json);
   }
   io.stderr.write(`ds: no ${CONFIG_PATH} in the commit, skipping
 `);
+  return 0;
+}
+async function terms(io, args) {
+  if (args.words[1] !== "generate") {
+    noMoreWords(args, 1);
+    const files = args.files;
+    return builtIn(io, args, "termbase", async (cfg2) => {
+      const checked = checkTerms(
+        cfg2,
+        files?.map((f2) => relative7(cfg2.root, resolve4(io.cwd, f2)))
+      );
+      if (files !== void 0) return [checked];
+      return [result(checked.tool, [...checked.findings, ...await staleTermbase(cfg2)])];
+    });
+  }
+  noMoreWords(args, 2);
+  const cfg = preflight2(io, args, "termbase");
+  if (typeof cfg === "number") return cfg;
+  const { result: res, termbase, source } = await generateTermbase(cfg);
+  if (!res.ok || args.json) return report(io, [res], args.json);
+  io.stdout.write(`terms generate: wrote ${termbase} from ${source}
+`);
+  return 0;
+}
+async function retrofit(io, args) {
+  if (args.words[1] !== "add")
+    throw new UsageError(
+      args.words[1] === void 0 ? "retrofit needs a subcommand: retrofit add --decision <D>" : `unknown command "retrofit ${args.words[1]}"`
+    );
+  noMoreWords(args, 2);
+  const decision = args.decision;
+  if (decision === void 0)
+    throw new UsageError(
+      "retrofit add needs --decision <D>, the D entry that accepts the findings"
+    );
+  const cfg = preflight2(io, args, null);
+  if (typeof cfg === "number") return cfg;
+  const hits = [
+    ...cfg.on.has("termbase") ? scanTerms(cfg).hits : [],
+    ...cfg.on.has("imagery") ? (await imageryHits(cfg)).hits : []
+  ];
+  const added = addToRetrofit(cfg, decision, listable(hits));
+  io.stdout.write(
+    `retrofit add: ${added} row${added === 1 ? "" : "s"} added to ${retrofitPath(cfg)}, citing ${decision}
+`
+  );
   return 0;
 }
 async function imagery(io, args) {
@@ -31001,12 +31393,16 @@ async function dispatch(argv, io) {
     throw new UsageError("--update only applies to ds run visual");
   if (args.action !== void 0 && !(command === "web" && sub === "frames"))
     throw new UsageError("--action only applies to ds web frames");
+  if (args.decision !== void 0 && !(command === "retrofit" && sub === "add"))
+    throw new UsageError("--decision only applies to ds retrofit add");
   if (command === "run") return run2(io, args);
   if (command === "model") return modelCheck(io, args);
   if (command === "vendor") return vendor(io, args.words.slice(1));
   if (command === "review") return review(io, args);
   if (command === "imagery") return imagery(io, args);
   if (command === "web") return web(io, args);
+  if (command === "terms") return terms(io, args);
+  if (command === "retrofit") return retrofit(io, args);
   if (command === "config") {
     if (sub === "check") return configCheck(io, args);
     throw new UsageError(
@@ -31014,12 +31410,6 @@ async function dispatch(argv, io) {
     );
   }
   const checks = {
-    terms: () => builtIn(io, args, "termbase", (cfg) => [
-      checkTerms(
-        cfg,
-        args.files?.map((f2) => relative7(cfg.root, resolve4(io.cwd, f2)))
-      )
-    ]),
     contrast: () => builtIn(io, args, "tokens", (cfg) => [checkContrast(cfg)]),
     gate: () => builtIn(
       io,

@@ -775,24 +775,28 @@ var MODULES = registry({
   storymap: { requires: [] },
   model: { requires: [] },
   sprint: { requires: [] },
-  tokens: { requires: [] },
-  catalog: { requires: [] },
+  tokens: { requires: [], stack: true },
+  catalog: { requires: [], stack: true },
   termbase: { requires: [] },
-  lint: { requires: ["tokens"] },
-  visual: { requires: [], runner: "web" },
-  a11y: { requires: ["visual"], runner: "web" },
+  lint: { requires: ["tokens"], stack: true },
+  visual: { requires: [], runner: "web", stack: true },
+  a11y: { requires: ["visual"], runner: "web", stack: true },
   review: { requires: ["model"] },
   critique: { requires: ["review"] },
   feedback: { requires: [] },
   audit: { requires: [] },
   walkthrough: { requires: [] },
-  perf: { requires: [], runner: "web" },
-  invariants: { requires: [], runner: "web" },
+  perf: { requires: [], runner: "web", stack: true },
+  invariants: { requires: [], runner: "web", stack: true },
   imagery: { requires: [] }
 });
 var MODULE_IDS = Object.keys(MODULES);
 function isModuleId(id) {
   return Object.hasOwn(MODULES, id);
+}
+function needsStack(id) {
+  const spec = MODULES[id];
+  return spec.stack === true;
 }
 
 // src/web/config.ts
@@ -812,8 +816,10 @@ var BUDGET_KEYS = Object.keys(BUDGETS);
 // src/config.ts
 var CONFIG_PATH = "docs/design/kit.toml";
 var DEFAULT_TERMBASE = "docs/design/termbase.tsv";
+var DEFAULT_RETROFIT = "docs/design/retrofit.tsv";
 var ConfigError = class extends Error {
 };
+var UNDECIDED = "undecided";
 function flaw(path) {
   if (path === "") return "is empty";
   if (path.includes("\\")) return "uses \\; the kit separates names with /";
@@ -863,7 +869,7 @@ function projectPaths(root, setting, paths) {
   }
   return paths;
 }
-var mappedPaths = (docs) => Object.entries({ termbase: DEFAULT_TERMBASE, ...docs });
+var mappedPaths = (docs) => Object.entries({ termbase: DEFAULT_TERMBASE, retrofit: DEFAULT_RETROFIT, ...docs });
 function refuseLinks(root, docs) {
   for (const [role, path] of mappedPaths(docs)) {
     const problem = readProblem(root, path);
@@ -888,6 +894,15 @@ function stringTable(v, path) {
   for (const [k, s] of Object.entries(t))
     if (typeof s !== "string") throw invalid(`${path}.${k}`, "a string");
   return t;
+}
+function stackOf(v) {
+  if (v === void 0) return null;
+  if (typeof v !== "string" || v.trim() === "")
+    throw invalid(
+      "stack",
+      `a string: "${UNDECIDED}" before the stack decision, or the stack chosen in it, e.g. stack = "bridgetown"`
+    );
+  return v;
 }
 function parseToml(text) {
   try {
@@ -922,15 +937,24 @@ function parseConfig(root, text) {
   const sections = Object.fromEntries(MODULE_IDS.map((id) => [id, table(raw[id], id)]));
   strings(sections.model.results, "model.results");
   projectPaths(root, "termbase.globs", strings(sections.termbase.globs, "termbase.globs"));
+  const source = sections.termbase.source;
+  if (source !== void 0) {
+    if (typeof source !== "string")
+      throw invalid("termbase.source", 'a path, e.g. source = "docs/design/sanasto.tsv"');
+    projectPaths(root, "termbase.source", [source]);
+  }
   const docs = stringTable(raw.docs, "docs");
   for (const [role, path] of Object.entries(docs)) projectPaths(root, `docs.${role}`, [path]);
+  const stack = stackOf(raw.stack);
+  const held = (id) => stack === UNDECIDED && needsStack(id);
   return {
     root,
+    stack,
     stacks: strings(raw.stacks, "stacks"),
     regions: strings(raw.regions, "regions"),
     uiGlobs: projectPaths(root, "ui_globs", strings(raw.ui_globs, "ui_globs")),
     ignoreGlobs: projectPaths(root, "ignore_globs", strings(raw.ignore_globs, "ignore_globs")),
-    on: new Set(declaredOn.filter(isModuleId)),
+    on: new Set(declaredOn.filter(isModuleId).filter((id) => !held(id))),
     off: stringTable(modules.off, "modules.off"),
     docs,
     web: table(raw.web, "web"),
