@@ -46,7 +46,7 @@ A team is six players in a fixed order. Each player has a role. Every time the t
 
 - Relationships: one rotation, one role, the formation with that player hidden.
 - Actions: the player taps a spot; sees the answer and the reason; goes on.
-- **M9** An answer is judged in two steps: first legality against the other five (M4), then whether it is the spot the role needs in this formation, within a tolerance. An illegal answer names the pair or row it breaks. A legal answer away from the planned spot is told as legal, then why the plan puts the player elsewhere. Only the planned spot counts as correct.
+- **M9** An answer is judged against the other five by the overlap rule (M4) only. An illegal answer names the pair or row it breaks. Every legal answer is accepted. The 2018 playbook spot is shown afterwards as one example, never as the answer: where the receivers stand depends on many things (owner), and from 2026 the check applies only until the server starts the service action (M5), which gives players more time to move. (D4)
 - **M10** The answer and its reason appear immediately after the tap, without any reading needed to go on; the next question is one tap away.
 
 ### Practice run
@@ -116,5 +116,7 @@ Pass when: each answer is judged as in M9 and shown at once (M10), the illegal a
 - Accounts, team rosters, player names.
 
 ## Decisions
+
+- **D4** (2026-11-02) Receive positions come from the 2018 playbook diagrams (`playbook/pelikirja-2018.md`, slides 11–16) as examples only; they are never absolute as long as they are legal. "Where do I stand" accepts every legal answer and shows the 2018 spot as an example. Supersedes: D3. Changed: model.md M9; engine data. Evidence: owner ("they are never absolute as long as they are legal", "the position of the passers depends on many, many things"); the 2026 timing rule (SM §16.5.3). Dissent: none.
 
 - **D3** (2026-11-01) In "where do I stand", a legal answer away from the planned spot is told as legal, then why the plan puts the player elsewhere; only the planned spot counts as correct (M9). Supersedes: none. Changed: model.md M9. Evidence: research: feedback that names the reason beats right/wrong alone (playbook/research/pedagogy-rotation-teaching.md); counter-argument: a two-part message may be too much for non-readers (A1), B would be the cleaner signal. Dissent: none.

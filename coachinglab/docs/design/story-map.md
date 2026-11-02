@@ -27,6 +27,7 @@ Status: draft · 2026-11-01. Stories reference model ids (M, W) once model.md ex
 - **The chart for each rotation:** see the receive formation for all six rotations, with roles, for the system chosen
 - **Alternatives:** switch between the playbook's alternatives for a rotation (e.g. hakkuri nostamaan) and see that each is legal
 - **Goals:** state a goal (opposite attacks from 2 in S1) and get the formation that follows, or why it can't be met legally
+  - What moves the receivers (owner, 2026-11-02, his list, not exhaustive): what kind of server the opponent has; who our best passer is; whether they serve at our front-row outside hitter, so we want that player's area as small as possible. "The position of the passers depends on many, many things."
 - **Number of receivers:** switch between two, three and four receivers
 
 ### 4. Teach it at practice (J2)
