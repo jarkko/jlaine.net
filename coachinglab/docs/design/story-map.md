@@ -51,7 +51,7 @@ Status: draft · 2026-11-01. Stories reference model ids (M, W) once model.md ex
 
 Every option shares the same core: the overlap engine (feet, pairs and rows, level is legal, receiving team only) with a unit test for every rule, the 5-1 data from the playbook (one formation per rotation, all six rotations, roles), Finnish only, phone web.
 
-- **Option A (player first):** activity 5 "where do I stand", on that core. Tested with the boys at practice.
+- **Option A (player first):** activity 5 "where do I stand", on that core. Tested with the players at practice.
 - **Option B (coach first):** activities 1–2 "why here" and "break it", on that core. Tested with the coaches' WhatsApp group.
 - **Option C (both, thin) ← walking skeleton, chosen (D2):** "why here" for coaches and "where do I stand" for players on the same six rotations; no streaks, levels, alternatives or goals yet. Tested with both groups.
 - **Later slices:** the foundations explorer (activity 1), charts with alternatives and receiver counts, goals, guess-first and coach mode, the streak and fading guidance, the systems ladder, English.

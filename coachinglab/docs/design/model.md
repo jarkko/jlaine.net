@@ -69,7 +69,7 @@ The front/back pair is "vastaava etupelaaja / vastaava takapelaaja" and level is
 | Why here (coach) | Tap a player for the reason (many per visit) | Rotate; drag to break it | Reset | One court fills the phone; the reason sits under it |
 | Where do I stand (player) | Tap your spot (every few seconds) | Choose your role | Leave the run | The court only; no text needed to play |
 
-Breadboard: Start → Why here ⇄ rotate; Start → Where do I stand → answer → next → … → done → Start. A link can open either place directly (for the coaches' WhatsApp group and the boys).
+Breadboard: Start → Why here ⇄ rotate; Start → Where do I stand → answer → next → … → done → Start. A link can open either place directly (for the coaches' WhatsApp group and the players).
 
 ## Errors, recovery, interruption and resume
 

@@ -1,6 +1,6 @@
 # Step 2 interviews: coaches and players
 
-Jarkko contacts both groups directly (2026-11-01): coaches through the club coaches' WhatsApp group, boys in person at practice. No data about the boys is stored: Jarkko writes down what he saw and heard, without names. Answers go into `brief.md` (Jobs, Scenes, Assumptions A1–A3) with the source `coach interview` or `player interview` and the date.
+Jarkko contacts both groups directly (2026-11-01): coaches through the club coaches' WhatsApp group, players in person at practice. No data about the players is stored: Jarkko writes down what he saw and heard, without names. Answers go into `brief.md` (Jobs, Scenes, Assumptions A1–A3) with the source `coach interview` or `player interview` and the date.
 
 ## Coaches (WhatsApp, async)
 
@@ -19,7 +19,7 @@ What each question tests:
 3. The moment of use (A3).
 4. Coach background, to tell experienced and inexperienced answers apart.
 
-## Boys at practice (in person, 2–3 players, about 5 minutes)
+## Players at practice (in person, 2–3 players, about 5 minutes)
 
 Ask on court, one player at a time, before or after practice.
 
