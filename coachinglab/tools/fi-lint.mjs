@@ -22,6 +22,7 @@ const RULES = [
   [/\bja näe\b/g, 'käännöslaina "and see": "…, niin näet …"'],
   [/sääntö katkeaa/g, 'käännöslaina: sääntö ei katkea; "milloin tulee sijoittumisvirhe"'],
   [/\btämän (?:vasemmalla|oikealla)\b|hänen [^.]*\btämän\b/gu, 'pronominiketju: toista nimi, "X:n vasemmalla puolella"'],
+  [/\b5 ?[-–] ?1\b(?!\.js|')/g, '"5–1" ei ole suomalaisessa käytössä (omistaja 2026-11-04): "Vastaanotto", "kaikki kuusi rotaatiota"'],
   [/\bsekaisin\b/g, '"sekaisin" = sotkussa; "eri rotaatioista" tai "satunnaisessa järjestyksessä"'],
   [/kierros arpoo/g, 'toimijaksi kierros: "Uudella kierroksella järjestys arvotaan uudelleen."'],
   [/Vaihda rooli\b/g, '"Vaihda roolia"'],
