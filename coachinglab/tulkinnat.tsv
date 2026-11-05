@@ -1,13 +1,13 @@
 muodostelma	pelaaja	periaatteet	oma_teksti	lahde
-P1	H	hakkuri_laita_valinta		
+P1	H	hyokkays_nelonen		omistaja 2026-11-05
 P1	K1	keski_sijoittuminen		
-P1	Y1	vastaanottaja;hyokkays_laita		
+P1	Y1	vastaanottaja;hyokkays_kakkonen		omistaja 2026-11-05
 P1	P	passari_paikalle		
 P1	Y2	vastaanottaja;hyokkays_taka_kuutonen		
 P1	K2	vastaanottaja		
-P1-vaihtoehto	H	vastaanottaja;hakkuri_laita_valinta		
+P1-vaihtoehto	H	vastaanottaja;hyokkays_nelonen		omistaja 2026-11-05
 P1-vaihtoehto	K1	keski_sijoittuminen		
-P1-vaihtoehto	Y1	pois_vastaanotosta;hyokkays_laita		
+P1-vaihtoehto	Y1	pois_vastaanotosta;hyokkays_kakkonen		omistaja 2026-11-05
 P1-vaihtoehto	P	passari_paikalle		
 P1-vaihtoehto	Y2	vastaanottaja;hyokkays_taka_kuutonen		
 P1-vaihtoehto	K2	vastaanottaja		
@@ -19,13 +19,13 @@ P6	K2	vastaanottaja
 P6	Y1	vastaanottaja;hyokkays_taka_kuutonen		
 P5	K2	keski_sijoittuminen		
 P5	Y2	vastaanottaja;hyokkays_laita		
-P5	H	pois_vastaanotosta;hakkuri_laita_valinta		
+P5	H	pois_vastaanotosta;hyokkays_kakkonen		omistaja 2026-11-05
 P5	P	passari_paikalle		
 P5	Y1	vastaanottaja;hyokkays_taka_kuutonen		
 P5	K1	vastaanottaja		
 P5-vaihtoehto	K2	keski_sijoittuminen		
 P5-vaihtoehto	Y2	pois_vastaanotosta;hyokkays_laita		
-P5-vaihtoehto	H	vastaanottaja;hakkuri_laita_valinta		
+P5-vaihtoehto	H	vastaanottaja;hyokkays_kakkonen		omistaja 2026-11-05
 P5-vaihtoehto	P	passari_paikalle		
 P5-vaihtoehto	Y1	vastaanottaja;hyokkays_taka_kuutonen		
 P5-vaihtoehto	K1	vastaanottaja		
