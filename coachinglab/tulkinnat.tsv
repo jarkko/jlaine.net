@@ -11,6 +11,12 @@ P1-vaihtoehto	Y1	pois_vastaanotosta;hyokkays_kakkonen		omistaja 2026-11-05
 P1-vaihtoehto	P	passari_paikalle		
 P1-vaihtoehto	Y2	vastaanottaja;hyokkays_taka_kuutonen		
 P1-vaihtoehto	K2	vastaanottaja		
+P1-kakkonen	H	pois_vastaanotosta;hakkuri_kakkoseen		omistaja 2026-11-05
+P1-kakkonen	K1	pois_vastaanotosta	En ota syöttöä vastaan. Kun syöttäjä on aloittanut syötön, siirryn keskelle.	omistaja 2026-11-05
+P1-kakkonen	Y1	vastaanottaja;hyokkays_laita	Vastaanotan syötön vasemmalla. Hyökkään nelosesta.	omistaja 2026-11-05
+P1-kakkonen	P	passari_paikalle		
+P1-kakkonen	Y2	vastaanottaja;hyokkays_taka_kuutonen		
+P1-kakkonen	K2	vastaanottaja		
 P6	H	hakkuri_peruuttaa		
 P6	K1	keski_sijoittuminen		
 P6	P	passari_paikalle		

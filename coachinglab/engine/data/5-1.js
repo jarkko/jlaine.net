@@ -47,6 +47,14 @@ const alternative = (rotation, slide, name, players) => ({
   players,
 });
 
+// A formation not on the 2018 slides, made realistic by the serve-start check
+// (SM 2026–27 §16.5.3): the owner's line, with the spots derived from each
+// player's job within the overlap rule (owner 2026-11-05). Draft spots, to be
+// corrected by the owner on the court.
+const ownerAlternative = (rotation, key, label, name, source, players) => ({
+  id: `${rotation}-${key}`, rotation, system: '5-1', label, name, source, players,
+});
+
 export const formations = {
   // Passari 1-paikalla (hakkuri 4, keskipelaaja 3), dia 11
   P1: formation('P1', 11, [
@@ -64,6 +72,16 @@ export const formations = {
       player('P', 'passari', 1, 8.6, 3.5, '2:n takana verkolla'),
       player('Y2', 'yleispelaaja', 5, 4.4, 6.0, 'keskikenttä vasen-keski', true),
       player('K2', 'libero', 6, 7.2, 6.0, 'keskikenttä oikea-keski', true),
+    ]),
+    ownerAlternative('P1', 'kakkonen', 'Hakkuri kakkoseen',
+      'Hakkuri lähtee nelosesta kakkoseen, kun syöttäjä on aloittanut syötön. Kakkospaikan yleispelaaja vastaanottaa syötön vasemmalla ja hyökkää nelosesta.',
+      'omistaja 2026-11-05; SM 2026–27 §16.5.3', [
+      player('H', 'hakkuri', 4, 0.6, 1.0, 'verkolla vasemmalla, lähtee kakkoseen'),
+      player('K1', 'keskipelaaja', 3, 1.6, 1.3, 'verkolla hakkurin oikealla puolella, lähtee keskelle'),
+      player('Y1', 'yleispelaaja', 2, 2.5, 5.8, 'keskikenttä vasen', true),
+      player('P', 'passari', 1, 8.6, 6.6, 'oikealla, kakkosta syvemmällä, lähtee passarin paikalle'),
+      player('Y2', 'yleispelaaja', 5, 4.8, 5.9, 'keskikenttä keskellä', true),
+      player('K2', 'libero', 6, 7.1, 5.9, 'keskikenttä oikea', true),
     ]),
   ]),
 

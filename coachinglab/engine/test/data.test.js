@@ -17,7 +17,7 @@ test('M6 every formation in data/5-1.js passes check', () => {
 });
 
 test('M6 every alternative formation in data/5-1.js passes check', () => {
-  assert.equal(ALTERNATIVES.length, 5);
+  assert.equal(ALTERNATIVES.length, 6);
   for (const f of ALTERNATIVES) {
     const r = check(f);
     assert.equal(r.legal, true, `${f.id}: ${r.violations.map((v) => v.text).join('; ')}`);
@@ -34,12 +34,18 @@ test('alternatives: one per 2018 slide that has a right-hand diagram (none for P
 
 test('alternatives: the name is the 2018 slide sentence, verbatim', () => {
   const slides = readFileSync(new URL('../../playbook/pelikirja-2018.md', import.meta.url), 'utf8');
-  for (const f of ALTERNATIVES) {
+  for (const f of ALTERNATIVES.filter((a) => a.id.endsWith('-vaihtoehto'))) {
     assert.equal(typeof f.name, 'string');
     assert.ok(slides.includes(f.name), `${f.id}: "${f.name}" not in pelikirja-2018.md`);
     assert.match(f.source, /oikea kuva/);
     assert.equal(f.id, `${f.rotation}-vaihtoehto`);
   }
+});
+
+test('owner alternatives: P1 hakkuri kakkoseen, sourced to the owner and the serve-start rule', () => {
+  const owned = ALTERNATIVES.filter((a) => !a.id.endsWith('-vaihtoehto'));
+  assert.deepEqual(owned.map((a) => a.id), ['P1-kakkonen']);
+  for (const f of owned) { assert.match(f.source, /omistaja .*§16\.5\.3/); assert.equal(typeof f.label, 'string'); }
 });
 
 test('M2 alternatives keep the rotation: every slot in the same place and role as the base formation', () => {
