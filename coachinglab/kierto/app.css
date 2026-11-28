@@ -157,7 +157,8 @@ a { color: var(--color-primary); text-underline-offset: 3px; }
   white-space: nowrap; touch-action: manipulation; border-radius: calc(var(--radius-md) - 3px); transition: color var(--dur-quick) var(--ease);
 }
 .seg button[aria-checked="true"] { color: var(--color-base-content); font-weight: 800; }
-.seg[style*="--n: 3"] button { white-space: normal; line-height: 1.15; font-size: clamp(12px, 3.4vw, var(--text-sm)); }
+.seg button { min-width: 0; }
+.seg[style*="--n: 3"] button { white-space: normal; hyphens: manual; overflow-wrap: anywhere; line-height: 1.15; font-size: clamp(12px, 3.4vw, var(--text-sm)); }
 .seg button:focus-visible { outline-offset: -3px; }
 .alt-quote { margin: 0; padding: 2px 4px 2px 14px; border-left: 3px solid var(--color-border-strong); animation: quote-in var(--dur-base) var(--ease); }
 .alt-quote blockquote { margin: 0; font-size: var(--text-sm); line-height: 1.4; hyphens: manual; }
