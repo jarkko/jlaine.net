@@ -20,7 +20,11 @@
 //   1. which defensive place a player takes by role is standard (slide 17,
 //      DEFENCE_PLACE_BY_ROLE below) and is judged right or wrong;
 //   2. the exact spot varies; it is compared against the `area` the slide draws
-//      for that situation. The spot is one club's example, not the answer.
+//      for that situation. The area carries the judging; the spot is one
+//      club's example, not the answer. A place has `area: null` only where its
+//      slide draws no box for it: the blockers at the net, the two players
+//      whose block is unclear on slide 24 (bottom diagrams), and slides 18–20,
+//      which draw no boxes at all.
 //
 // Coordinates follow src/geometry.js and data/5-1.js: metres on our 9 × 9 m
 // half, seen from our end line facing the net; x from the left side line
@@ -47,9 +51,9 @@ export const STATUS = 'draft: estimated from the slide images, not measured; pen
 
 /**
  * Slide 17, "Yleistä puolustuspaikoista". The back row is from the slide. The
- * front row is NOT on the slide: it is the standard 5-1 blocking line-up
- * (setter or opposite on the right = 2, middle = 3, outside = 4), derived, for
- * the owner to confirm. In a 5-1 the setter and the opposite are always in
+ * front row is not on the slide: it is the standard 5-1 blocking line-up
+ * (setter or opposite on the right = 2, middle = 3, outside = 4), confirmed by
+ * the owner on 2026-11-28. In a 5-1 the setter and the opposite are always in
  * different rows, and the libero replaces the back-row middle, so each row gets
  * each place once.
  */
@@ -67,7 +71,7 @@ export const DEFENCE_PLACE_BY_ROLE = {
     hakkuri: 2,
     passari: 2,
   },
-  source: { slide: 17 },
+  source: { backRow: { slide: 17 }, frontRow: 'omistaja 2026-11-28' },
   notes: {
     backRow: [
       'libero/keskipelaaja puolustaa aina vitospaikalla',
@@ -75,9 +79,8 @@ export const DEFENCE_PLACE_BY_ROLE = {
       'yleispelaaja puolustaa kuutospaikalla ja on sieltä valmiina hyökkäämään',
       'hakkuri ja passari pelaavat aina ykköspaikalla ja hakkuri on valmiina hyökkäämään sieltä',
     ],
-    frontRow: 'derived: the playbook says nothing explicit about front-row places in defence. Standard 5-1 blocking positions (setter/opposite right = 2, middle = 3, outside = 4); owner to confirm.',
+    frontRow: 'Not on the slide. Standard 5-1 blocking positions (setter/opposite right = 2, middle = 3, outside = 4), confirmed by the owner 2026-11-28.',
   },
-  derived: { backRow: false, frontRow: true },
 };
 
 /** Defensive place for a role in a row ('front' | 'back'). Throws on an unknown role. */
@@ -198,7 +201,7 @@ export const situations = {
     attack: null,
     block: [4, 3, 2],
     notes: [KATSE, 'tytöillä puolustajat ovat metrin lähempänä'],
-    girlsNote: 'Slide 18: "tytöillä puolustajat ovat metrin lähempänä". Not applied: the slide does not say closer to what (the net is the likely reading, which would put 5 and 1 at y 5.5 and 6 at y 7.0). Owner to confirm.',
+    girlsNote: 'Slide 18: "tytöillä puolustajat ovat metrin lähempänä". Not applied: the owner rejected it as too precise (2026-11-28: "this is slightly too precise in my mind already").',
     places: [
       at(4, 2.06, 1.12, null, '"laitatorjujat ovat keskellä omaa torjuntatilaansa"; "laitatorjujat seuraavat vastustajan passia ja ottavat torjuntapaikan tarkasti passista riippuen (mitä on sovittu, raja auki vai kiinni)". Drawn at the net; spot is the drawing.'),
       at(3, 4.5, 1.1, null, '"keskitorjuja on keskellä kenttää". x = court centre from the text (drawn at x 4.6).', { drawn: { x: 4.6, y: 1.1 } }),
@@ -319,7 +322,7 @@ export const situations = {
       'hyökkäyksen nopeuden mukaan etukentän pelaajat yrittävät päästä irti verkolta tai mennä mukaan torjumaan, sen puolen pelaaja missä pallo enemmän on tai pääasiassa nelospaikka avustaa torjunnassa',
       PASSARI_NOSTAA,
     ],
-    unclear: 'The slide does not label red and green. Read: red = main (4 and 2 at the net beside 3, 5 and 1 mid court), green = alternative (4 and 2 off the net, 5 and 1 deeper on the two angle lines). The slide does not say whether green 4/2 and green 5/1 go together.',
+    reading: 'Red = main, green = alternative (owner 2026-11-28); the green spots go together as one set (see alternatives).',
     opponents: [{ place: 3, x: 4.5, y: -1.0, attacker: true }],
     places: [
       at(3, 4.48, 0.89, null, '"torjutaan pallo". Drawn at the net facing the attacker; no area.'),
@@ -451,8 +454,12 @@ const SLIDE25 = [
 ];
 const SIX_UP = '"Kuutospaikka menee torjujien taakse 3-4 metriin"';
 const FREE = '"Vapaa verkkopelaaja nousee kolmeen metriin siten, että on viistossa torjunnan takaa pois – näkee hyökkääjän ja pallon"';
+// The measured marker centre is shallower (y 1.9–2.3), but a marker spans about
+// 1.8 m of depth on these slides; the owner reads the drawing as about 2.5 m.
+const FREE_OWNER = 'Owner 2026-11-28 on the drawing: "it\'s more like 2,5 m in the drawing", so text and drawing roughly agree. The area covers 2.5–3 m from the net.';
 
-// Slide 23, green spots: 4 and 2 off the net, 5 and 1 deeper on the angle lines.
+// Slide 23, green spots, one set: 4 and 2 off the net, 5 and 1 deeper on the
+// angle lines; 3 blocks, 6 as in the main (red) diagram. Owner 2026-11-28.
 situations['hyokkays-3'].alternatives.push(alternative({
   id: 'hyokkays-3-irti-verkolta',
   alternativeTo: 'hyokkays-3',
@@ -460,10 +467,10 @@ situations['hyokkays-3'].alternatives.push(alternative({
   source: { slide: 23, diagram: 'green' },
   block: [3],
   notes: situations['hyokkays-3'].notes,
-  unclear: situations['hyokkays-3'].unclear,
+  reason: 'Owner 2026-11-28: "the green is the alternative where the outsides don\'t have time to block the middle attack, i.e. they back up to defend. then the back court also moves to different spots". Green 4, 2, 5 and 1 go together as one set; 3 blocks, 6 as in the main diagram.',
   opponents: situations['hyokkays-3'].opponents,
   places: [
-    at(3, 4.48, 0.89, null, '"torjutaan pallo". Same as the red diagram.'),
+    at(3, 4.48, 0.89, null, '"torjutaan pallo". Blocks; same spot as the red diagram.'),
     at(4, 2.19, 1.62, situations['hyokkays-3'].places[4].area,
       '"hyökkäyksen nopeuden mukaan etukentän pelaajat yrittävät päästä irti verkolta…"; "kakkos- ja nelospaikka hakee peipit". Green 4, off the net.'),
     at(2, 6.83, 1.62, situations['hyokkays-3'].places[2].area,
@@ -491,7 +498,7 @@ const sixUp2 = alternative({
     at(6, 2.24, 3.5, rect(0.0, 1.5, 4.0, 4.9, 'purple box'),
       `${SIX_UP}. Drawn at y 3.5, inside the 3–4 m the text gives; directly behind the block.`, { drawn: { x: 2.2, y: 3.5 } }),
     at(2, 6.19, 3.0, rect(4.2, 0.1, 8.9, 4.3, 'green box'),
-      `${FREE}. y = 3 m from the text (drawn at y 2.3, on the attack line as drawn).`, { drawn: { x: 6.2, y: 2.3 } }),
+      `${FREE}. y = 3 m from the text. ${FREE_OWNER}`, { drawn: { x: 6.2, y: 2.3 } }),
     at(5, 2.34, 6.82, rect(0.0, 5.1, 4.7, 9.0, 'blue box'), 'Drawn back left. No job line on the slide for 5.'),
     at(1, 6.38, 6.76, rect(4.4, 4.5, 8.9, 9.0, 'red box'), 'Drawn back right. No job line on the slide for 1.'),
   ],
@@ -506,14 +513,13 @@ situations['hyokkays-3'].alternatives.push(alternative({
   source: { slide: 25, diagram: 'right' },
   block: [3],
   notes: SLIDE25,
-  unclear: 'Slide 25 text says the free net player rises to 3 m; the right diagram draws 4 and 2 at about 1.9–2.0 m (in front of the attack line as drawn). The spots use the text; owner to confirm.',
   opponents: [{ place: 3, x: 4.6, y: -0.8, attacker: true }],
   places: [
     at(3, 4.60, 0.93, null, 'Blocks alone at the net; no box.'),
     at(4, 1.87, 3.0, rect(0.0, 0.1, 3.7, 4.4, 'purple box'),
-      `${FREE}. y = 3 m from the text; drawn at y 1.9 (see unclear).`, { drawn: { x: 1.9, y: 1.9 } }),
+      `${FREE}. y = 3 m from the text. ${FREE_OWNER}`, { drawn: { x: 1.9, y: 1.9 } }),
     at(2, 6.99, 3.0, rect(5.4, 0.3, 9.0, 4.6, 'green box'),
-      `${FREE}. y = 3 m from the text; drawn at y 2.0 (see unclear).`, { drawn: { x: 7.0, y: 2.0 } }),
+      `${FREE}. y = 3 m from the text. ${FREE_OWNER}`, { drawn: { x: 7.0, y: 2.0 } }),
     at(6, 4.55, 3.88, rect(2.8, 1.9, 6.2, 6.2, 'yellow box'),
       `${SIX_UP}. Drawn at y 3.9, inside the 3–4 m the text gives; behind the block.`),
     at(5, 1.61, 7.2, rect(0.0, 4.8, 4.3, 9.0, 'blue box'), 'Drawn back left. No job line on the slide for 5.'),

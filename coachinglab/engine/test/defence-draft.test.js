@@ -104,11 +104,11 @@ test('D7 defence draft: the mirrored 6-up is the slide 25 left diagram mirrored,
   }
 });
 
-test('D7 slide 17: defensive place by role; front row derived', () => {
+test('D7 slide 17: defensive place by role; front row confirmed by the owner', () => {
   assert.deepEqual(DEFENCE_PLACE_BY_ROLE.backRow, { libero: 5, keskipelaaja: 5, yleispelaaja: 6, hakkuri: 1, passari: 1 });
   assert.deepEqual(DEFENCE_PLACE_BY_ROLE.frontRow, { yleispelaaja: 4, keskipelaaja: 3, hakkuri: 2, passari: 2 });
-  assert.deepEqual(DEFENCE_PLACE_BY_ROLE.derived, { backRow: false, frontRow: true });
-  assert.equal(DEFENCE_PLACE_BY_ROLE.source.slide, 17);
+  assert.equal('derived' in DEFENCE_PLACE_BY_ROLE, false);
+  assert.deepEqual(DEFENCE_PLACE_BY_ROLE.source, { backRow: { slide: 17 }, frontRow: 'omistaja 2026-11-28' });
   for (const role of Object.keys(DEFENCE_PLACE_BY_ROLE.backRow)) assert.ok(ROLES.includes(role), role);
   assert.throws(() => defencePlace('libero', 'front'), RangeError);
   assert.throws(() => defencePlace('passari', 'middle'), RangeError);
@@ -120,5 +120,57 @@ test('D7 slide 17: in every 5-1 rotation each row gets places 1–6 once by role
       .map((p) => defencePlace(p.role, BACK_ROW.has(p.place) ? 'back' : 'front'))
       .sort();
     assert.deepEqual(got, PLACES, key);
+  }
+});
+
+test('D7 the area carries the judging: on slides with boxes, every non-blocker has an area', () => {
+  // Open owner question (slide 24, bottom diagrams): whether these two block.
+  const OPEN = new Set(['takakentta-1:4', 'takakentta-6:3']);
+  for (const s of ALL) {
+    const places = Object.values(s.places);
+    if (!places.some((p) => p.area)) {
+      assert.ok([18, 19, 20].includes(s.source.slide), `${s.id}: no areas, but slide ${s.source.slide} draws boxes`);
+      continue;
+    }
+    for (const p of places) {
+      if (s.block.includes(p.place) || OPEN.has(`${s.id}:${p.place}`)) continue;
+      assert.ok(p.area, `${s.id} ${p.place}: no area`);
+    }
+  }
+});
+
+test('D7 slide 18: the girls line is not applied (owner: too precise)', () => {
+  const s = situations['lukeva-perus'];
+  assert.match(s.girlsNote, /too precise/);
+  assert.deepEqual([s.places[5].y, s.places[1].y, s.places[6].y], [6.5, 6.5, 8]);
+});
+
+test('D7 slide 23: red is the main set, green the alternative set (owner)', () => {
+  const main = situations['hyokkays-3'];
+  const green = main.alternatives.find((a) => a.id === 'hyokkays-3-irti-verkolta');
+  assert.match(green.reason, /^Owner 2026-11-28: "the green is the alternative where the outsides don't have time to block the middle attack/);
+  assert.deepEqual(green.block, [3]);
+  for (const place of [4, 2, 5, 1]) {
+    const [a, b] = [main.places[place], green.places[place]];
+    assert.notDeepEqual([a.x, a.y], [b.x, b.y], `green ${place} is its own spot`);
+  }
+  for (const place of [3, 6]) {
+    assert.deepEqual([green.places[place].x, green.places[place].y], [main.places[place].x, main.places[place].y]);
+  }
+  // Green 4 and 2 are off the net, green 5 and 1 deeper than red.
+  for (const place of [4, 2, 5, 1]) assert.ok(green.places[place].y > main.places[place].y, `green ${place} deeper`);
+});
+
+test('D7 slide 25: the free net player stands at 3 m and the area covers 2.5–3 m from the net (owner)', () => {
+  const sixUps = ALL.filter((s) => s.id.endsWith('-kuutonen-ylhaalla'));
+  assert.equal(sixUps.length, 3);
+  const free = { 'hyokkays-2-kuutonen-ylhaalla': [2], 'hyokkays-3-kuutonen-ylhaalla': [4, 2], 'hyokkays-4-kuutonen-ylhaalla': [4] };
+  for (const s of sixUps) {
+    for (const place of free[s.id]) {
+      const p = s.places[place];
+      assert.equal(p.y, 3, `${s.id} ${place}`);
+      for (const y of [2.5, 2.75, 3]) assert.ok(inArea(p.x, y, p.area), `${s.id} ${place}: y ${y} outside area`);
+      assert.match(p.note, /2,5 m in the drawing/);
+    }
   }
 });
