@@ -24,7 +24,7 @@ export const copy = {
     whyTitle: 'Miksi tässä?',
     whyText: 'Valmentajalle. Napauta pelaajaa, niin näet syyn. Vedä pelaajaa ja kokeile sääntöä.',
     standTitle: 'Missä seison?',
-    standText: 'Pelaajalle. Valitse roolisi. Napauta kuudessa rotaatiossa kentältä kohta, jossa seisot.',
+    standText: 'Pelaajalle. Valitse roolisi. Napauta kuudessa rotaatiossa kentällä kohtaa, jossa seisot.',
     about: 'Tarkistus: säännöt 7.4.3 ja §16.5.3. Paikat on mitattu pelikirjan 2018 kuvista (diat 11–16), perustelut ovat lainauksia pelikirjan luvusta 4. Mitään ei tallenneta.',
   },
   back: 'Alkuun',
@@ -64,7 +64,7 @@ export const copy = {
   stand: {
     title: 'Missä seison?',
     chooseHead: 'Mikä on roolisi?',
-    chooseText: 'Kuusi kysymystä eri rotaatioista. Napauta kentältä kohta, jossa seisot.',
+    chooseText: 'Kuusi kysymystä eri rotaatioista. Napauta kentällä kohtaa, jossa seisot.',
     you: 'Sinä',
     // The question never names the place (owner, 2026-11-02). Row prefix only where it
     // carries meaning: passari and yleispelaaja (front = 4, 3, 2; back = 5, 6, 1).
