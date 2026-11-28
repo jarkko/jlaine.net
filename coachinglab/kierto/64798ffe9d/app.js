@@ -1,4 +1,5 @@
-// Direction B "Pelikenttä" prototype: Start, Why here (coach), Where do I stand (player).
+// Direction B "Pelikenttä" prototype: Start, Why here (coach), Where do I stand (player),
+// Where does everyone go (kokoa: the user places a whole rotation).
 // Rule decisions come only from the real engine; this file never re-implements the overlap rule.
 import { check, judge, rotate, ROLES, stance, centreOf, PLAYER_SIZE } from './lib/engine/index.js';
 import { formations, ROTATION_ORDER } from './lib/engine-data/5-1.js';
@@ -8,7 +9,8 @@ import { RULE, RULE_ORDER } from './directions/rule-quotes.js';
 import { placeRule } from './directions/place-rule.js';
 import { bubbleLines } from './directions/bubbles.js';
 import { keepAimed } from './directions/bubble-tail.js';
-import { createCourt, el as svgEl } from './court.js';
+import { createCourt, discSvg, el as svgEl } from './court.js';
+import { puzzleVerdict, clampCourt, newRound, recordCheck, roundTotals } from './puzzle.js';
 
 const LEVEL_SNAP = 0.05; // metres; a drag this close to level snaps to exactly level so "level is legal" can be seen.
 const RUN_LENGTH = 6;
@@ -40,6 +42,7 @@ const ICON = {
   legal: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
   illegal: '<path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/>',
   rule: '<path d="M6 4h9l3 3v13H6z"/><path d="M9 11h6M9 15h6"/>',
+  vocab: '<path d="M4 5.5c2.6-1 5.3-1 8 .8v13c-2.7-1.8-5.4-1.8-8-.8z"/><path d="M20 5.5c-2.6-1-5.3-1-8 .8v13c2.7-1.8 5.4-1.8 8-.8z"/>',
 };
 const icon = (name, cls = '') => {
   const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
@@ -67,6 +70,25 @@ const placeOf = (players, id) => players.find((p) => p.id === id).place;
 // the side line (the passari in 1 at x ≈ 8.7) is inside.
 const inCourt = (feet) => { const c = centreOf({ feet }); return c.x >= 0 && c.x <= 9 && c.y >= 0 && c.y <= 9; };
 const roleName = (r) => copy.roles[r];
+/** A player by role, never by place: etu-/taka- only for the two yleispelaajat (owner), e.g. "etuyleispelaaja", "hakkuri". */
+const roleWho = (p) => (p.role === 'yleispelaaja' ? copy.stand.rowRole(p.role, p.place) : p.role);
+const roleLabel = (p) => { const w = roleWho(p); return w[0].toUpperCase() + w.slice(1); };
+
+/** Sanasto: what the role letters mean, as mini discs with the full names (copy.roles). */
+function vocabSheet() {
+  const d = h('dialog', { class: 'sheet', 'aria-labelledby': 'vocab-t' });
+  d.append(h('div', { class: 'sheet-in' },
+    h('h2', { id: 'vocab-t', class: 'sheet-title' }, copy.vocab.title),
+    h('ul', { class: 'vocab' }, ['passari', 'hakkuri', 'keskipelaaja', 'yleispelaaja', 'libero'].map((role) => h('li', {},
+      h('span', { class: 'vocab-disc' }, discSvg({ role, place: 0, receiver: false }, { places: false })),
+      h('span', { class: 'vocab-name' }, copy.roles[role])))),
+    h('p', { class: 'vocab-rows' }, copy.vocab.rows),
+    h('button', { class: 'btn btn-ghost', onclick: () => d.close() }, copy.about.close)));
+  // a tap on the backdrop closes it, as Escape does
+  d.addEventListener('click', (e) => { if (e.target === d) d.close(); });
+  return d;
+}
+const vocabButton = (sheet) => h('button', { class: 'btn btn-ghost btn-sm vocab-btn', 'aria-haspopup': 'dialog', 'aria-label': copy.vocab.button, onclick: () => sheet.showModal() }, icon('vocab'), h('span', {}, copy.vocab.button));
 
 /** Finnish line for one engine violation, from its structured fields (place numbers); "you" when youId is in it. */
 function faultLine(players, v, youId) {
@@ -102,10 +124,12 @@ function reasonNodes(rid, id, cls = 'reason') {
 }
 
 function header({ title, right, onBack }) {
+  const sheet = vocabSheet();
   return h('header', { class: 'bar' },
     h('button', { class: 'icon-btn', 'aria-label': onBack ? copy.why.backUp : copy.back, onclick: onBack || (() => up('')) }, icon('back')),
     h('h1', { class: 'bar-title' }, title),
-    h('div', { class: 'bar-right' }, right || ''));
+    h('div', { class: 'bar-right' }, right || '', vocabButton(sheet)),
+    sheet);
 }
 
 // ---------- router ----------
@@ -114,9 +138,10 @@ function header({ title, right, onBack }) {
 const BASE = document.querySelector('meta[name="app-base"]')?.content || null;
 const link = (r) => (BASE ? BASE + r + (r ? '/' : '') : `#/${r}`);
 const routeNow = () => (BASE ? decodeURI(location.pathname).slice(BASE.length).replace(/\.html$/, '') : location.hash.replace(/^#\/?/, ''));
-if (BASE && location.hash.startsWith('#/')) history.replaceState(null, '', link(location.hash.slice(2))); // old hash links
+if (BASE && location.hash.startsWith('#/')) history.replaceState(null, '', link(location.hash.slice(2).replace(/\/$/, '')) + location.search); // old hash links
 function nav(url, replace) {
-  if (!BASE) { if (replace) location.replace(url); else if (location.hash === url) route(); else location.hash = url; return; }
+  // replacing keeps our history.state (its depth) in both modes; location.replace would drop it
+  if (!BASE) { if (replace) { history.replaceState({ depth }, '', url); route(); } else if (location.hash === url) route(); else location.hash = url; return; }
   if (replace) history.replaceState({ depth }, '', url); else history.pushState({ depth: depth + 1 }, '', url);
   route();
 }
@@ -126,7 +151,7 @@ function go(r) { nav(link(r)); }
 let depth = -1;
 function up(parent) {
   if (history.state && history.state.depth > 0) history.back();
-  else { depth -= 1; nav(link(parent), true); } // the replaced entry keeps this depth
+  else nav(link(parent), true); // the replaced entry keeps its depth (a deep link's parent is our first entry)
 }
 function route() {
   if (history.state && Number.isInteger(history.state.depth)) depth = history.state.depth;
@@ -136,6 +161,14 @@ function route() {
   app.replaceChildren();
   if (parts[0] === 'miksi') return whyHere(ROTATION_ORDER.includes(parts[1]) ? parts[1] : 'P1', parts[2] || null);
   if (parts[0] === 'missa') return ROLES.includes(parts[1]) ? standRun(parts[1]) : standPick();
+  if (parts[0] === 'kokoa') {
+    // the result needs a round in memory; without one (opened directly, reloaded) a new round starts
+    if (parts[1] === 'tulos') return round && roundTotals(round).done ? puzzleDone() : startRound(null);
+    const rid = ROTATION_ORDER.includes(parts[1]) ? parts[1] : null;
+    // the round goes on at its current rotation; any other rotation starts a new round there
+    if (rid && round && !roundTotals(round).done && round.order[round.i] === rid) return puzzle(rid);
+    return startRound(rid);
+  }
   return start();
 }
 addEventListener(BASE ? 'popstate' : 'hashchange', route);
@@ -153,7 +186,13 @@ function start() {
     const host = h('div', { class: 'door-court', 'aria-hidden': 'true' });
     const c = createCourt(host);
     const f = formations[kind === 'player' ? 'P4' : 'P1'];
-    if (kind === 'player') {
+    if (kind === 'puzzle') {
+      // five players placed, the sixth on the way in from below the end line
+      const id = 'Y1', to = { x: 6.5, y: 8.1 };
+      const players = f.players.map((p) => ({ ...p, receiver: false, ...(p.id === id ? { feet: at(to) } : {}) }));
+      svgEl('path', { d: `M ${to.x + 0.9} 9.6 Q ${to.x + 0.8} ${to.y + 0.5} ${to.x + 0.42} ${to.y + 0.18}`, class: 'door-trail' }, c.svg.querySelector('.c-field'));
+      c.render({ players, dragId: id, places: false, tags: rowTags(players) }); // as in the mode: no place numbers
+    } else if (kind === 'player') {
       const hid = 'Y2';
       c.render({ players: f.players, hiddenId: hid });
       const p = centreOf(f.players.find((q) => q.id === hid));
@@ -171,7 +210,8 @@ function start() {
     h('div', { class: 'door-text' },
       h('h2', { class: 'door-title' }, t),
       h('p', { class: 'door-sub' }, sub),
-      h('span', { class: `btn ${kind === 'player' ? 'btn-signal' : 'btn-solid'} door-cta` }, cta, icon('next'))));
+      h('span', { class: `btn ${kind === 'player' ? 'btn-signal' : kind === 'puzzle' ? 'btn-ghost' : 'btn-solid'} door-cta` }, cta, icon('next'))));
+  const vocab = vocabSheet();
   const about = h('dialog', { class: 'sheet', 'aria-labelledby': 'about-t' },
     h('div', { class: 'sheet-in' },
       h('h2', { id: 'about-t', class: 'sheet-title' }, copy.about.title),
@@ -185,10 +225,12 @@ function start() {
       h('p', { class: 'start-lede' }, copy.start.lede)),
     h('div', { class: 'doors' },
       door('player', link('missa'), copy.start.playerDoor, copy.start.playerDoorSub, copy.start.playerDoorCta),
-      door('coach', link('miksi/P1'), copy.start.coachDoor, copy.start.coachDoorSub, copy.start.coachDoorCta)),
+      door('coach', link('miksi/P1'), copy.start.coachDoor, copy.start.coachDoorSub, copy.start.coachDoorCta),
+      door('puzzle', link('kokoa'), copy.start.puzzleDoor, copy.start.puzzleDoorSub, copy.start.puzzleDoorCta)),
     h('footer', { class: 'start-foot' },
-      h('button', { class: 'link-btn', onclick: () => about.showModal() }, copy.start.about)),
-    about));
+      h('button', { class: 'link-btn', onclick: () => about.showModal() }, copy.start.about),
+      h('button', { class: 'link-btn', onclick: () => vocab.showModal() }, copy.vocab.button)),
+    about, vocab));
 }
 
 // ---------- Why here (coach) ----------
@@ -209,7 +251,7 @@ function whyHere(rotId, altWanted = false) {
 
   const resetBtn = h('button', { class: 'btn btn-ghost btn-sm', 'aria-label': copy.why.reset, onclick: () => reset(true), disabled: true }, icon('reset'), h('span', {}, copy.why.reset));
   const stage = h('div', { class: 'stage' });
-  const court = createCourt(stage, { label: `${copy.why.title} ${rotId}` });
+  const court = createCourt(stage, { label: `${copy.why.title} ${rotId}`, nameOf: roleLabel });
   court.svg.setAttribute('tabindex', '0');
   const rotLabel = h('div', { class: 'rot-label' });
   const rotBar = h('div', { class: 'rot-bar' },
@@ -515,7 +557,7 @@ function standRun(role) {
 
   const pips = h('ol', { class: 'pips', 'aria-label': copy.stand.question(1, RUN_LENGTH) });
   const stage = h('div', { class: 'stage stage-tap' });
-  const court = createCourt(stage, { label: copy.stand.prompt });
+  const court = createCourt(stage, { label: copy.stand.prompt, nameOf: roleLabel });
   const crosshair = { x: 4.5, y: 5 };
   court.svg.setAttribute('tabindex', '0');
   const prompt = h('section', { class: 'panel panel-stand', 'aria-live': 'polite' });
@@ -637,6 +679,338 @@ function standRun(role) {
     if (best) answer({ x: best.x, y: best.y });
   }
   window.__done = () => { while (results.length < RUN_LENGTH) results.push({ rid: queue[results.length], verdict: ['legal', 'illegal'][results.length % 2] }); done(); };
+}
+
+// ---------- Where does everyone go (kokoa) ----------
+// A round: the six rotations once each, in random order (a deep link's rotation first). In each the
+// user places the six players from the bench; the verdict is the engine's only (puzzle.js -> check()),
+// and any arrangement legal under the overlap rule passes. The first check of each rotation is its
+// score; after it the playbook's formation shows as dashed ghosts. Before the verdict no place number
+// shows anywhere (that is the answer): each disc carries its role letter, the yleispelaajat "etu" or
+// "taka". Nothing is stored: the round lives in this page's memory, a reload starts over.
+let round = null;
+const BENCH_ORDER = ['passari', 'hakkuri', 'keskipelaaja', 'yleispelaaja', 'libero'];
+const front = (p) => [2, 3, 4].includes(p.place);
+const rowTags = (players) => Object.fromEntries(players.filter((p) => p.role === 'yleispelaaja').map((p) => [p.id, front(p) ? copy.puzzle.tag.front : copy.puzzle.tag.back]));
+/** The bench in one order for every rotation (role, then etu before taka), so it gives no order away. */
+const benchOrder = (players) => [...players].sort((a, b) => BENCH_ORDER.indexOf(a.role) - BENCH_ORDER.indexOf(b.role) || front(b) - front(a));
+
+function startRound(first) {
+  round = newRound(ROTATION_ORDER, first);
+  history.replaceState(history.state, '', link(`kokoa/${round.order[0]}`) + location.search);
+  return puzzle(round.order[0]);
+}
+
+/** The round's progress in the header: a pip per rotation, a tick or a cross once it is checked. */
+function roundPips() {
+  const pips = h('ol', { class: 'pips' });
+  const draw = () => {
+    pips.replaceChildren(...round.order.map((rid, k) => {
+      const r = round.results[rid];
+      return h('li', { class: `pip ${r ? `v-${r.legal ? 'legal' : 'illegal'}` : ''} ${k === round.i && !r ? 'is-now' : ''}` }, r ? icon(r.legal ? 'legal' : 'illegal') : '');
+    }));
+    pips.setAttribute('aria-label', copy.puzzle.progress(round.i + 1, round.order.length));
+  };
+  draw();
+  return { pips, draw };
+}
+
+function puzzle(rid) {
+  const f = formations[rid];
+  document.title = `${copy.puzzle.title} · ${rid}`;
+  // The user's discs carry no receiver frame: any legal arrangement passes, so the playbook's
+  // receivers would be a hint that doesn't apply. The ghosts carry the playbook after the verdict.
+  const own = f.players.map((p) => ({ ...p, receiver: false }));
+  const bench = benchOrder(own);
+  const tags = rowTags(own);
+  const player = (id) => own.find((p) => p.id === id);
+  const ghosts = f.players.map((p) => ({ role: p.role, place: p.place, c: centreOf(p) }));
+  const pos = {}; // id -> centre on the court (metres); absent = on the bench
+  const flying = new Set(); // ids whose disc is flying back to the bench
+  let selectedId = null; // picked on the bench, or selected on the court
+  let dragId = null; // drawn on the court under the pointer
+  let result = null; // puzzleVerdict() after Tarkista
+  let keys = false; // the last move came from the keyboard (the hint names the keys)
+  const last = round.i === round.order.length - 1;
+
+  const progress = roundPips();
+  const stage = h('div', { class: 'stage' });
+  const court = createCourt(stage, { label: `${copy.puzzle.title} ${rid}`, nameOf: roleLabel });
+  court.svg.setAttribute('tabindex', '0');
+  const hint = h('p', { class: 'pz-hint' });
+  const toBenchBtn = h('button', { class: 'btn btn-ghost btn-sm pz-tobench', onclick: () => { toBench(selectedId); court.svg.focus({ preventScroll: true }); } }, copy.puzzle.toBench);
+  const slots = bench.map((p) => h('button', { type: 'button', class: 'slot', 'data-id': p.id },
+    h('span', { class: 'slot-disc' }, discSvg(p, { places: false, tag: tags[p.id], tagFont: 0.24 }))));
+  const clearBtn = h('button', { class: 'btn btn-ghost pz-clear', 'aria-label': copy.puzzle.clear, title: copy.puzzle.clear, onclick: () => clearAll(), disabled: true }, icon('reset'));
+  const checkBtn = h('button', { class: 'btn btn-signal pz-check', disabled: true, onclick: () => verdict() }, copy.puzzle.check);
+  const edit = h('div', { class: 'pz-edit' },
+    h('div', { class: 'pz-status' }, hint, toBenchBtn),
+    h('div', { class: 'bench', role: 'group', 'aria-label': copy.puzzle.bench }, slots),
+    h('div', { class: 'pz-go' }, clearBtn, checkBtn));
+  const panel = h('section', { class: 'panel panel-puzzle', 'aria-live': 'polite' }, edit);
+  const title = h('span', { class: 'pz-title' }, h('span', { class: 'pz-rot display' }, rid), h('span', { class: 'pz-sub' }, copy.rotationName(rid.slice(1))));
+  app.append(h('div', { class: 'place place-puzzle' },
+    header({ title, right: progress.pips }),
+    h('div', { class: 'play' }, h('div', { class: 'field-col' }, stage), h('div', { class: 'side' }, panel))));
+
+  const onCourt = () => own.filter((p) => pos[p.id]).map((p) => ({ ...p, feet: at(pos[p.id]) }));
+  function draw() {
+    court.render({
+      players: onCourt(), selectedId: pos[selectedId] ? selectedId : null, dragId,
+      decisive: result ? result.decisive : [], ghosts: result ? ghosts : null,
+      places: !!result, tags, // the place numbers are the answer: they show with the verdict
+    });
+  }
+  function drawPanel() {
+    const n = Object.keys(pos).length;
+    clearBtn.disabled = n === 0;
+    for (const b of slots) {
+      const id = b.dataset.id, out = !!pos[id] || flying.has(id) || (drag && drag.moved && drag.id === id);
+      b.classList.toggle('is-out', out);
+      b.classList.toggle('is-picked', selectedId === id && !out);
+      b.setAttribute('aria-pressed', String(selectedId === id));
+      b.setAttribute('aria-label', pos[id] ? `${copy.puzzle.toBench}: ${roleLabel(player(id))}` : roleLabel(player(id)));
+    }
+    const sel = selectedId && player(selectedId);
+    hint.textContent = sel ? (keys && pos[sel.id] ? copy.puzzle.hintKeys : copy.puzzle.hintPicked(shy(roleWho(sel))))
+      : n < 6 ? copy.puzzle.hint : copy.puzzle.hintReady;
+    toBenchBtn.hidden = !(selectedId && pos[selectedId]);
+    checkBtn.disabled = n < 6;
+  }
+  const place = (id, c) => { pos[id] = clampCourt(c); };
+  function toBench(id) {
+    if (!id) return;
+    delete pos[id];
+    if (selectedId === id) selectedId = null;
+    draw(); drawPanel();
+  }
+  function clearAll() {
+    unverdict();
+    for (const id of Object.keys(pos)) delete pos[id];
+    selectedId = null; draw(); drawPanel();
+  }
+
+  // ----- verdict -----
+  function verdict() {
+    if (Object.keys(pos).length < 6) return;
+    result = puzzleVerdict(f, pos);
+    recordCheck(round, rid, result); // the first check is the score; a retry changes nothing
+    progress.draw();
+    selectedId = null;
+    draw();
+    const legal = result.verdict === 'legal';
+    // every fault is marked on the court; the card says the first two and how many more there are
+    const shown = result.violations.slice(0, 2), more = result.violations.length - shown.length;
+    const line = legal ? '' : [...shown.map((v) => faultLine(result.players, v)), more ? copy.puzzle.moreFaults(more) : ''].join(' ').trim();
+    const again = h('button', { class: `btn ${legal ? 'btn-ghost' : 'btn-signal'}`, onclick: () => { unverdict(); checkBtn.focus({ preventScroll: true }); } }, copy.puzzle.again);
+    const next = h('button', { class: `btn ${legal ? 'btn-signal' : 'btn-ghost'}`, onclick: () => {
+      if (last) { nav(link('kokoa/tulos'), true); return; }
+      round.i += 1; nav(link(`kokoa/${round.order[round.i]}`), true);
+      app.querySelector('.slot')?.focus({ preventScroll: true });
+    } }, last ? copy.stand.finish : copy.why.next, icon('next'));
+    panel.replaceChildren(h('div', { class: 'pz-result' },
+      h('div', { class: `verdict answer-bar v-${result.verdict}` },
+        h('span', { class: 'verdict-ic' }, icon(result.verdict)),
+        h('div', { class: 'verdict-lines' },
+          h('h2', { class: 'verdict-head' }, shy(legal ? copy.stand.legal : copy.stand.illegal)),
+          line ? h('p', { class: 'verdict-line' }, line) : '')),
+      h('p', { class: 'verdict-example' }, h('span', { class: 'ex-key', 'aria-hidden': 'true' }), copy.puzzle.ghostLine(slideOf(f))),
+      h('div', { class: 'pz-actions' }, again, next)));
+    fitCourt();
+    if (legal) buzz(10); else { shake(stage); buzz([25, 40, 25]); }
+    requestAnimationFrame(() => (legal ? next : again).focus({ preventScroll: true }));
+  }
+  /** Phone: when the verdict needs more room than the bench did (long fault lines, small screen),
+   * the court gives up exactly that much, in the same frame, never animated. */
+  function fitCourt() {
+    stage.style.removeProperty('--pz-rest');
+    if (!result || matchMedia('(min-width: 960px), (orientation: landscape) and (max-height: 520px)').matches) return; // the panel is beside the court
+    // everything on the page but the court; the panel is full width, so this does not depend on the court's size
+    const page = document.documentElement.scrollHeight;
+    if (page <= innerHeight) return; // already fits
+    const rest = page - stage.getBoundingClientRect().height;
+    if (rest > 300) stage.style.setProperty('--pz-rest', `${Math.ceil(rest) + 1}px`);
+  }
+  addEventListener('resize', function refit() {
+    if (!document.body.contains(stage)) return removeEventListener('resize', refit);
+    fitCourt(); draw();
+  });
+  /** Back to placing: the placements stay, the verdict and the ghosts go. */
+  function unverdict() {
+    if (!result) return;
+    result = null;
+    panel.replaceChildren(edit);
+    fitCourt(); draw(); drawPanel();
+  }
+  // ----- pointer: drag from the bench or on the court; tap to pick, tap the court to place -----
+  // Hit target as in the coach mode: the true-size disc, at least 48 px across.
+  const reach = () => Math.max(PLAYER_SIZE / 2 + 0.1, 24 / (court.svg.getBoundingClientRect().width / court.svg.viewBox.baseVal.width || 1));
+  const nearest = (pt) => {
+    let best = null;
+    for (const p of onCourt()) {
+      const c = centreOf(p), d = Math.hypot(pt.x - c.x, pt.y - c.y);
+      if (d < reach() && (!best || d < best.d)) best = { p, d };
+    }
+    return best && best.p;
+  };
+  const overCourt = (x, y) => { const r = court.svg.getBoundingClientRect(); return x >= r.left && x <= r.right && y >= r.top && y <= r.bottom; };
+  // Off the court the disc in hand is an HTML "lift" under the pointer; over it, the court draws it.
+  let drag = null, lift = null;
+  const liftTo = (l, x, y) => { l.dataset.x = x; l.dataset.y = y; l.style.transform = `translate(${x}px, ${y}px)`; };
+  function startDrag(e, id, from) {
+    if (drag) return; // a second finger is ignored while one drag is under way
+    drag = { id, from, pointer: e.pointerId, x0: e.clientX, y0: e.clientY, moved: false, offset: { x: 0, y: 0 }, home: pos[id] ? { ...pos[id] } : null,
+      seat: from === 'bench' && !!pos[id], // the empty seat of a player on the court: tap only
+      picked: from === 'court' && selectedId && !pos[selectedId] ? selectedId : null };
+    if (from === 'court') { const pt = court.toCourt(e.clientX, e.clientY); drag.offset = { x: pos[id].x - pt.x, y: pos[id].y - pt.y }; }
+    addEventListener('pointermove', onMove); addEventListener('pointerup', onEnd); addEventListener('pointercancel', onEnd);
+  }
+  function onMove(e) {
+    if (!drag || e.pointerId !== drag.pointer || drag.seat) return;
+    if (!drag.moved) {
+      if (Math.hypot(e.clientX - drag.x0, e.clientY - drag.y0) < 6) return;
+      drag.moved = true; selectedId = null; unverdict();
+      lift = h('div', { class: 'lift', 'aria-hidden': 'true' }, discSvg(player(drag.id), { places: false, tag: tags[drag.id], tagFont: 0.24 }));
+      app.append(lift);
+    }
+    e.preventDefault();
+    if (overCourt(e.clientX, e.clientY)) {
+      const pt = court.toCourt(e.clientX, e.clientY);
+      place(drag.id, { x: pt.x + drag.offset.x, y: pt.y + drag.offset.y });
+      dragId = drag.id; lift.hidden = true;
+    } else {
+      delete pos[drag.id]; dragId = null; lift.hidden = false; liftTo(lift, e.clientX, e.clientY);
+    }
+    draw(); drawPanel();
+  }
+  function onEnd(e) {
+    if (!drag || e.pointerId !== drag.pointer) return;
+    removeEventListener('pointermove', onMove); removeEventListener('pointerup', onEnd); removeEventListener('pointercancel', onEnd);
+    const d = drag; drag = null; dragId = null;
+    if (!d.moved) { if (e.type === 'pointerup') tap(d, e); return; }
+    const l = lift; lift = null;
+    if (e.type === 'pointercancel') { if (d.home) pos[d.id] = d.home; else delete pos[d.id]; }
+    if (pos[d.id]) { l.remove(); buzz(6); } else flyHome(d.id, l);
+    draw(); drawPanel();
+  }
+  /** A disc let go off the court flies back to its seat on the bench. */
+  function flyHome(id, l) {
+    const r = slots[bench.findIndex((p) => p.id === id)].querySelector('.slot-disc').getBoundingClientRect();
+    const x0 = +l.dataset.x, y0 = +l.dataset.y, x1 = r.left + r.width / 2, y1 = r.top + r.height / 2;
+    flying.add(id); l.hidden = false;
+    tween(240, (t) => liftTo(l, x0 + (x1 - x0) * t, y0 + (y1 - y0) * t), () => { l.remove(); flying.delete(id); drawPanel(); });
+  }
+  function tap(d, e) {
+    if (d.from === 'bench') {
+      if (pos[d.id]) toBench(d.id); // a seat whose player is on the court: back to the bench
+      else { selectedId = selectedId === d.id ? null : d.id; draw(); drawPanel(); }
+      return;
+    }
+    if (result) return;
+    if (d.picked) { place(d.picked, court.toCourt(e.clientX, e.clientY)); selectedId = null; buzz(6); } // picked on the bench: placed here, even beside someone
+    else selectedId = selectedId === d.id ? null : d.id;
+    draw(); drawPanel();
+  }
+  court.svg.addEventListener('pointerdown', (e) => {
+    if (e.button || drag) return;
+    keys = false;
+    const pt = court.toCourt(e.clientX, e.clientY);
+    const p = nearest(pt);
+    if (p) { startDrag(e, p.id, 'court'); return; }
+    if (result || !selectedId) return;
+    // empty floor: the picked or selected player goes here
+    if (pt.x < 0 || pt.x > 9 || pt.y < 0 || pt.y > 9) { shake(stage); return; }
+    place(selectedId, pt); selectedId = null; buzz(6); draw(); drawPanel();
+  });
+  for (const b of slots) {
+    b.addEventListener('pointerdown', (e) => { if (!e.button && !drag) { keys = false; startDrag(e, b.dataset.id, 'bench'); } });
+    // keyboard (Enter or Space on a seat): the player goes on the court, selected, and arrows move him
+    b.addEventListener('click', (e) => {
+      if (e.detail !== 0) return; // pointer taps are handled above
+      const id = b.dataset.id;
+      if (pos[id]) { toBench(id); return; }
+      unverdict();
+      keys = true; place(id, freeSpot()); selectedId = id; draw(); drawPanel();
+      court.svg.focus({ preventScroll: true });
+    });
+  }
+  const freeSpot = () => {
+    for (const [x, y] of [[4.5, 4.5], [3.5, 4.5], [5.5, 4.5], [4.5, 3.5], [4.5, 5.5], [3.5, 5.5], [5.5, 5.5]]) {
+      if (Object.values(pos).every((c) => Math.hypot(c.x - x, c.y - y) > PLAYER_SIZE)) return { x, y };
+    }
+    return { x: 4.5, y: 4.5 };
+  };
+  // keyboard on the court, as in the coach mode: Enter/Space selects the next player, arrows move
+  // him 10 cm (Shift: 50 cm), Delete sends him back to the bench, Escape lets go
+  court.svg.addEventListener('keydown', (e) => {
+    if (e.key === 'Tab') return;
+    keys = true;
+    const order = bench.filter((p) => pos[p.id]); // the bench's order: never the places
+    if ((e.key === 'Enter' || e.key === ' ') && order.length) {
+      e.preventDefault();
+      const i = order.findIndex((p) => p.id === selectedId);
+      selectedId = order[(i + 1) % order.length].id; draw(); drawPanel(); return;
+    }
+    if (!selectedId || !pos[selectedId]) return;
+    if (e.key === 'Escape') { selectedId = null; draw(); drawPanel(); return; }
+    if (e.key === 'Delete' || e.key === 'Backspace') { e.preventDefault(); unverdict(); toBench(selectedId); return; }
+    const k = e.shiftKey ? 0.5 : 0.1;
+    const mv = { ArrowLeft: [-k, 0], ArrowRight: [k, 0], ArrowUp: [0, -k], ArrowDown: [0, k] }[e.key];
+    if (mv) {
+      e.preventDefault(); unverdict();
+      place(selectedId, { x: pos[selectedId].x + mv[0], y: pos[selectedId].y + mv[1] });
+      draw(); drawPanel();
+    }
+  });
+
+  draw(); drawPanel();
+  // screenshot hooks: ?demo=half | picked | filled | legal | illegal | mid | tulos. A legal arrangement
+  // off the playbook's spots (everyone 45 cm left and 55 cm back), so the ghosts show beside the plates;
+  // illegal swaps the players in 4 and 5. Placed and checked through the same functions as a drop.
+  // mid: the round's first three rotations checked (legal, illegal, legal), then the fourth;
+  // tulos: all six checked, then the result.
+  const demo = new URLSearchParams(location.search).get('demo');
+  const demoSpots = (fm, swap) => {
+    const spot = Object.fromEntries(fm.players.map((p) => { const c = centreOf(p); return [p.id, { x: c.x - 0.45, y: c.y + 0.55 }]; }));
+    if (swap) { const [a, b] = [4, 5].map((pl) => fm.players.find((p) => p.place === pl).id); [spot[a], spot[b]] = [spot[b], spot[a]]; }
+    return spot;
+  };
+  if ((demo === 'mid' || demo === 'tulos') && round.i === 0) {
+    const n = demo === 'mid' ? 3 : 6;
+    round.order.slice(0, n).forEach((r, k) => recordCheck(round, r, puzzleVerdict(formations[r], demoSpots(formations[r], k % 2 === 1))));
+    if (demo === 'tulos') { nav(link('kokoa/tulos'), true); return; }
+    round.i = n; nav(link(`kokoa/${round.order[n]}`), true); return;
+  }
+  if (demo && !['mid', 'tulos'].includes(demo)) {
+    const spot = demoSpots(f, demo === 'illegal');
+    const ids = demo === 'half' || demo === 'picked' ? bench.slice(0, 3).map((p) => p.id) : Object.keys(spot);
+    for (const id of ids) place(id, spot[id]);
+    if (demo === 'picked') selectedId = bench[3].id;
+    draw(); drawPanel();
+    if (demo === 'legal' || demo === 'illegal') verdict();
+  }
+}
+
+/** The round's result: players placed right out of 36, legal rotations out of 6, and the six
+ * rotations in the order played, each a link to try it again (a new round starting there). */
+function puzzleDone() {
+  const t = roundTotals(round);
+  document.title = `${copy.puzzle.title} · ${copy.stand.done}`;
+  app.append(h('div', { class: 'place place-done' },
+    header({ title: copy.puzzle.title }),
+    h('main', { class: 'done' },
+      h('h2', { class: 'done-title' }, copy.stand.done),
+      h('p', { class: 'pz-score display' }, copy.puzzle.score(t.ok, t.players)),
+      h('p', { class: 'pz-legal' }, copy.puzzle.legalCount(t.legal, t.rows.length)),
+      h('ol', { class: 'pz-list' }, t.rows.map((r) => h('li', { class: `v-${r.legal ? 'legal' : 'illegal'}` },
+        h('a', { href: link(`kokoa/${r.rid}`) },
+          h('span', { class: 'done-rot' }, r.rid),
+          h('span', { class: 'pz-row-text' }, h('span', { class: 'pz-row-name' }, copy.rotationName(r.rid.slice(1))), h('span', { class: 'pz-row-score' }, copy.puzzle.score(r.ok, 6))),
+          h('span', { class: 'done-ic', 'aria-label': r.legal ? copy.stand.legal : copy.stand.illegal, role: 'img' }, icon(r.legal ? 'legal' : 'illegal')),
+          icon('next', 'pz-row-go'))))),
+      h('div', { class: 'done-actions' },
+        h('button', { class: 'btn btn-signal btn-block', onclick: () => { round = null; nav(link('kokoa'), true); } }, copy.stand.again)))));
+  app.querySelector('.btn-signal').focus({ preventScroll: true });
 }
 
 route();

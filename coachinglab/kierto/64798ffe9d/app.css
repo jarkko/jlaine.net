@@ -289,10 +289,13 @@ p.rule-cite { margin-top: 2px; padding-left: 14px; font-size: var(--text-xs, 13p
 
 /* ---------- desktop ---------- */
 @media (min-width: 760px) {
-  .doors { grid-template-columns: 1fr 1fr; gap: 20px; }
-  .door { grid-template-columns: minmax(160px, 44%) 1fr; padding: 18px; gap: 22px; align-items: center; }
+  /* three doors side by side, each a court over its text, the buttons on one line */
+  .doors { grid-template-columns: repeat(3, 1fr); gap: 20px; }
+  .door { grid-template-columns: 1fr; grid-template-rows: auto 1fr; padding: 18px; gap: 18px; align-items: stretch; }
+  .door-court { max-width: 300px; }
+  .door-cta { margin-top: auto; }
   .start-lede { max-width: 48ch; }
-  .door-title { font-size: var(--text-2xl); }
+  .door-title { font-size: clamp(var(--text-lg), 2.9vw, var(--text-2xl)); }
   .door-sub { font-size: var(--text-md); }
   .door-cta { min-height: var(--size-button); font-size: var(--text-lg); }
   .start { gap: 36px; padding-top: 56px; }
@@ -316,6 +319,7 @@ p.rule-cite { margin-top: 2px; padding-left: 14px; font-size: var(--text-xs, 13p
   .minimap { grid-template-columns: repeat(3, 22px); grid-auto-rows: 20px; }
   .rot-big { font-size: var(--text-xl); }
   .door { grid-template-columns: 92px 1fr; }
+  .door-title { font-size: 21px; }
   .pips { gap: 3px; } .pip { width: 18px; height: 20px; }
 }
 
@@ -354,3 +358,146 @@ p.rule-cite { margin-top: 2px; padding-left: 14px; font-size: var(--text-xs, 13p
 /* A team choice (bubbleLines choice: true): quieter, under a hairline, so it never reads as a rule. */
 .say p.choice { color: var(--color-muted); font-size: var(--text-sm); padding-top: 6px; border-top: 1px solid var(--color-base-300); }
 .say p.choice + p.choice { border-top: 0; padding-top: 0; }
+
+/* ---------- Mihin kaikki sijoittuvat? (kokoa) ---------- */
+/* the playbook formation after a verdict: the example's dashed ghosts, each with its role and place */
+.ghost-plate { animation: ghost-in var(--dur-base) var(--ease) both; }
+.ghost-label { font-family: var(--font-display); font-style: italic; font-weight: 800; font-size: 0.3px; fill: var(--color-court-legal); opacity: 0.9; }
+.ghost-place { font-size: 0.17px; font-weight: 700; }
+@keyframes ghost-in { from { opacity: 0; } to { opacity: 1; } }
+.door-trail { fill: none; stroke: var(--color-court-correct); stroke-width: 0.07; stroke-dasharray: 0.14 0.12; stroke-linecap: round; opacity: 0.85; }
+
+.pz-title { display: flex; align-items: baseline; gap: 10px; min-width: 0; }
+.pz-rot { flex: none; }
+.pz-rot { font-size: var(--text-xl); }
+.pz-sub { font-family: var(--font-body); font-style: normal; font-stretch: 100%; font-weight: 550; font-size: var(--text-sm); color: var(--color-muted); overflow: hidden; text-overflow: ellipsis; }
+.panel-puzzle { container-type: inline-size; padding: 12px; gap: 0; min-height: 0; }
+.pz-edit, .pz-result { display: flex; flex-direction: column; gap: 10px; }
+.pz-result { animation: quote-in var(--dur-base) var(--ease); }
+.pz-status { display: flex; align-items: center; gap: 8px 12px; min-height: 44px; }
+.pz-hint { flex: 1; min-width: 0; color: var(--color-muted); font-size: var(--text-sm); line-height: 1.35; min-height: 2.7em; } /* room for the longest hint, so the bench never moves */
+.pz-tobench { flex: none; }
+.pz-tobench[hidden] { display: none; }
+/* the bench: six seats in one order for every rotation (role, etu before taka), so it gives nothing
+   away; the yleispelaajat carry their row tag as on the court; a seat stays when its player is on the court */
+.bench { display: grid; grid-template-columns: repeat(6, minmax(0, 52px)); justify-content: space-between; gap: 2px; }
+.slot {
+  position: relative; display: block; min-width: 0; min-height: 44px; padding: 0 0 12px; border: 0; border-radius: var(--radius-md);
+  background: transparent; cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none;
+}
+.slot-disc { position: relative; display: block; width: 100%; aspect-ratio: 1; }
+.slot .disc { width: 100%; height: 100%; display: block; overflow: visible; transition: transform var(--dur-quick) var(--ease), opacity var(--dur-quick) var(--ease); }
+.slot-disc::after { content: ''; position: absolute; inset: 9%; border-radius: 50%; pointer-events: none; transition: transform var(--dur-quick) var(--ease); }
+.slot.is-picked .disc, .slot.is-picked .slot-disc::after { transform: translateY(-4px) scale(1.06); }
+.slot.is-picked .slot-disc::after { box-shadow: 0 0 0 3px var(--color-focus); }
+/* an empty seat: the player's disc faded inside a dashed ring; tapping it brings him back */
+.slot.is-out { cursor: pointer; }
+.slot.is-out .disc { opacity: 0.18; filter: grayscale(1); }
+.slot.is-out .slot-disc::after { border: 2px dashed var(--color-border-strong); }
+.slot:focus-visible { outline-offset: 0; }
+/* clear and check side by side under the bench */
+.pz-go { display: flex; gap: 8px; }
+.pz-go .pz-check { flex: 1; min-width: 0; }
+.pz-go .pz-clear { flex: none; width: var(--size-button, 52px); padding: 0; }
+/* the disc in hand off the court */
+.lift { position: fixed; left: 0; top: 0; width: 56px; height: 56px; margin: -28px 0 0 -28px; z-index: 30; pointer-events: none; filter: drop-shadow(0 6px 10px rgb(5 10 25 / 0.35)); }
+.lift[hidden] { display: none; }
+.lift .disc { width: 100%; height: 100%; display: block; overflow: visible; transform: scale(1.08); }
+/* the two actions side by side at every width, so the verdict fits under the court on a small phone */
+.pz-actions { display: flex; gap: 8px; }
+.pz-actions .btn { flex: 1 1 auto; min-width: 0; min-height: 48px; padding: 0 12px; gap: 4px; font-size: clamp(14px, 4.6cqi, var(--text-md)); white-space: nowrap; }
+.pz-actions .btn .ic { width: 18px; height: 18px; margin-right: -4px; }
+.pz-result { gap: 8px; }
+.pz-result .answer-bar { gap: 10px; align-items: start; }
+.pz-result .verdict-example { font-size: var(--text-xs); line-height: 1.35; }
+
+/* phone: the court gives up height so the bench and the button fit on the screen without scrolling */
+@media (max-width: 959px) {
+  /* --pz-rest: what the screen needs besides the court; set from the verdict panel when it needs more */
+  .place-puzzle .stage { width: min(100%, max(200px, calc(100dvh - var(--pz-rest, 300px)))); margin-inline: auto; }
+  .place-puzzle .play { gap: 10px; }
+}
+/* phone in landscape: the players beside the court, so dragging never needs scrolling */
+@media (orientation: landscape) and (max-height: 520px) and (max-width: 959px) {
+  .place-puzzle .play { grid-template-columns: auto minmax(0, 1fr); align-items: start; gap: 12px; padding-bottom: calc(8px + env(safe-area-inset-bottom)); }
+  .place-puzzle .stage { width: max(180px, calc(100dvh - var(--size-header) - 12px - env(safe-area-inset-top) - env(safe-area-inset-bottom))); margin-inline: 0; }
+  /* the panel is narrow here: the red title and the marks on the court carry the verdict without the icon */
+  .pz-result .answer-bar { grid-template-columns: minmax(0, 1fr); grid-template-areas: "text"; }
+  .pz-result .verdict-ic { display: none; }
+  .pz-result .verdict-line { font-size: var(--text-sm); line-height: 1.3; }
+}
+@media (min-width: 960px) {
+  .panel-puzzle { padding: 20px; }
+  .place-puzzle .pz-hint { font-size: var(--text-md); }
+}
+@media (max-width: 389px) {
+  .panel-puzzle { padding: 10px; }
+  .pz-result .verdict-ic { width: 34px; height: 34px; }
+  .pz-result .verdict-ic .ic { width: 20px; height: 20px; }
+}
+/* a narrow panel (320 px phone, or beside the court in landscape): room for a 3-line hint, compact actions */
+@container (max-width: 300px) {
+  .pz-hint { min-height: 4.05em; }
+  .pz-actions .btn { padding: 0 8px; }
+  .pz-actions .btn .ic { display: none; }
+  .pz-title { gap: 8px; }
+  .pz-sub { font-size: var(--text-xs); }
+}
+/* the header's Sanasto button: an icon (its label for screen readers) on phones */
+.vocab-btn .ic { width: 20px; height: 20px; }
+@media (max-width: 599px) {
+  .bar .vocab-btn span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .bar .vocab-btn { padding: 0; width: var(--size-target); }
+}
+@media (max-width: 359px) { .place-puzzle .pz-sub { display: none; } }
+/* the row word on a yleispelaaja's disc: a light pill, readable on the court in light and dark */
+.plate-tag-bg { fill: var(--color-court-line); stroke: var(--color-court-floor); stroke-width: 0.03; }
+.plate .plate-tag { fill: var(--color-court-floor); font-family: var(--font-body); font-weight: 800; letter-spacing: 0.01em; }
+/* the role name of a disc on hover or keyboard focus */
+.disc-tip {
+  position: absolute; z-index: 5; transform: translate(-50%, calc(-100% - 6px)); pointer-events: none; white-space: nowrap;
+  padding: 4px 9px; border-radius: 8px; background: var(--color-base-content); color: var(--color-base-100);
+  font-size: var(--text-sm); font-weight: 650; box-shadow: 0 4px 14px rgb(5 10 25 / 0.25);
+}
+.disc-tip[hidden] { display: none; }
+.disc-tip::after { content: ''; position: absolute; left: 50%; bottom: -4px; width: 8px; height: 8px; margin-left: -4px; background: inherit; transform: rotate(45deg); }
+/* Sanasto */
+.vocab { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.vocab li { display: flex; align-items: center; gap: 12px; font-weight: 650; }
+.vocab-disc { width: 40px; height: 40px; flex: none; }
+.vocab-disc .disc { width: 100%; height: 100%; display: block; }
+.vocab-rows { color: var(--color-muted); font-size: var(--text-sm); }
+/* the round's result */
+.pz-score { font-size: clamp(30px, 9vw, 44px); line-height: 1.05; animation: score-in 520ms var(--ease) both; }
+.pz-legal { font-size: var(--text-lg); font-weight: 650; margin-top: -6px; }
+.pz-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.pz-list a { display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 8px 12px; border-radius: var(--radius-md); background: var(--color-base-100); color: inherit; text-decoration: none; }
+.pz-list a:hover { background: var(--color-base-200); }
+.pz-list .done-rot { flex: none; width: 2.2em; }
+.pz-row-text { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.pz-row-name { font-weight: 650; font-size: var(--text-sm); }
+.pz-row-score { color: var(--color-muted); font-size: var(--text-sm); }
+.pz-list .done-ic { margin-left: 0; flex: none; }
+.pz-list .v-legal .done-ic { background: var(--color-court-correct); }
+.pz-list .v-illegal .done-ic { background: var(--color-court-illegal); }
+.pz-row-go { width: 18px; height: 18px; flex: none; color: var(--color-muted); }
+/* phones: the rotation name under its code, so the header holds the round's pips too */
+@media (max-width: 599px) {
+  .place-puzzle .pz-title { flex-direction: column; align-items: flex-start; gap: 0; line-height: 1.05; }
+  .place-puzzle .pz-rot { font-size: var(--text-lg); }
+  .place-puzzle .pz-sub { font-size: var(--text-xs); max-width: 100%; white-space: nowrap; }
+}
+/* phones: narrower pips and icon-only header buttons, so the title (Keskipelaaja, Miksi tässä?)
+   fits beside them and Sanasto */
+@media (max-width: 599px) {
+  .bar .pips { gap: 2px; }
+  .bar .pip { width: 16px; height: 20px; border-radius: 4px; }
+  .bar .pip .ic { width: 12px; height: 12px; }
+  .bar .bar-right { gap: 4px; }
+  .bar .btn-sm span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .bar .btn-sm { padding: 0; width: var(--size-target); }
+}
+@media (max-width: 389px) {
+  .bar { gap: 6px; }
+  .bar .pip { width: 13px; }
+}
