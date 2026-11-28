@@ -103,31 +103,48 @@ function reasonNodes(rid, id, cls = 'reason') {
 
 function header({ title, right, onBack }) {
   return h('header', { class: 'bar' },
-    h('button', { class: 'icon-btn', 'aria-label': onBack ? copy.why.backUp : copy.back, onclick: onBack || (() => up('#/')) }, icon('back')),
+    h('button', { class: 'icon-btn', 'aria-label': onBack ? copy.why.backUp : copy.back, onclick: onBack || (() => up('')) }, icon('back')),
     h('h1', { class: 'bar-title' }, title),
     h('div', { class: 'bar-right' }, right || ''));
 }
 
 // ---------- router ----------
-function go(hash) { if (location.hash === hash) route(); else location.hash = hash; }
+// Published (jlaine.net): clean paths below the base the page declares (<meta name="app-base">), e.g.
+// <base>miksi/P1; every route has a static copy of the page. Sandbox: #/miksi/P1.
+const BASE = document.querySelector('meta[name="app-base"]')?.content || null;
+const link = (r) => (BASE ? BASE + r + (r ? '/' : '') : `#/${r}`);
+const routeNow = () => (BASE ? decodeURI(location.pathname).slice(BASE.length).replace(/\.html$/, '') : location.hash.replace(/^#\/?/, ''));
+if (BASE && location.hash.startsWith('#/')) history.replaceState(null, '', link(location.hash.slice(2))); // old hash links
+function nav(url, replace) {
+  if (!BASE) { if (replace) location.replace(url); else if (location.hash === url) route(); else location.hash = url; return; }
+  if (replace) history.replaceState({ depth }, '', url); else history.pushState({ depth: depth + 1 }, '', url);
+  route();
+}
+function go(r) { nav(link(r)); }
 // Each history entry of ours carries its depth, so the in-app back does what the browser's does:
 // step back when the entry before is ours (always the parent screen), else replace with the parent.
 let depth = -1;
 function up(parent) {
   if (history.state && history.state.depth > 0) history.back();
-  else { depth -= 1; location.replace(parent); } // the replaced entry keeps this depth
+  else { depth -= 1; nav(link(parent), true); } // the replaced entry keeps this depth
 }
 function route() {
   if (history.state && Number.isInteger(history.state.depth)) depth = history.state.depth;
   else { depth += 1; history.replaceState({ depth }, '', location.href); }
-  const parts = location.hash.replace(/^#\/?/, '').split('/').filter(Boolean);
+  const parts = routeNow().split('/').filter(Boolean);
   document.querySelectorAll('dialog[open]').forEach((d) => d.close());
   app.replaceChildren();
   if (parts[0] === 'miksi') return whyHere(ROTATION_ORDER.includes(parts[1]) ? parts[1] : 'P1', parts[2] || null);
   if (parts[0] === 'missa') return ROLES.includes(parts[1]) ? standRun(parts[1]) : standPick();
   return start();
 }
-addEventListener('hashchange', route);
+addEventListener(BASE ? 'popstate' : 'hashchange', route);
+// in-app links move without a reload
+if (BASE) document.addEventListener('click', (e) => {
+  const a = e.target.closest('a[href]');
+  if (!a || e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || !a.getAttribute('href').startsWith(BASE)) return;
+  e.preventDefault(); nav(a.getAttribute('href'));
+});
 
 // ---------- Start ----------
 function start() {
@@ -167,8 +184,8 @@ function start() {
       h('h1', { class: 'start-title display' }, copy.start.title),
       h('p', { class: 'start-lede' }, copy.start.lede)),
     h('div', { class: 'doors' },
-      door('player', '#/missa', copy.start.playerDoor, copy.start.playerDoorSub, copy.start.playerDoorCta),
-      door('coach', '#/miksi/P1', copy.start.coachDoor, copy.start.coachDoorSub, copy.start.coachDoorCta)),
+      door('player', link('missa'), copy.start.playerDoor, copy.start.playerDoorSub, copy.start.playerDoorCta),
+      door('coach', link('miksi/P1'), copy.start.coachDoor, copy.start.coachDoorSub, copy.start.coachDoorCta)),
     h('footer', { class: 'start-foot' },
       h('button', { class: 'link-btn', onclick: () => about.showModal() }, copy.start.about)),
     about));
@@ -222,7 +239,7 @@ function whyHere(rotId, altWanted = false) {
     header({ title: copy.why.title, right: resetBtn }),
     h('div', { class: 'play' }, h('div', { class: 'field-col' }, stage), h('div', { class: 'side' }, rotBar, modeBox, panel))));
   const rid = () => ROTATION_ORDER[rot];
-  const hashNow = () => `#/miksi/${rid()}${alt ? `/${altKey(formationOf(rid(), alt))}` : ''}`;
+  const hashNow = () => link(`miksi/${rid()}${alt ? `/${altKey(formationOf(rid(), alt))}` : ''}`);
   function drawMode() {
     const modes = modesOf(rid());
     modeBox.hidden = modes.length < 2;
@@ -483,7 +500,7 @@ function standPick() {
     h('main', { class: 'pick' },
       h('h2', { class: 'pick-title display' }, copy.stand.pickRole),
       h('p', { class: 'pick-sub' }, copy.stand.pickRoleSub),
-      h('div', { class: 'roles' }, order.map((r) => h('a', { class: 'role-tile', href: `#/missa/${r}` },
+      h('div', { class: 'roles' }, order.map((r) => h('a', { class: 'role-tile', href: link(`missa/${r}`) },
         h('span', { class: `role-plate role-${r}` }, copy.roleLetter[r]), h('span', { class: 'role-name' }, shy(copy.roles[r])), icon('next')))))));
 }
 
@@ -503,7 +520,7 @@ function standRun(role) {
   court.svg.setAttribute('tabindex', '0');
   const prompt = h('section', { class: 'panel panel-stand', 'aria-live': 'polite' });
   app.append(h('div', { class: 'place place-stand' },
-    header({ title: copy.roles[role], right: pips, onBack: () => up('#/missa') }),
+    header({ title: copy.roles[role], right: pips, onBack: () => up('missa') }),
     h('div', { class: 'play' }, h('div', { class: 'field-col' }, stage), h('div', { class: 'side' }, prompt))));
 
   function hiddenFor(f) {
@@ -591,7 +608,7 @@ function standRun(role) {
     const n = (v) => results.filter((r) => r.verdict === v).length;
     stage.classList.remove('is-asking');
     app.replaceChildren(h('div', { class: 'place place-done' },
-      header({ title: copy.roles[role], onBack: () => up('#/missa') }),
+      header({ title: copy.roles[role], onBack: () => up('missa') }),
       h('main', { class: 'done' },
         h('h2', { class: 'done-title' }, copy.stand.done),
         h('p', { class: 'done-score display' }, h('span', {}, String(n('legal'))), h('small', {}, `/${RUN_LENGTH}`)),
@@ -601,7 +618,7 @@ function standRun(role) {
           h('span', {}, copy.stand.tally[r.verdict])))),
         h('div', { class: 'done-actions' },
           h('button', { class: 'btn btn-signal btn-block', onclick: () => route() }, copy.stand.again),
-          h('button', { class: 'btn btn-ghost btn-block', onclick: () => up('#/missa') }, copy.stand.changeRole)))));
+          h('button', { class: 'btn btn-ghost btn-block', onclick: () => up('missa') }, copy.stand.changeRole)))));
     app.querySelector('.btn-signal').focus({ preventScroll: true });
   }
   ask();
