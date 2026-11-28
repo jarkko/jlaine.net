@@ -23,8 +23,8 @@ export const copy = {
     lead: 'Kuusi rotaatiota ja pelaajien perustelut pelikirjasta.',
     whyTitle: 'Miksi tässä?',
     whyText: 'Valmentajalle. Napauta pelaajaa, niin näet syyn. Vedä pelaajaa ja kokeile sääntöä.',
-    standTitle: 'Missä seison?',
-    standText: 'Pelaajalle. Valitse roolisi. Napauta kuudessa rotaatiossa kentällä kohtaa, jossa seisot.',
+    standTitle: 'Mihin sijoitun?',
+    standText: 'Pelaajalle. Valitse roolisi. Napauta kuudessa rotaatiossa kohtaa, johon sijoitut.',
     about: 'Tarkistus: säännöt 7.4.3 ja §16.5.3. Paikat on mitattu pelikirjan 2018 kuvista (diat 11–16), perustelut ovat lainauksia pelikirjan luvusta 4. Mitään ei tallenneta.',
   },
   back: 'Alkuun',
@@ -39,7 +39,7 @@ export const copy = {
   why: {
     title: 'Miksi tässä?',
     idleHead: 'Napauta pelaajaa',
-    idleText: 'Napauta pelaajaa, niin näet, miksi hän seisoo siinä. Vedä pelaajaa, niin näet, milloin tulee sijoittumisvirhe.',
+    idleText: 'Napauta pelaajaa, niin näet, miksi hän sijoittuu siihen. Vedä pelaajaa, niin näet, missä kohdassa tulee sijoittumisvirhe.',
     reset: 'Palauta muodostelma',
     receiver: 'vastaanottaja',
     legalHead: 'Sallittu',
@@ -62,14 +62,14 @@ export const copy = {
     // Rule text: verbatim quotes in ../../rule-quotes.js, shown with their citation. Never written here.
   },
   stand: {
-    title: 'Missä seison?',
+    title: 'Mihin sijoitun?',
     chooseHead: 'Mikä on roolisi?',
-    chooseText: 'Kuusi kysymystä eri rotaatioista. Napauta kentällä kohtaa, jossa seisot.',
+    chooseText: 'Kuusi kysymystä eri rotaatioista. Napauta kohtaa, johon sijoitut.',
     you: 'Sinä',
     // The question never names the place (owner, 2026-11-02). Row prefix only where it
     // carries meaning: passari and yleispelaaja (front = 4, 3, 2; back = 5, 6, 1).
     youAre: (role, place) => cap(['passari', 'yleispelaaja'].includes(role) ? `${[2, 3, 4].includes(place) ? 'etu' : 'taka'}${role}` : role),
-    tapHint: 'Napauta kohtaa, jossa seisot',
+    tapHint: 'Napauta kohtaa, johon sijoitut',
     next: 'Seuraava',
     finish: 'Katso tulos',
     legalHead: 'Sallittu',

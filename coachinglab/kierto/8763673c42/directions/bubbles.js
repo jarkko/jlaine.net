@@ -27,7 +27,7 @@ export const BUBBLES = {
     "choice": false
    },
    {
-    "text": "Seison niin, että olen poissa vastaanottajien tieltä, ehdin ottaa aivan lyhyen syötön keskeltä ja saan hyvän vauhdin valitsemaani hyökkäykseen: pateriin, takapateriin tai siirtoon.",
+    "text": "Sijoitun niin, että olen poissa vastaanottajien tieltä, ehdin ottaa aivan lyhyen syötön keskeltä ja saan hyvän vauhdin valitsemaani hyökkäykseen: pateriin, takapateriin tai siirtoon.",
     "principle": "keski_sijoittuminen",
     "source": "omistaja 2026-11-02",
     "choice": false
@@ -131,7 +131,7 @@ export const BUBBLES = {
     "choice": false
    },
    {
-    "text": "Seison niin, että olen poissa vastaanottajien tieltä, ehdin ottaa aivan lyhyen syötön keskeltä ja saan hyvän vauhdin valitsemaani hyökkäykseen: pateriin, takapateriin tai siirtoon.",
+    "text": "Sijoitun niin, että olen poissa vastaanottajien tieltä, ehdin ottaa aivan lyhyen syötön keskeltä ja saan hyvän vauhdin valitsemaani hyökkäykseen: pateriin, takapateriin tai siirtoon.",
     "principle": "keski_sijoittuminen",
     "source": "omistaja 2026-11-02",
     "choice": false
@@ -327,7 +327,7 @@ export const BUBBLES = {
     "choice": false
    },
    {
-    "text": "Seison niin, että olen poissa vastaanottajien tieltä, ehdin ottaa aivan lyhyen syötön keskeltä ja saan hyvän vauhdin valitsemaani hyökkäykseen: pateriin, takapateriin tai siirtoon.",
+    "text": "Sijoitun niin, että olen poissa vastaanottajien tieltä, ehdin ottaa aivan lyhyen syötön keskeltä ja saan hyvän vauhdin valitsemaani hyökkäykseen: pateriin, takapateriin tai siirtoon.",
     "principle": "keski_sijoittuminen",
     "source": "omistaja 2026-11-02",
     "choice": false
@@ -411,7 +411,7 @@ export const BUBBLES = {
     "choice": false
    },
    {
-    "text": "Seison niin, että olen poissa vastaanottajien tieltä, ehdin ottaa aivan lyhyen syötön keskeltä ja saan hyvän vauhdin valitsemaani hyökkäykseen: pateriin, takapateriin tai siirtoon.",
+    "text": "Sijoitun niin, että olen poissa vastaanottajien tieltä, ehdin ottaa aivan lyhyen syötön keskeltä ja saan hyvän vauhdin valitsemaani hyökkäykseen: pateriin, takapateriin tai siirtoon.",
     "principle": "keski_sijoittuminen",
     "source": "omistaja 2026-11-02",
     "choice": false
@@ -515,7 +515,7 @@ export const BUBBLES = {
     "choice": false
    },
    {
-    "text": "Seison niin, että olen poissa vastaanottajien tieltä, ehdin ottaa aivan lyhyen syötön keskeltä ja saan hyvän vauhdin valitsemaani hyökkäykseen: pateriin, takapateriin tai siirtoon.",
+    "text": "Sijoitun niin, että olen poissa vastaanottajien tieltä, ehdin ottaa aivan lyhyen syötön keskeltä ja saan hyvän vauhdin valitsemaani hyökkäykseen: pateriin, takapateriin tai siirtoon.",
     "principle": "keski_sijoittuminen",
     "source": "omistaja 2026-11-02",
     "choice": false
@@ -633,7 +633,7 @@ export const BUBBLES = {
     "choice": false
    },
    {
-    "text": "Seison niin, että olen poissa vastaanottajien tieltä, ehdin ottaa aivan lyhyen syötön keskeltä ja saan hyvän vauhdin valitsemaani hyökkäykseen: pateriin, takapateriin tai siirtoon.",
+    "text": "Sijoitun niin, että olen poissa vastaanottajien tieltä, ehdin ottaa aivan lyhyen syötön keskeltä ja saan hyvän vauhdin valitsemaani hyökkäykseen: pateriin, takapateriin tai siirtoon.",
     "principle": "keski_sijoittuminen",
     "source": "omistaja 2026-11-02",
     "choice": false
@@ -731,7 +731,7 @@ export const BUBBLES = {
     "choice": false
    },
    {
-    "text": "Seison niin, että olen poissa vastaanottajien tieltä, ehdin ottaa aivan lyhyen syötön keskeltä ja saan hyvän vauhdin valitsemaani hyökkäykseen: pateriin, takapateriin tai siirtoon.",
+    "text": "Sijoitun niin, että olen poissa vastaanottajien tieltä, ehdin ottaa aivan lyhyen syötön keskeltä ja saan hyvän vauhdin valitsemaani hyökkäykseen: pateriin, takapateriin tai siirtoon.",
     "principle": "keski_sijoittuminen",
     "source": "omistaja 2026-11-02",
     "choice": false
@@ -855,7 +855,7 @@ export const BUBBLES = {
     "choice": false
    },
    {
-    "text": "Seison niin, että olen poissa vastaanottajien tieltä, ehdin ottaa aivan lyhyen syötön keskeltä ja saan hyvän vauhdin valitsemaani hyökkäykseen: pateriin, takapateriin tai siirtoon.",
+    "text": "Sijoitun niin, että olen poissa vastaanottajien tieltä, ehdin ottaa aivan lyhyen syötön keskeltä ja saan hyvän vauhdin valitsemaani hyökkäykseen: pateriin, takapateriin tai siirtoon.",
     "principle": "keski_sijoittuminen",
     "source": "omistaja 2026-11-02",
     "choice": false
@@ -959,7 +959,7 @@ export const BUBBLES = {
     "choice": false
    },
    {
-    "text": "Seison niin, että olen poissa vastaanottajien tieltä, ehdin ottaa aivan lyhyen syötön keskeltä ja saan hyvän vauhdin valitsemaani hyökkäykseen: pateriin, takapateriin tai siirtoon.",
+    "text": "Sijoitun niin, että olen poissa vastaanottajien tieltä, ehdin ottaa aivan lyhyen syötön keskeltä ja saan hyvän vauhdin valitsemaani hyökkäykseen: pateriin, takapateriin tai siirtoon.",
     "principle": "keski_sijoittuminen",
     "source": "omistaja 2026-11-02",
     "choice": false
@@ -1029,7 +1029,7 @@ export const BUBBLES = {
     "choice": false
    },
    {
-    "text": "Seison niin, että olen poissa vastaanottajien tieltä, ehdin ottaa aivan lyhyen syötön keskeltä ja saan hyvän vauhdin valitsemaani hyökkäykseen: pateriin, takapateriin tai siirtoon.",
+    "text": "Sijoitun niin, että olen poissa vastaanottajien tieltä, ehdin ottaa aivan lyhyen syötön keskeltä ja saan hyvän vauhdin valitsemaani hyökkäykseen: pateriin, takapateriin tai siirtoon.",
     "principle": "keski_sijoittuminen",
     "source": "omistaja 2026-11-02",
     "choice": false
@@ -1133,7 +1133,7 @@ export const BUBBLES = {
     "choice": false
    },
    {
-    "text": "Seison niin, että olen poissa vastaanottajien tieltä, ehdin ottaa aivan lyhyen syötön keskeltä ja saan hyvän vauhdin valitsemaani hyökkäykseen: pateriin, takapateriin tai siirtoon.",
+    "text": "Sijoitun niin, että olen poissa vastaanottajien tieltä, ehdin ottaa aivan lyhyen syötön keskeltä ja saan hyvän vauhdin valitsemaani hyökkäykseen: pateriin, takapateriin tai siirtoon.",
     "principle": "keski_sijoittuminen",
     "source": "omistaja 2026-11-02",
     "choice": false
