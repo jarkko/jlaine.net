@@ -30,7 +30,7 @@ export const copy = {
     playerDoorSub: 'Napauta kohtaa, johon sijoitut, kun vastustaja syöttää. Näet heti, onko sijoittuminen sallittu.',
     playerDoorCta: 'Pelaa',
     coachDoor: 'Miksi tässä?',
-    coachDoorSub: 'Pelaajien sijoittuminen ja perustelut pelikirjasta. Vedä pelaajaa, niin näet, missä kohdassa tulee sijoittumisvirhe.',
+    coachDoorSub: 'Pelaajien sijoittuminen ja perustelut LP Kangasalan pelikirjasta (Outi Schutskoff). Vedä pelaajaa, niin näet, missä kohdassa tulee sijoittumisvirhe.',
     coachDoorCta: 'Avaa',
     about: 'Säännöt ja lähteet',
   },
@@ -66,7 +66,7 @@ export const copy = {
     // The alternative's own sentence is quoted from the engine data (2018 slide text), never written here.
     modeBase: 'Perusmuodostelma',
     modeAlt: 'Vaihtoehto',
-    altSource: (slide) => `Pelikirja 2018, dia ${slide}`,
+    altSource: (slide) => `LP Kangasalan pelikirja (Outi Schutskoff, 2018), dia ${slide}`,
     ownerAltSource: 'Uudet säännöt sallivat tämän: sijoittuminen tarkistetaan vain, kunnes syöttäjä aloittaa syötön (SM 2026–27 §16.5.3).',
   },
   // How the overlap check's result is said. Built from the engine's structured fields, not its English text.
@@ -91,7 +91,7 @@ export const copy = {
     tapHint: 'Napauta kohtaa, johon sijoitut, kun vastustaja syöttää.',
     legal: 'Sallittu',
     illegal: 'Sijoittumisvirhe',
-    exampleLine: (slide) => `Katkoviiva näyttää esimerkkipaikan pelikirjasta 2018${slide ? ` (dia ${slide})` : ''}.`,
+    exampleLine: (slide) => `Katkoviiva näyttää esimerkkipaikan LP Kangasalan pelikirjasta (Outi Schutskoff, 2018${slide ? `, dia ${slide}` : ''}).`,
     next: 'Seuraava',
     finish: 'Katso tulos',
     quit: 'Lopeta',
@@ -105,7 +105,7 @@ export const copy = {
     title: 'Säännöt ja lähteet',
     lead: 'Sovellus tarkistaa paikat sääntöjen 7.4.3 ja §16.5.3 mukaan.',
     body: [
-      'Pelaajien paikat on mitattu pelikirjan 2018 kuvista (diat 11–16). Puhekuplat perustuvat sääntöön 7.4.3 ja pelikirjaan. Lainaukset ovat pelikirjan luvusta 4.',
+      'Pelaajien paikat on arvioitu LP Kangasalan pelikirjan (Outi Schutskoff, 2018) kuvista (diat 11–16). Puhekuplat perustuvat sääntöön 7.4.3 ja pelikirjaan. Lainaukset ovat pelikirjan luvusta 4.',
       'Sovellus ei tallenna sinusta mitään, eikä tiliä tarvita. Sivujen käyttökerrat lasketaan nimettömästi ilman evästeitä.',
     ],
     close: 'Sulje',
