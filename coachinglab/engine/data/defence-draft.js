@@ -1,4 +1,4 @@
-// DRAFT, pending owner correction. Defence spots and areas for the 5-1 system,
+// DRAFT; all owner questions answered 2026-11-28. Defence spots and areas for the 5-1 system,
 // from LP Kangasalan pelikirja (Outi Schutskoff, 2018), slides 17–25
 // (playbook/pelikirja-2018.md "Dia 17"–"Dia 25"; pelikirja.md §5).
 //
@@ -10,6 +10,8 @@
 // Spots are rounded to 0.1 m. On these slides a marker is about 1.5 m wide and
 // 1.8 m deep on the court scale, so a blocker drawn touching the net has its
 // centre about 0.9 m from the net: read y ≈ 0.8–1.2 at the net as "at the net".
+// BLOCKER_MAX_Y (1.3 m) is that band plus 0.1 m of drawing slack: a blocker's
+// spot is never deeper than that.
 //
 // Where the slide TEXT gives a distance, the spot uses it and keeps the drawn
 // position in `drawn` (slide 18: 1 m from the side line, 2.5 m from the end
@@ -21,12 +23,21 @@
 //      DEFENCE_PLACE_BY_ROLE below) and is judged right or wrong;
 //   2. the exact spot varies; it is compared against the `area` the slide draws
 //      for that situation. The area carries the judging; the spot is one
-//      club's example, not the answer. A place has `area: null` only where its
-//      slide draws no box for it: the blockers at the net (on slides 21–22 the
-//      box drawn around the block is the tip area of the player the slide
-//      names for tips, owner 2026-11-28), the two players
-//      whose block is unclear on slide 24 (bottom diagrams), and slides 18–20,
-//      which draw no boxes at all.
+//      club's example, not the answer.
+//
+// Blockers (owner 2026-11-28: "if the player is off the net, they are not
+// blocking"). Each place has an explicit `blocker` flag, true only for the
+// players in the situation's `block` list, and every blocker is at the net
+// (y ≤ BLOCKER_MAX_Y). A blocker has `area: null`; every other player is a
+// defender with an area, except on slides 18–20, which draw no boxes at all.
+// Being at the net does not make a player a blocker: on slide 23 (red set) 4
+// and 2 stay at the net as defenders, and slide 24's back-row-attack diagrams
+// have no block at all (owner: "no, the whole theme of this slide is a broken
+// block"); their front players are short-ball defenders ("etupelaajat hakevat
+// pienet"), and the two drawn with no ellipse of their own get an area from the
+// slide text and the owner, not from the drawing. On slides 21–22 and slide 24
+// top-left, the box drawn around the block is the area of the player the slide
+// names (owner 2026-11-28), not the blockers'.
 //
 // Coordinates follow src/geometry.js and data/5-1.js: metres on our 9 × 9 m
 // half, seen from our end line facing the net; x from the left side line
@@ -35,8 +46,8 @@
 // with negative y on their side; their half is drawn shorter than 9 m.
 //
 // Shapes:
-//   place entry = { place, x, y, area: area | null, source: { slide, diagram? },
-//                   note, drawn?: { x, y } }
+//   place entry = { place, x, y, blocker, area: area | null,
+//                   source: { slide, diagram? }, note, drawn?: { x, y } }
 //   area        = { shape: 'rect', x0, y0, x1, y1, drawn }
 //               | { shape: 'polygon', points: [[x, y], …], drawn }
 //   `drawn` on an area names the outline on the slide ('blue box', 'blue ellipse').
@@ -46,7 +57,10 @@
 //   on the slide.
 
 export const SOURCE = 'LP Kangasalan pelikirja (Outi Schutskoff, 2018), diat 17–25';
-export const STATUS = 'draft: estimated from the slide images, not measured; pending owner correction';
+export const STATUS = 'draft: estimated from the slide images, not measured; all owner questions answered 2026-11-28';
+
+/** A blocker's spot is at most this far from the net (metres); see the header. */
+export const BLOCKER_MAX_Y = 1.3;
 
 // ---------------------------------------------------------------------------
 // Layer 1: defensive place by role (slide 17).
@@ -162,19 +176,19 @@ const MIRROR_PLACE = { 1: 5, 2: 4, 3: 3, 4: 2, 5: 1, 6: 6 };
 /** One of our places in a situation. `extra` may carry `drawn: {x, y}`. */
 const at = (place, x, y, area, note, extra = {}) => ({ place, x: r1(x), y: r1(y), area, note, ...extra });
 
-/** Attach the situation's source to every place and key the places 1–6. */
-function placesOf(source, list) {
+/** Attach the situation's source and the blocker flag to every place; key them 1–6. */
+function placesOf(source, list, block) {
   const places = {};
-  for (const p of list) places[p.place] = { ...p, source: { ...source } };
+  for (const p of list) places[p.place] = { ...p, blocker: block.includes(p.place), source: { ...source } };
   return places;
 }
 
 const situation = ({ id, name, source, attack, block, notes, opponents = [], places, alternatives = [], ...rest }) => ({
-  id, name, system: '5-1', source, attack, block, notes, opponents, places: placesOf(source, places), alternatives, ...rest,
+  id, name, system: '5-1', source, attack, block, notes, opponents, places: placesOf(source, places, block), alternatives, ...rest,
 });
 
 const alternative = ({ id, alternativeTo, name, source, block, notes, opponents = [], places, ...rest }) => ({
-  id, alternativeTo, name, system: '5-1', source, block, notes, opponents, places: placesOf(source, places), ...rest,
+  id, alternativeTo, name, system: '5-1', source, block, notes, opponents, places: placesOf(source, places, block), ...rest,
 });
 
 // Lines repeated on slides 21–23.
@@ -184,6 +198,11 @@ const TAKAKENTTA_REAGOI = 'takakentän pelaajat reagoivat passiin ja siirtyvät 
 // Slides 21–22: the box beside the block is the tip area of the player the
 // slide names for tips (1 on slide 21, 2 on slide 22), not the blockers' area.
 const TIP_AREA_OWNER = 'Owner 2026-11-28 on the box: "yeah, so it means the area where the mentioned player defends tips. whether the blockers are in that area is slightly irrelevant, although they of course sometimes can also defend bad, high, tips".';
+
+// Slide 24, top diagrams: the back row's drawn ellipses need no job text.
+const BACK_ROW_SELF = 'Drawn in the back row; the ellipse is the job (owner 2026-11-28 on a job line: "no, their areas are self-explanatory").';
+// Slide 24, bottom diagrams: nobody blocks the back-row attack.
+const NO_BLOCK_24 = 'Owner 2026-11-28 on blocking the back-row attack: "no, the whole theme of this slide is a broken block".';
 
 // Slide 18's back-row spots, from its text (used again on slides 19 and 20).
 const BACK_18 = {
@@ -359,17 +378,16 @@ export const situations = {
     ],
     opponents: [{ place: 4, x: 8.2, y: -1.3, attacker: true }],
     places: [
-      at(2, 8.11, 1.08, null, '"Jos keskitorjuja ei ehdi torjumaan, laitatorjuja ottaa pallon kohdan". Blocks alone at the net. Drawn on the right end of the ellipse around 3; read as 3\'s area, so 2 has none.'),
+      at(2, 8.11, 1.08, null, '"Jos keskitorjuja ei ehdi torjumaan, laitatorjuja ottaa pallon kohdan". Blocks alone at the net, so no area. Drawn on the right end of the ellipse around 3, which is 3\'s short-ball area (a blocker inside a defender\'s area, as on slides 21–22).'),
       at(3, 5.35, 2.1, ellipse(6.08, 1.84, 2.80, 1.66, 14, 'blue ellipse'),
         '"Keskitorjuja hakee pienet kun ei ehdi torjumaan". Ellipse tilted; it also reaches the blocker 2.'),
       at(4, 1.64, 3.15, ellipse(2.22, 2.69, 2.09, 2.63, 16, 'blue ellipse'),
         '"Vapaa verkkopelaaja aina irti puolustamaan"'),
-      at(5, 2.43, 5.82, ellipse(1.68, 6.48, 1.61, 2.61, 0, 'blue ellipse'),
-        'Drawn in the back row. The slide gives the back row no job line for an attack from 4; 5 is drawn where its ellipse overlaps 4\'s.'),
+      at(5, 2.43, 5.82, ellipse(1.68, 6.48, 1.61, 2.61, 0, 'blue ellipse'), BACK_ROW_SELF),
       at(6, 5.05, 6.47, ellipse(4.58, 6.14, 1.51, 3.06, 0, 'blue ellipse'),
-        'Drawn in the back row. No job line on the slide for this diagram.'),
+        BACK_ROW_SELF),
       at(1, 7.51, 6.63, ellipse(7.43, 5.90, 1.51, 3.07, 0, 'blue ellipse'),
-        'Drawn in the back row. No job line on the slide for this diagram.'),
+        BACK_ROW_SELF),
     ],
   }),
 
@@ -392,11 +410,11 @@ export const situations = {
       at(2, 7.38, 2.8, ellipse(6.91, 1.92, 2.01, 1.68, 0, 'blue ellipse'),
         '"Vapaa verkkopelaaja aina irti puolustamaan"'),
       at(5, 1.58, 6.38, ellipse(1.41, 5.95, 1.30, 3.01, 0, 'blue ellipse'),
-        'Drawn in the back row. No job line on the slide for this diagram.'),
+        BACK_ROW_SELF),
       at(6, 4.26, 6.29, ellipse(4.13, 6.19, 1.44, 2.88, 0, 'blue ellipse'),
-        'Drawn in the back row. No job line on the slide for this diagram.'),
+        BACK_ROW_SELF),
       at(1, 7.02, 5.88, ellipse(7.19, 6.38, 1.80, 2.75, 0, 'blue ellipse'),
-        'Drawn in the back row. No job line on the slide for this diagram.'),
+        BACK_ROW_SELF),
     ],
   }),
 
@@ -407,10 +425,12 @@ export const situations = {
     attack: { from: 1, backRow: true },
     block: [],
     notes: ['Hyökkäys 1- ja 6-paikoilta', 'takapelaajat puolustavat samassa linjassa, etupelaajat hakevat pienet'],
-    unclear: 'Whether anyone blocks: 4 is drawn at the net on the left, at the edge of the ellipse around 3, and the slide does not say if 4 blocks the back-row attack.',
     opponents: [{ place: 1, x: 0.8, y: -3.5, attacker: true }],
     places: [
-      at(4, 0.78, 1.04, null, '"etupelaajat hakevat pienet". Drawn at the net on the left, on the edge of 3\'s ellipse, no ellipse of its own. Unclear whether 4 blocks or covers short balls here.'),
+      // Not drawn: an ellipse with the mean radii of the other two front
+      // players' ellipses in this diagram (3 and 2), centred on the drawn spot.
+      at(4, 0.78, 1.04, ellipse(0.78, 1.04, 2.25, 2.01, 0, 'not drawn (slide text + owner 2026-11-28)'),
+        `"etupelaajat hakevat pienet". Front-row short-ball defender, not a blocker. ${NO_BLOCK_24} Drawn at the net on the left, on the edge of 3's ellipse, with no ellipse of its own; the area is from the slide text and the owner, sized like the other front players' ellipses.`),
       at(3, 3.82, 1.98, ellipse(3.03, 2.15, 2.52, 1.95, -36, 'blue ellipse'),
         '"etupelaajat hakevat pienet". Ellipse tilted.'),
       at(2, 7.51, 2.58, ellipse(6.88, 2.07, 1.97, 2.07, 0, 'blue ellipse'),
@@ -431,12 +451,14 @@ export const situations = {
     attack: { from: 6, backRow: true },
     block: [],
     notes: ['Hyökkäys 1- ja 6-paikoilta', 'takapelaajat puolustavat samassa linjassa, etupelaajat hakevat pienet'],
-    unclear: 'Whether anyone blocks: 3 is drawn near the net in the centre, between the two front ellipses, and the slide does not say if 3 blocks the back-row attack.',
     opponents: [{ place: 6, x: 4.3, y: -3.9, attacker: true }],
     places: [
       at(4, 1.41, 2.74, ellipse(1.92, 2.40, 1.93, 2.41, 0, 'blue ellipse'),
         '"etupelaajat hakevat pienet"'),
-      at(3, 4.37, 1.15, null, '"etupelaajat hakevat pienet". Drawn near the net in the centre, outside both front ellipses, no ellipse of its own. Unclear whether 3 blocks or covers short balls here.'),
+      // Not drawn: an ellipse with the mean radii of the other two front
+      // players' ellipses in this diagram (4 and 2), centred on the drawn spot.
+      at(3, 4.37, 1.15, ellipse(4.37, 1.15, 2.00, 2.39, 0, 'not drawn (slide text + owner 2026-11-28)'),
+        `"etupelaajat hakevat pienet". Front-row short-ball defender, not a blocker. ${NO_BLOCK_24} Drawn near the net in the centre, between the two front ellipses, with no ellipse of its own; the area is from the slide text and the owner, sized like the other front players' ellipses.`),
       at(2, 7.33, 2.71, ellipse(6.93, 2.35, 2.06, 2.36, 0, 'blue ellipse'),
         '"etupelaajat hakevat pienet"'),
       at(5, 1.76, 6.71, ellipse(1.49, 6.30, 1.46, 2.62, 0, 'blue ellipse'),

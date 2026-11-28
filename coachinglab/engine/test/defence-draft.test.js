@@ -2,10 +2,11 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { ROLES } from '../src/index.js';
 import { formations, ROTATION_ORDER } from '../data/5-1.js';
-import { situations, DEFENCE_PLACE_BY_ROLE, defencePlace } from '../data/defence-draft.js';
+import { situations, DEFENCE_PLACE_BY_ROLE, defencePlace, STATUS, BLOCKER_MAX_Y } from '../data/defence-draft.js';
 
 const PLACES = [1, 2, 3, 4, 5, 6];
 const BACK_ROW = new Set([5, 6, 1]);
+const FRONT_ROW = new Set([4, 3, 2]);
 
 const ALL = Object.values(situations).flatMap((s) => [s, ...s.alternatives]);
 
@@ -123,20 +124,47 @@ test('D7 slide 17: in every 5-1 rotation each row gets places 1–6 once by role
   }
 });
 
-test('D7 the area carries the judging: on slides with boxes, every non-blocker has an area', () => {
-  // Open owner question (slide 24, bottom diagrams): whether these two block.
-  const OPEN = new Set(['takakentta-1:4', 'takakentta-6:3']);
+test('D7 the area carries the judging: a blocker is at the net with no area; every other player has an area (owner: off the net = not blocking)', () => {
   for (const s of ALL) {
     const places = Object.values(s.places);
-    if (!places.some((p) => p.area)) {
-      assert.ok([18, 19, 20].includes(s.source.slide), `${s.id}: no areas, but slide ${s.source.slide} draws boxes`);
-      continue;
-    }
+    const noBoxes = [18, 19, 20].includes(s.source.slide);
+    if (!places.some((p) => p.area)) assert.ok(noBoxes, `${s.id}: no areas, but slide ${s.source.slide} draws boxes`);
     for (const p of places) {
-      if (s.block.includes(p.place) || OPEN.has(`${s.id}:${p.place}`)) continue;
-      assert.ok(p.area, `${s.id} ${p.place}: no area`);
+      assert.equal(typeof p.blocker, 'boolean', `${s.id} ${p.place}: blocker flag`);
+      assert.equal(p.blocker, s.block.includes(p.place), `${s.id} ${p.place}: blocker flag matches block`);
+      if (p.blocker) {
+        assert.ok(p.y <= BLOCKER_MAX_Y, `${s.id} ${p.place}: blocker off the net (y ${p.y})`);
+        assert.ok(FRONT_ROW.has(p.place), `${s.id} ${p.place}: blocker in the back row`);
+        assert.equal(p.area, null, `${s.id} ${p.place}: blocker has an area`);
+      } else if (!noBoxes) {
+        assert.ok(p.area, `${s.id} ${p.place}: defender with no area`);
+      }
     }
   }
+});
+
+test('D7 slide 24: no block against the back-row attack; front players defend short balls; nothing left open (owner)', () => {
+  for (const [id, undrawn] of [['takakentta-1', 4], ['takakentta-6', 3]]) {
+    const s = situations[id];
+    assert.deepEqual(s.block, [], id);
+    assert.ok(Object.values(s.places).every((p) => !p.blocker), id);
+    const p = s.places[undrawn];
+    assert.match(p.area.drawn, /^not drawn \(slide text \+ owner/, id);
+    assert.ok(inArea(p.x, p.y, p.area), id);
+    assert.match(p.note, /^"etupelaajat hakevat pienet"\. Front-row short-ball defender, not a blocker\. Owner 2026-11-28 .*"no, the whole theme of this slide is a broken block"/, id);
+  }
+  for (const id of ['rikkonainen-4', 'rikkonainen-2']) {
+    for (const place of [5, 6, 1]) assert.match(situations[id].places[place].note, /"no, their areas are self-explanatory"/, `${id} ${place}`);
+  }
+  for (const id of ['rikkonainen-4', 'rikkonainen-2', 'takakentta-1', 'takakentta-6']) {
+    const s = situations[id];
+    assert.equal(s.unclear, undefined, id);
+    for (const p of Object.values(s.places)) assert.doesNotMatch(p.note, /[Uu]nclear|read (here )?as|No job line/, `${id} ${p.place}`);
+  }
+});
+
+test('D7 header status: all owner questions answered', () => {
+  assert.match(STATUS, /all owner questions answered 2026-11-28/);
 });
 
 test('D7 slide 18: the girls line is not applied (owner: too precise)', () => {
