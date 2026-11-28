@@ -10,7 +10,7 @@
 //
 // Keys: rotation id (engine-data/5-1.js), then player id. Values: list of quotes.
 
-export const SOURCE = 'Pelikirja §4';
+export const SOURCE = 'LP Kangasalan pelikirja (Outi Schutskoff), luku 4';
 
 // Only quotes that say why the player stands where they do in the BASE formation.
 // The playbook's "tarvittaessa voi vaihtaa…" sentences describe the alternative
