@@ -103,7 +103,7 @@ function reasonNodes(rid, id, cls = 'reason') {
 
 function header({ title, right, onBack }) {
   return h('header', { class: 'bar' },
-    h('button', { class: 'icon-btn', 'aria-label': copy.back, onclick: onBack || (() => up('#/')) }, icon('back')),
+    h('button', { class: 'icon-btn', 'aria-label': onBack ? copy.why.backUp : copy.back, onclick: onBack || (() => up('#/')) }, icon('back')),
     h('h1', { class: 'bar-title' }, title),
     h('div', { class: 'bar-right' }, right || ''));
 }
@@ -290,7 +290,7 @@ function whyHere(rotId, altWanted = false) {
       h('div', { class: 'who' },
         h('span', { class: `who-plate role-${p.role}` }, copy.roleLetter[p.role], h('small', {}, p.place)),
         h('div', {}, h('h2', { class: 'who-role' }, shy(roleName(p.role))),
-          h('p', { class: 'who-meta' }, `${copy.place(p.place)} · ${p.receiver ? copy.why.receiver : copy.why.notReceiver}`))),
+          h('p', { class: 'who-meta' }, `${copy.place(p.place)} · ${p.receiver ? copy.why.receiverInline : copy.why.notReceiverInline}`))),
       say,
       h('details', { class: 'rule rule-src' }, h('summary', {}, icon('rule'), copy.why.ruleSource),
         ...['feet', '7.4.3.1', '7.4.3.2', 'moment'].flatMap(ruleQuote)),
@@ -306,16 +306,15 @@ function whyHere(rotId, altWanted = false) {
     card.append(top);
     let line = '';
     if (kind === 'illegal') line = r.violations.map((v) => faultLine(work, v)).join(' ');
-    if (kind === 'legal') line = copy.why.legalMovedLine;
-    if (kind === 'level') line = copy.why.levelLine(...r.level.players.map((id) => placeOf(work, id)));
+        if (kind === 'level') line = copy.why.levelLine(...r.level.players.map((id) => placeOf(work, id)));
     if (kind === 'off') line = copy.why.offCourt && copy.why.offCourtLine;
     const body = h('div', { class: 'verdict-body' });
-    body.append(h('p', { class: 'verdict-line' }, line));
+    if (line) body.append(h('p', { class: 'verdict-line' }, line));
     card.append(body);
     if (kind === 'off') card.append(h('div', { class: 'rule-off' }, ...ruleQuote('inCourt')));
     if (kind === 'illegal' || kind === 'level') {
       const rules = [...new Set((r.violations?.length ? r.violations : [r.level]).map((v) => v.rule))];
-      card.append(h('details', { class: 'rule' }, h('summary', {}, icon('rule'), `${copy.why.rule} ${rules.join(', ')}`),
+      card.append(h('details', { class: 'rule' }, h('summary', {}, icon('rule'), `${rules.length > 1 ? copy.why.rules : copy.why.rule} ${rules.join(', ')}`),
         ...['feet', ...rules, 'moment'].flatMap(ruleQuote)));
     }
     return card;
@@ -557,13 +556,13 @@ function standRun(role) {
     // panel: the verdict and its one line, next to the next action
     const last = i === RUN_LENGTH - 1;
     const head = res.verdict === 'illegal' ? copy.stand.illegal : copy.stand.legal;
-    const line = res.verdict === 'illegal' ? res.violations.map((v) => faultLine(answeredPlayers, v, q.hidden.id)).join(' ') : copy.stand.legalLine;
+    const line = res.verdict === 'illegal' ? res.violations.map((v) => faultLine(answeredPlayers, v, q.hidden.id)).join(' ') : '';
     const slide = (q.f.source.match(/dia (\d+)/) || [])[1];
     const nextBtn = h('button', { class: 'btn btn-signal next-btn', onclick: () => { i += 1; if (i >= RUN_LENGTH) done(); else ask(); } },
       last ? copy.stand.finish : copy.stand.next, icon('next'));
     const card = h('div', { class: `verdict answer-bar v-${res.verdict}` },
       h('span', { class: 'verdict-ic' }, icon(res.verdict)),
-      h('div', { class: 'verdict-lines' }, h('h2', { class: 'verdict-head' }, shy(head)), h('p', { class: 'verdict-line' }, line)),
+      h('div', { class: 'verdict-lines' }, h('h2', { class: 'verdict-head' }, shy(head)), line ? h('p', { class: 'verdict-line' }, line) : ''),
       nextBtn);
     const legend = showExample ? h('p', { class: 'verdict-example' }, h('span', { class: 'ex-key', 'aria-hidden': 'true' }), copy.stand.exampleLine(slide)) : null;
     prompt.replaceChildren(card, legend || '');
@@ -600,7 +599,6 @@ function standRun(role) {
           h('span', { class: 'done-rot' }, r.rid),
           h('span', { class: 'done-ic' }, icon(r.verdict)),
           h('span', {}, copy.stand.tally[r.verdict])))),
-        h('p', { class: 'done-tally' }, copy.stand.tallyLine(n('legal'), n('illegal'))),
         h('div', { class: 'done-actions' },
           h('button', { class: 'btn btn-signal btn-block', onclick: () => route() }, copy.stand.again),
           h('button', { class: 'btn btn-ghost btn-block', onclick: () => up('#/missa') }, copy.stand.changeRole)))));
