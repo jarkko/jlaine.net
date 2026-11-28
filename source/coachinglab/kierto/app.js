@@ -1,7 +1,7 @@
 // Direction B "Pelikenttä" prototype: Start, Why here (coach), Where do I stand (player).
 // Rule decisions come only from the real engine; this file never re-implements the overlap rule.
-import { check, judge, rotate, ROLES, stance, centreOf, PLAYER_SIZE } from './vendor/engine/index.js';
-import { formations, ROTATION_ORDER } from './vendor/engine-data/5-1.js';
+import { check, judge, rotate, ROLES, stance, centreOf, PLAYER_SIZE } from './lib/engine/index.js';
+import { formations, ROTATION_ORDER } from './lib/engine-data/5-1.js';
 import { copy, shy } from './copy.js';
 import { reasonsFor, SOURCE } from './directions/pelikirja-s4.js';
 import { RULE, RULE_ORDER } from './directions/rule-quotes.js';

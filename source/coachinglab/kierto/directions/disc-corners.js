@@ -2,7 +2,7 @@
 // Shared by the three directions; drawing only, no rule. A disc is the engine's player,
 // PLAYER_SIZE across (D6), so two discs often overlap or touch: a badge must never land on a
 // neighbour's disc, and the two crosses of a fault go on the sides away from each other.
-import { PLAYER_SIZE } from '../vendor/engine/index.js';
+import { PLAYER_SIZE } from '../lib/engine/index.js';
 
 const R = PLAYER_SIZE / 2;
 /** The four badge corners of a disc, as signs on (x, y); y grows away from the net. */

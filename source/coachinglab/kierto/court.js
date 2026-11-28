@@ -1,6 +1,6 @@
 // Direction B court renderer: one SVG in metres (engine coordinates), net at the top.
 // Draws only; every legal/illegal decision comes from the engine's check() and judge().
-import { centreOf, PLAYER_SIZE } from './vendor/engine/index.js';
+import { centreOf, PLAYER_SIZE } from './lib/engine/index.js';
 import { copy } from './copy.js';
 import { CORNER, tabCorner, cornerAway } from './directions/disc-corners.js';
 import { clientToSvg, svgToClient } from './directions/svg-point.js';
