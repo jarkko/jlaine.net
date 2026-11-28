@@ -36,7 +36,7 @@ https://volleyboll.se/download/18.3c713ca71a0fb5d8ac073f36/1791196115378/Regelko
 > "Mottagande lag måste stå i rätt rotationsordning när domaren blåser till serve, men får förflytta sig när servaren börjar sin serverörelse (börjar röra armen för uppkast eller börjar rörelse för ansats till serve)."
 > "Spelare måste befinna sig på spelplanen fram till servetillslaget."
 
-Terms (SVBF): framlinjespelare, baklinjespelare, position 1–6, rotationsordning, uppställningsfel, rotationsfel, mottagande lag. Roles: passare, vänsterspiker, center, högerspiker, libero. Finland-Swedish club usage not verified.
+Terms (SVBF): framlinjespelare, baklinjespelare, position 1–6, rotationsordning, uppställningsfel, rotationsfel, mottagande lag. Roles: passare, vänsterspiker, center, högerspiker, libero. Finland-Swedish club usage not verified; owner's decision (2026-11-28): use the official Swedish (SVBF) vocabulary.
 
 ## Finland
 
