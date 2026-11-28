@@ -12,7 +12,8 @@ export const shy = (s) => s
   .replace(/Yleis(?=pelaaja)/g, `Yleis${SHY}`)
   .replace(/Keski(?=pelaaja)/g, `Keski${SHY}`)
   .replace(/Sijoittumis(?=virhe)/g, `Sijoittumis${SHY}`)
-  .replace(/Vastaanotto(?=ryhmitys)/g, `Vastaanotto${SHY}`);
+  .replace(/Vastaanotto(?=ryhmitys)/g, `Vastaanotto${SHY}`)
+  .replace(/Perus(?=muodostelma)/g, `Perus${SHY}`);
 
 import { PUT_BACK } from './directions/rule-quotes.js';
 import { PLACE } from './directions/c/proto/copy.js'; // place nicknames (pelikirja: "nelonen ja vitonen")

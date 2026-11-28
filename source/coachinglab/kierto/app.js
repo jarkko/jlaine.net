@@ -202,7 +202,7 @@ function whyHere(rotId, altWanted = false) {
   const panel = h('section', { class: 'panel', 'aria-live': 'polite' });
   // Formation switch (pelikirja §4 table headings), only where the slide has an alternative.
   const seg = h('div', { class: 'seg', role: 'radiogroup' });
-  const modeLabel = (f, i) => (i === 0 ? copy.why.modeBase : f.label || copy.why.modeAlt);
+  const modeLabel = (f, i) => shy(i === 0 ? copy.why.modeBase : f.label || copy.why.modeAlt);
   function buildSeg() {
     const modes = modesOf(rid());
     seg.style.setProperty('--n', modes.length);
