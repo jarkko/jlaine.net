@@ -31,6 +31,7 @@ const RULES = [
   [/\b[Vv]alitse, kumpi\b/g, '"kumpi" ilman vaihtoehtoja: sano ne, "Oletko pelaaja vai valmentaja?" (omistaja 2026-11-28)'],
   [/\b[Nn]apauta paikkasi\b/g, 'epäselvä: "Napauta kentällä kohtaa, jossa seisot." (omistaja 2026-11-28)'],
   [/\b[Nn]apauta\w*\b(?: [\wäöÄÖ]+)? (?:kohta|paikka|pelaaja|kenttä|nappi|painike)\b/g, 'napauttaa + partitiivi: "napauta kohtaa / pelaajaa / kenttää" (omistaja 2026-11-28)'],
+  [/\b[Nn]apaut\w* (?:ensin )?(?:pelaajaa ja sitten )?kenttää/g, 'epämääräinen: "napauta kohtaa, johon pelaaja sijoittuu", ei "napauta kenttää" (omistaja 2026-11-28)'],
   [/\b[Tt]äällä opit\b/g, 'käännöslaina "Here you\'ll learn": "Opi, …" (omistaja 2026-11-28)'],
   [/\b[Kk]aikki kuusi rotaatiota\b/g, 'täyte: tietysti kaikki kuusi; sano, mitä sovellus tekee (omistaja 2026-11-28)'],
   [/\bOletko (?:tänään )?pelaaja vai valmentaja\b/g, 'turha: molemmat ovet ovat kaikille (omistaja 2026-11-28)'],
