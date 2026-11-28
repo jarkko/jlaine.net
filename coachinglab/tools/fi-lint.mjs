@@ -34,6 +34,8 @@ const RULES = [
   [/\b[Tt]äällä opit\b/g, 'käännöslaina "Here you\'ll learn": "Opi, …" (omistaja 2026-11-28)'],
   [/\b[Kk]aikki kuusi rotaatiota\b/g, 'täyte: tietysti kaikki kuusi; sano, mitä sovellus tekee (omistaja 2026-11-28)'],
   [/\bOletko (?:tänään )?pelaaja vai valmentaja\b/g, 'turha: molemmat ovet ovat kaikille (omistaja 2026-11-28)'],
+  [/\b[Ee]i ota syöttöä\b/g, '"Ei ota syöttöä" (omistaja 2026-11-28): "ei vastaanota" tai "Muut"'],
+  [/\b(?:[Ss]eiso[nt]|seisoo|[Ss]eisot)\b/g, 'puhu sijoittumisesta, ei seisomisesta (omistaja 2026-11-28): "mihin sijoitun"'],
   [/kierros arpoo/g, 'toimijaksi kierros: "Uudella kierroksella järjestys arvotaan uudelleen."'],
   [/Vaihda rooli\b/g, '"Vaihda roolia"'],
   [/\$\{[^}]+\} \p{L}+(?:tta|ttä|ta|tä)\b(?!\p{L})/gu, 'numero + partitiivi rikkoutuu luvulla 1: "Sallittu ${n}"'],
