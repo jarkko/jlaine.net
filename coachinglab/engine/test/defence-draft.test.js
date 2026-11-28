@@ -174,3 +174,17 @@ test('D7 slide 25: the free net player stands at 3 m and the area covers 2.5–3
     }
   }
 });
+
+test('D7 slides 21–22: the box beside the block is the tip area of 1 (21) and 2 (22), not the blockers\' (owner)', () => {
+  for (const [id, owner, box] of [['hyokkays-4', 1, 'green box'], ['hyokkays-2', 2, 'blue box']]) {
+    const s = situations[id];
+    const p = s.places[owner];
+    assert.equal(p.area.drawn, box, id);
+    assert.match(p.note, /tip area\. Owner 2026-11-28 on the box: "yeah, so it means the area where the mentioned player defends tips/, id);
+    for (const b of s.block) {
+      assert.equal(s.places[b].area, null, `${id} blocker ${b}`);
+      assert.ok(inArea(s.places[b].x, s.places[b].y, p.area), `${id}: blocker ${b} is drawn inside the tip area`);
+      assert.doesNotMatch(s.places[b].note, /read (here )?as/, `${id} blocker ${b}: no open reading left`);
+    }
+  }
+});

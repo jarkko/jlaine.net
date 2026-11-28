@@ -22,7 +22,9 @@
 //   2. the exact spot varies; it is compared against the `area` the slide draws
 //      for that situation. The area carries the judging; the spot is one
 //      club's example, not the answer. A place has `area: null` only where its
-//      slide draws no box for it: the blockers at the net, the two players
+//      slide draws no box for it: the blockers at the net (on slides 21–22 the
+//      box drawn around the block is the tip area of the player the slide
+//      names for tips, owner 2026-11-28), the two players
 //      whose block is unclear on slide 24 (bottom diagrams), and slides 18–20,
 //      which draw no boxes at all.
 //
@@ -179,6 +181,9 @@ const alternative = ({ id, alternativeTo, name, source, block, notes, opponents 
 const PASSARI_NOSTAA = 'passari nostaa puolustuspallot liberolle tai keskipelaajalle, joka passaa';
 const KATSE = 'katse kohdistuu pallo – PASSARI – pallo – hyökkääjä';
 const TAKAKENTTA_REAGOI = 'takakentän pelaajat reagoivat passiin ja siirtyvät puolustuspaikoille';
+// Slides 21–22: the box beside the block is the tip area of the player the
+// slide names for tips (1 on slide 21, 2 on slide 22), not the blockers' area.
+const TIP_AREA_OWNER = 'Owner 2026-11-28 on the box: "yeah, so it means the area where the mentioned player defends tips. whether the blockers are in that area is slightly irrelevant, although they of course sometimes can also defend bad, high, tips".';
 
 // Slide 18's back-row spots, from its text (used again on slides 19 and 20).
 const BACK_18 = {
@@ -272,13 +277,13 @@ export const situations = {
     notes: ['raja kiinni, laitatorjujan vasen käsi pallon kohdalla', PASSARI_NOSTAA],
     opponents: [{ place: 4, x: 8.9, y: -1.3, attacker: true }],
     places: [
-      at(3, 7.23, 0.92, null, 'Two-player block with 2, drawn at the net. The slide gives 3 no line of its own. The green box also covers the block; read here as 1\'s area, so 3 has none.'),
-      at(2, 8.49, 0.83, null, '"raja kiinni, laitatorjujan vasen käsi pallon kohdalla". Blocks with 3 at the net; no area of its own (see 3).'),
+      at(3, 7.23, 0.92, null, 'Two-player block with 2, drawn at the net. The slide gives 3 no line of its own. No area: the green box around the block is 1\'s tip area (owner 2026-11-28).'),
+      at(2, 8.49, 0.83, null, '"raja kiinni, laitatorjujan vasen käsi pallon kohdalla". Blocks with 3 at the net. No area: the green box around the block is 1\'s tip area (owner 2026-11-28).'),
       at(4, 1.54, 3.0, rect(0.0, 0.1, 4.9, 4.3, 'blue box'),
         '"nelospaikka puolustaa tiukemmat viistot ja hakee tsekit ja peipit, nousee kolmen metrin viivalle". y = 3 m from the text (drawn at y 2.9).',
         { drawn: { x: 1.5, y: 2.9 } }),
       at(1, 7.35, 4.26, rect(4.1, 0.1, 9.0, 5.2, 'green box'),
-        '"ykköspaikka hakee peipit ja käsistä sivuun lähtevät". Green box read as 1\'s area; it also covers the block (3 and 2).'),
+        `"ykköspaikka hakee peipit ja käsistä sivuun lähtevät". The green box is 1's tip area. ${TIP_AREA_OWNER}`),
       at(5, 1.44, 5.88, rect(0.1, 4.1, 4.6, 8.8, 'purple box'),
         '"vitospaikka puolustaa viistolyönnit sekä pitkän kulman ja on valmiina torjunnan kosketuksiin – näkee pelaajan ja pallon". Arrow drawn from 5 towards the court centre (down and right). The attack line on the slide runs from the attacker to 5.'),
       at(6, 5.19, 7.12, rect(3.6, 5.0, 9.0, 9.0, 'red box'),
@@ -296,10 +301,10 @@ export const situations = {
     notes: ['raja auki, laitatorjujan vasen käsi pallon kohdalla', PASSARI_NOSTAA],
     opponents: [{ place: 2, x: 0.4, y: -0.9, attacker: true }],
     places: [
-      at(4, 1.26, 0.88, null, '"raja auki, laitatorjujan vasen käsi pallon kohdalla". Blocks with 3 at the net; the blue box covers the block too but is read as 2\'s area.'),
-      at(3, 2.34, 0.83, null, 'Two-player block with 4, drawn at the net. The slide gives 3 no line of its own.'),
+      at(4, 1.26, 0.88, null, '"raja auki, laitatorjujan vasen käsi pallon kohdalla". Blocks with 3 at the net. No area: the blue box around the block is 2\'s tip area (owner 2026-11-28).'),
+      at(3, 2.34, 0.83, null, 'Two-player block with 4, drawn at the net. The slide gives 3 no line of its own. No area: the blue box around the block is 2\'s tip area (owner 2026-11-28).'),
       at(2, 4.11, 1.82, rect(0.0, 0.1, 5.0, 4.7, 'blue box'),
-        '"kakkospaikka hakee peipit". Blue box read as 2\'s area; it also covers the block (4 and 3).'),
+        `"kakkospaikka hakee peipit". The blue box is 2's tip area. ${TIP_AREA_OWNER}`),
       at(1, 7.61, 3.92, rect(4.6, 0.1, 9.0, 5.2, 'green box'),
         '"ykköspaikka puolustaa mahdollisen viistolyönnin ja hakee tsekit". Arrows drawn from 1 forwards and to the left.'),
       at(5, 0.74, 6.29, rect(0.1, 4.2, 2.7, 9.0, 'purple lane'),
