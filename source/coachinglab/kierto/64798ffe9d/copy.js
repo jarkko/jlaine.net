@@ -30,8 +30,11 @@ export const copy = {
     playerDoorSub: 'Napauta kohtaa, johon sijoitut, kun vastustaja syöttää. Näet heti, onko sijoittuminen sallittu.',
     playerDoorCta: 'Pelaa',
     coachDoor: 'Miksi tässä?',
-    coachDoorSub: 'Pelaajien sijoittuminen ja perustelut LP Kangasalan pelikirjasta (Outi Schutskoff). Vedä pelaajaa, niin näet, missä kohdassa tulee sijoittumisvirhe.',
+    coachDoorSub: 'Pelaajien sijoittuminen ja perustelut LP Kangasalan pelikirjasta (Outi Schutskoff, 2018). Vedä pelaajaa, niin näet, missä kohdassa tulee sijoittumisvirhe.',
     coachDoorCta: 'Avaa',
+    puzzleDoor: 'Mihin kaikki sijoittuvat?', // NEW: needs review
+    puzzleDoorSub: 'Sijoita pelaajat kentälle ja tarkista, onko sijoittuminen sallittu. Lopuksi näet ryhmityksen LP Kangasalan pelikirjasta (Outi Schutskoff, 2018).', // NEW: needs review
+    puzzleDoorCta: 'Aloita', // NEW: needs review
     about: 'Säännöt ja lähteet',
   },
   roles: {
@@ -100,6 +103,35 @@ export const copy = {
     again: 'Pelaa uudestaan',
     changeRole: 'Vaihda roolia',
     tally: { legal: 'sallittu', illegal: 'virhe' },
+  },
+  // "Mihin kaikki sijoittuvat?" (route kokoa): the user places the whole rotation on the court.
+  // Verdict heads (Sallittu, Sijoittumisvirhe) and fault lines are shared with the other modes.
+  puzzle: {
+    title: 'Mihin kaikki sijoittuvat?', // NEW: needs review
+    bench: 'Pelaajat', // NEW: needs review (aria label of the tray)
+    hint: 'Vedä pelaajat kentälle tai napauta ensin pelaajaa ja sitten kohtaa, johon hän sijoittuu.', // NEW: needs review
+    hintPicked: (who) => `Napauta kohtaa, johon ${who} sijoittuu.`, // NEW: needs review (who: stand.rowRole, e.g. hakkuri, etuyleispelaaja)
+    hintKeys: 'Siirrä pelaajaa nuolinäppäimillä. Delete-näppäin siirtää hänet pois kentältä.', // NEW: needs review
+    hintReady: 'Tarkista, onko sijoittuminen sallittu.', // NEW: needs review
+    toBench: 'Siirrä pois kentältä', // NEW: needs review
+    clear: 'Tyhjennä kenttä', // NEW: needs review
+    check: 'Tarkista', // NEW: needs review
+    again: 'Siirrä pelaajia', // NEW: needs review
+    ghostLine: (slide) => `Katkoviivat näyttävät esimerkkipaikat LP Kangasalan pelikirjasta (Outi Schutskoff, 2018${slide ? `, dia ${slide}` : ''}).`, // NEW: needs review
+    // one is said in words; a no-break space keeps the number with its noun
+    moreFaults: (n) => (n === 1 ? 'Kentällä on merkitty vielä yksi virhe.' : `Kentällä on merkitty vielä ${n}\u00a0virhettä.`), // NEW: needs review
+    progress: (i, n) => `Rotaatio ${i}/${n}`, // NEW: needs review
+    score: (ok, n) => `${ok}/${n} pelaajaa oikein`, // NEW: needs review
+    // the count goes last: fi-lint rejects a number before a partitive noun (the owner's wording was "4/6 rotaatiota sallittu")
+    legalCount: (ok, n) => `Sallittuja rotaatioita ${ok}/${n}`, // NEW: needs review
+    // the row word on the two yleispelaajat's discs before the verdict (no place numbers: that is the answer)
+    tag: { front: 'etu', back: 'taka' }, // NEW: needs review
+  },
+  // the role letters, from a header button on every mode screen
+  vocab: {
+    button: 'Sanasto', // NEW: needs review
+    title: 'Sanasto', // NEW: needs review
+    rows: 'Nimen alussa etu- tai taka- kertoo, pelaako pelaaja etu- vai takakentällä, esimerkiksi etuyleispelaaja ja takapassari.', // NEW: needs review
   },
   about: {
     title: 'Säännöt ja lähteet',

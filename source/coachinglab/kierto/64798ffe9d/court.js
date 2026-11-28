@@ -65,6 +65,8 @@ function plate(g, p, c, cls, opts = {}) {
     el('path', { d: opts.verdict === 'legal' ? 'M -0.075 0.0 L -0.02 0.06 L 0.08 -0.065' : 'M -0.065 -0.065 L 0.065 0.065 M 0.065 -0.065 L -0.065 0.065', class: 'plate-mark' }, b);
     return pg;
   }
+  if (opts.tag) rowTag(tg, opts.tag, opts.tagFont || 0.22);
+  if (opts.places === false) return pg; // kokoa before the verdict: the place is the answer
   const q = at({ x: 0, y: 0 }, opts.tab || 'tr');
   el('circle', { cx: q.x, cy: q.y, r: 0.14, class: 'plate-tab' }, tg);
   const n = el('text', { x: q.x - 0.005, y: q.y + 0.07, class: 'plate-place', 'text-anchor': 'middle' }, tg);
@@ -72,11 +74,23 @@ function plate(g, p, c, cls, opts = {}) {
   return pg;
 }
 
+/** The row word under a disc ("etu" / "taka"), for the two yleispelaajat of the kokoa mode: a light
+ * pill overlapping the disc's lower edge, `font` metres high (render keeps it at least 10 px). */
+function rowTag(g, word, font) {
+  const w = word.length * font * 0.62 + font * 0.9, hgt = font * 1.38, top = R * 0.62;
+  const tg = el('g', { class: 'plate-tagged' }, g);
+  el('rect', { x: -w / 2, y: top, width: w, height: hgt, rx: hgt / 2, class: 'plate-tag-bg' }, tg);
+  const t = el('text', { x: 0, y: top + hgt * 0.72, class: 'plate-tag', 'text-anchor': 'middle', style: `font-size:${font}px` }, tg);
+  t.textContent = word;
+  return top + hgt;
+}
+
 /**
  * A court instance. `render(state)` redraws everything from plain data:
- * players, hiddenId, selectedId, dragId, youId, verdict, decisive (violations or level comparisons), example ({x, y}), links.
+ * players, hiddenId, selectedId, dragId, youId, verdict, decisive (violations or level comparisons), example ({x, y}),
+ * ghosts ([{ role, place, c: {x, y} }]), links.
  */
-export function createCourt(host, { label } = {}) {
+export function createCourt(host, { label, nameOf } = {}) {
   const id = `court${++uid}`;
   const svg = el('svg', {
     viewBox: `${VB.x} ${VB.y} ${VB.w} ${VB.h}`, class: 'court', id, role: 'img',
@@ -98,8 +112,42 @@ export function createCourt(host, { label } = {}) {
     return { x: q.x - r.left, y: q.y - r.top };
   }
 
+  // the role name of the disc under the mouse, or of the selected disc while the court has keyboard
+  // focus: a small label above the disc (names come from the screen: `nameOf`)
+  const tip = document.createElement('div');
+  tip.className = 'disc-tip'; tip.hidden = true; tip.setAttribute('aria-hidden', 'true');
+  host.appendChild(tip);
+  let last = null, hoverId = null;
+  function showTip(id) {
+    const p = id && last && !last.dragId && last.players.find((q) => q.id === id && q.id !== last.hiddenId);
+    if (!p || !nameOf) { tip.hidden = true; return; }
+    const c = centreOf(p), q = toClient(c.x, c.y - R);
+    tip.textContent = nameOf(p);
+    tip.style.left = `${q.x}px`; tip.style.top = `${q.y}px`;
+    tip.hidden = false;
+  }
+  const keyTip = () => showTip(document.activeElement === svg && last ? last.selectedId : hoverId);
+  svg.addEventListener('pointermove', (e) => {
+    if (e.pointerType !== 'mouse' || e.buttons) { hoverId = null; return keyTip(); }
+    const pt = toCourt(e.clientX, e.clientY);
+    let best = null;
+    for (const p of last ? last.players : []) {
+      const c = centreOf(p), d = Math.hypot(pt.x - c.x, pt.y - c.y);
+      if (d <= R + 0.06 && p.id !== last.hiddenId && (!best || d < best.d)) best = { id: p.id, d };
+    }
+    hoverId = best && best.id; keyTip();
+  });
+  svg.addEventListener('pointerleave', () => { hoverId = null; keyTip(); });
+  svg.addEventListener('pointerdown', () => { hoverId = null; tip.hidden = true; });
+  svg.addEventListener('focus', () => keyTip());
+  svg.addEventListener('blur', () => { tip.hidden = true; });
+
   function render(s) {
+    last = s;
     for (const g of [guides, plates, tabs, marks]) g.replaceChildren();
+    // the row tags stay readable however small the court is drawn: at least 10 px high
+    const k = svg.getBoundingClientRect().width / VB.w;
+    const tagFont = k ? Math.max(0.22, 10 / k) : 0.3;
     const shown = s.players.filter((p) => p.id !== s.hiddenId);
     const hot = new Map(); // player id -> 'is-fault' | 'is-level': both players of each deciding comparison
     for (const d of s.decisive || []) {
@@ -126,6 +174,13 @@ export function createCourt(host, { label } = {}) {
     }
     // the 2018 playbook spot, shown after an answer as one example (D4): a quiet dashed ghost, no label
     if (s.example) plate(guides, null, s.example, 'example-plate');
+    // a whole reference formation (kokoa): the same dashed ghosts, each with its role letter and place
+    for (const g of s.ghosts || []) {
+      const pg = plate(guides, null, g.c, 'example-plate ghost-plate');
+      const t = el('text', { x: -0.01, y: 0.1, class: 'ghost-label', 'text-anchor': 'middle' }, pg);
+      t.textContent = copy.roleLetter[g.role];
+      el('tspan', { class: 'ghost-place' }, t).textContent = String(g.place);
+    }
     // the disc in hand is drawn last, above every place badge
     // each place badge on a corner no neighbouring disc covers
     const centres = new Map(shown.map((p) => [p.id, centreOf(p)]));
@@ -148,9 +203,21 @@ export function createCourt(host, { label } = {}) {
       if (faultRing) el('circle', { cx: c.x, cy: c.y, r: R + 0.16, class: 'fault-ring' }, guides);
       else if (p.id === s.youId && s.verdict === 'legal') el('circle', { cx: c.x, cy: c.y, r: R + 0.16, class: 'legal-ring' }, guides);
       const away = partners.get(p.id) || [];
-      plate(p.id === s.dragId ? tabs : plates, p, c, cls, { top: tabs, tab: tabOf.get(p.id), verdict: p.id === s.youId ? s.verdict : null, corner: away.length ? cornerAway(c, away) : 'tr' });
+      plate(p.id === s.dragId ? tabs : plates, p, c, cls, { top: tabs, tab: tabOf.get(p.id), verdict: p.id === s.youId ? s.verdict : null, corner: away.length ? cornerAway(c, away) : 'tr',
+        places: s.places, tag: s.tags && s.tags[p.id], tagFont });
       if (hot.get(p.id) === 'is-fault' && p.id !== s.youId) faultBadge(marks, c, cornerAway(c, away, [tabOf.get(p.id)]));
     }
+    requestAnimationFrame(keyTip);
   }
   return { svg, id, render, toCourt, toClient, host };
+}
+
+/** One player's disc on its own, drawn as on the court (role letter, receiver frame; the place badge
+ * and a row tag as `opts` say), for the kokoa mode's bench, the disc in hand and the Sanasto sheet. */
+export function discSvg(p, opts = {}) {
+  const pad = R + 0.12;
+  const svg = el('svg', { viewBox: `${-pad} ${-pad} ${2 * pad} ${2 * pad}`, class: 'disc', 'aria-hidden': 'true' });
+  if (opts.tag) svg.style.overflow = 'visible'; // the tag hangs below the disc's square, as on the court
+  plate(svg, p, { x: 0, y: 0 }, p.receiver ? 'is-receiver' : 'is-other', { places: opts.places, tag: opts.tag, tagFont: opts.tagFont });
+  return svg;
 }
