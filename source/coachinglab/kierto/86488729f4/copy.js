@@ -106,7 +106,7 @@ export const copy = {
     lead: 'Sovellus tarkistaa paikat sääntöjen 7.4.3 ja §16.5.3 mukaan.',
     body: [
       'Pelaajien paikat on mitattu pelikirjan 2018 kuvista (diat 11–16). Puhekuplat perustuvat sääntöön 7.4.3 ja pelikirjaan. Lainaukset ovat pelikirjan luvusta 4.',
-      'Sovellus ei tallenna mitään. Tiliä ei tarvita, eikä käyttöä seurata.',
+      'Sovellus ei tallenna sinusta mitään, eikä tiliä tarvita. Sivujen käyttökerrat lasketaan nimettömästi ilman evästeitä.',
     ],
     close: 'Sulje',
   },
