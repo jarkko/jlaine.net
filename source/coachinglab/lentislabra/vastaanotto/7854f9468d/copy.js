@@ -22,7 +22,8 @@ import { RULE_SOURCE } from './directions/place-rule.js';
 
 // PLACEHOLDER: all strings below.
 export const copy = {
-  appName: 'Vastaanotto',
+  appName: 'Vastaanotto', // the part's name inside Lentislabra (owner 2026-11-29)
+  hub: 'Lentislabra', // the hub one level up (owner's name)
   start: {
     title: 'Vastaanotto',
     lede: 'Kun vastustaja syöttää, joukkue sijoittuu vastaanottoon rotaation mukaan. Opi, mihin kukin sijoittuu ja miksi.',
