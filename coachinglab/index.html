@@ -7,7 +7,7 @@
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#f0f2f7" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0e1424" media="(prefers-color-scheme: dark)">
-<title>Coachinglab</title>
+<title>Coaching Lab</title>
 <meta name="description" content="Työkaluja lentopallovalmentajille ja pelaajille.">
 <link rel="icon" href="data:,">
 <link rel="preload" href="/coachinglab/assets/Archivo.woff" as="font" type="font/woff" crossorigin>
@@ -64,7 +64,8 @@ h1 { font-size: clamp(40px, 9vw, 64px); line-height: 1; font-weight: 800; font-s
 .card p { margin: 0 0 12px; color: var(--muted); font-size: 15px; }
 .cta { display: inline-block; background: var(--cta); color: var(--cta-ink); font-weight: 700; font-size: 15px; padding: 8px 16px; border-radius: 999px; }
 .sec { font-size: 13px; text-transform: uppercase; letter-spacing: 0.06em; font-weight: 700; color: var(--muted); margin: 48px 0 8px; }
-.sec span { font-weight: 500; text-transform: none; letter-spacing: 0; }
+.lang { font-size: 11px; font-weight: 700; letter-spacing: 0.04em; color: var(--muted); border: 1px solid var(--line); border-radius: 4px; padding: 1px 5px; }
+.meta { display: flex; align-items: center; gap: 10px; }
 .posts { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
 .posts li { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; border-bottom: 1px solid var(--line); }
 .posts a { color: inherit; font-weight: 650; font-size: 18px; text-decoration: none; padding: 14px 0; flex: 1; }
@@ -83,8 +84,8 @@ footer a { color: inherit; }
 </head>
 <body>
 <main>
-  <h1>Coachinglab</h1>
-  <p class="lede">Työkaluja ja kirjoituksia valmentajille ja pelaajille.</p>
+  <h1>Coaching Lab</h1>
+  <p class="lede">Työkaluja ja artikkeleita valmentajille ja pelaajille.</p>
 
   <a class="card" href="/coachinglab/kierto/">
     <svg viewBox="0 0 96 96" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
@@ -106,10 +107,10 @@ footer a { color: inherit; }
     </div>
   </a>
 
-  <h3 class="sec">Kirjoituksia <span>englanniksi</span></h3>
+  <h3 class="sec">Artikkelit</h3>
   <ul class="posts">
-    <li><a href="/2026/07/09/stop-racing-your-vo2max/">Stop racing your VO2max</a><time datetime="2026-07-09">9.7.2026</time></li>
-    <li><a href="/2026/05/28/change-the-game-not-the-player/">Change the game, not the player</a><time datetime="2026-05-28">28.5.2026</time></li>
+    <li><a href="/2026/07/09/stop-racing-your-vo2max/" hreflang="en">Stop racing your VO2max</a><span class="meta"><span class="lang" title="englanniksi">EN</span><time datetime="2026-07-09">9.7.2026</time></span></li>
+    <li><a href="/2026/05/28/change-the-game-not-the-player/" hreflang="en">Change the game, not the player</a><span class="meta"><span class="lang" title="englanniksi">EN</span><time datetime="2026-05-28">28.5.2026</time></span></li>
   </ul>
 
   <p class="soon">Lisää on tulossa.</p>
