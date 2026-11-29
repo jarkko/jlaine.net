@@ -32,6 +32,15 @@ layout: null
     </div>
   </a>
 
+  <h3 class="sec">Artikkelit</h3>
+  <ul class="posts">
+{%- comment %} Every coaching post tagged volleyball or beach volleyball, newest first. {% endcomment %}
+{%- for post in site.categories.coaching %}{% unless post.categories contains 'volleyball' or post.categories contains 'beach volleyball' %}{% continue %}{% endunless %}
+{%- assign lang = nil %}{% for c in post.categories %}{% if c == 'fi' or c == 'en' or c == 'sv' %}{% assign lang = c %}{% endif %}{% endfor %}
+    <li><a href="{{ post.url }}"{% if lang %} hreflang="{{ lang }}"{% endif %}>{{ post.title }}</a><span class="meta">{% if lang %}<span class="lang" title="{% case lang %}{% when 'en' %}englanniksi{% when 'sv' %}ruotsiksi{% else %}suomeksi{% endcase %}">{{ lang | upcase }}</span>{% endif %}<time datetime="{{ post.date | date: '%Y-%m-%d' }}">{{ post.date | date: '%-d.%-m.%Y' }}</time></span></li>
+{%- endfor %}
+  </ul>
+
 </main>
 <footer><a href="/">jlaine.net</a></footer>
 </body>
