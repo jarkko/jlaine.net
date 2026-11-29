@@ -57,3 +57,10 @@ Every option shares the same core: the overlap engine (feet, pairs and rows, lev
 - **Later slices:** the foundations explorer (activity 1), charts with alternatives and receiver counts, goals, guess-first and coach mode, the streak and fading guidance, the systems ladder, English.
 
 Decided: C (owner, 2026-11-01). Recorded as D2 in `brief.md`.
+
+## Backlog
+
+- **3v3 (and 4v4) rotation models towards 6v6** (federation coaching-education colleague, WhatsApp 2026-11-29; owner: "very good idea"). Interactive models of how to practise the different rotations in the 3v3 series as a step towards 6v6.
+  - Use: linkable from the level-1 coach course (1-taso), and embeddable directly, e.g. in eLentis, the federation's learning platform.
+  - Source material: the federation's recorded 3v3 systems session, on the coach-education YouTube channel (https://www.youtube.com/watch?v=R9eWnR83aYM). The colleague offered the video; it may not cover everything that can be practised. eLentis also has older, hidden 4v4 development videos (an earlier online course existed when 4v4 was played).
+  - Needs: an embeddable mode (iframe-friendly: no app chrome, no external navigation); 3v3/4v4 court and rotation data from that source, never invented; related research in `playbook/research/3v3-tactics.md`.
