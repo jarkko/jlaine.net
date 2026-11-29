@@ -8,86 +8,18 @@
 <meta name="theme-color" content="#f0f2f7" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0e1424" media="(prefers-color-scheme: dark)">
 <title>Coaching Lab</title>
-<meta name="description" content="Työkaluja lentopallovalmentajille ja pelaajille.">
+<meta name="description" content="Työkaluja ja artikkeleita valmentajille ja pelaajille.">
 <link rel="icon" href="data:,">
 <link rel="preload" href="/coachinglab/assets/Archivo.woff" as="font" type="font/woff" crossorigin>
+<link rel="stylesheet" href="/coachinglab/assets/lab.css">
 <script defer data-cfasync="false" src="https://umami.monitoring.koivupiilo.fi/script.js" data-website-id="93d749fa-bc76-4365-8093-b1f7c01fbfe9" data-domains="jlaine.net"></script>
-<style>
-@font-face { font-family: 'Archivo'; src: url('/coachinglab/assets/Archivo.woff') format('woff'); font-weight: 100 900; font-stretch: 62% 125%; font-display: swap; }
-:root {
-  --bg: oklch(95.5% 0.01 258);
-  --card: oklch(99.5% 0 255);
-  --ink: oklch(22% 0.045 264);
-  --muted: oklch(45% 0.03 262);
-  --line: oklch(91% 0.016 258);
-  --cta: oklch(42% 0.17 264);
-  --cta-ink: oklch(99% 0.004 255);
-  --court: oklch(38% 0.13 262);
-  --court-line: oklch(97% 0.008 250);
-  --signal: oklch(91% 0.2 118);
-  --focus: oklch(46% 0.2 264);
-}
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: oklch(17% 0.026 262);
-    --card: oklch(22.5% 0.032 262);
-    --ink: oklch(96% 0.008 250);
-    --muted: oklch(77% 0.02 255);
-    --line: oklch(29% 0.038 262);
-    --cta: oklch(91% 0.2 118);
-    --cta-ink: oklch(20% 0.04 264);
-    --focus: oklch(91% 0.2 118);
-  }
-}
-*, *::before, *::after { box-sizing: border-box; }
-html { -webkit-text-size-adjust: 100%; background: var(--bg); }
-body {
-  margin: 0; min-height: 100dvh; background: var(--bg); color: var(--ink);
-  font: 17px/1.5 'Archivo', system-ui, sans-serif;
-  display: flex; flex-direction: column;
-  padding: max(48px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(24px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
-}
-main { width: 100%; max-width: 640px; margin: 0 auto; flex: 1; }
-h1 { font-size: clamp(40px, 9vw, 64px); line-height: 1; font-weight: 800; font-stretch: 90%; letter-spacing: -0.02em; margin: 0 0 16px; }
-.lede { font-size: 20px; color: var(--muted); margin: 0 0 48px; max-width: 32em; }
-.card {
-  display: grid; grid-template-columns: 96px 1fr; gap: 20px; align-items: center;
-  background: var(--card); border: 1px solid var(--line); border-radius: 16px;
-  padding: 20px; color: inherit; text-decoration: none;
-  transition: transform 160ms cubic-bezier(0.16, 1, 0.3, 1), border-color 160ms;
-}
-.card:hover { border-color: var(--muted); }
-.card:active { transform: scale(0.99); }
-.card:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
-.card svg { width: 96px; height: 96px; display: block; border-radius: 10px; }
-.card h2 { font-size: 24px; line-height: 1.15; margin: 0 0 4px; font-weight: 750; }
-.card p { margin: 0 0 12px; color: var(--muted); font-size: 15px; }
-.cta { display: inline-block; background: var(--cta); color: var(--cta-ink); font-weight: 700; font-size: 15px; padding: 8px 16px; border-radius: 999px; }
-.sec { font-size: 13px; text-transform: uppercase; letter-spacing: 0.06em; font-weight: 700; color: var(--muted); margin: 48px 0 8px; }
-.lang { font-size: 11px; font-weight: 700; letter-spacing: 0.04em; color: var(--muted); border: 1px solid var(--line); border-radius: 4px; padding: 1px 5px; }
-.meta { display: flex; align-items: center; gap: 10px; }
-.posts { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
-.posts li { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; border-bottom: 1px solid var(--line); }
-.posts a { color: inherit; font-weight: 650; font-size: 18px; text-decoration: none; padding: 14px 0; flex: 1; }
-.posts a:hover { text-decoration: underline; text-underline-offset: 3px; }
-.posts a:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; border-radius: 4px; }
-.posts time { color: var(--muted); font-size: 13px; white-space: nowrap; font-variant-numeric: tabular-nums; }
-.soon { margin: 24px 0 0; color: var(--muted); font-size: 15px; }
-footer { width: 100%; max-width: 640px; margin: 64px auto 0; font-size: 13px; color: var(--muted); }
-footer a { color: inherit; }
-@media (max-width: 420px) {
-  .card { grid-template-columns: 72px 1fr; gap: 16px; padding: 16px; align-items: start; }
-  .card svg { width: 72px; height: 72px; }
-}
-@media (prefers-reduced-motion: reduce) { .card { transition: none; } }
-</style>
 </head>
 <body>
 <main>
   <h1>Coaching Lab</h1>
   <p class="lede">Työkaluja ja artikkeleita valmentajille ja pelaajille.</p>
 
-  <a class="card" href="/coachinglab/kierto/">
+  <a class="card" href="/coachinglab/lentislabra/">
     <svg viewBox="0 0 96 96" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
       <rect width="96" height="96" fill="var(--court)"/>
       <g fill="none" stroke="var(--court-line)" stroke-width="2">
@@ -100,9 +32,10 @@ footer a { color: inherit; }
       </g>
       <circle cx="48" cy="58" r="6" fill="var(--signal)"/>
     </svg>
+
     <div>
-      <h2>Vastaanotto</h2>
-      <p>Opi, mihin kukin sijoittuu vastaanotossa ja miksi.</p>
+      <h2>Lentislabra</h2>
+      <p>Lentopallon työkalut, alkuun vastaanotto.</p>
       <span class="cta">Avaa</span>
     </div>
   </a>
