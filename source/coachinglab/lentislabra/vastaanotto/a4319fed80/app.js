@@ -3,9 +3,10 @@
 // Rule decisions come only from the real engine; this file never re-implements the overlap rule.
 import { check, judge, rotate, ROLES, stance, centreOf, PLAYER_SIZE } from './lib/engine/index.js';
 import { formations, ROTATION_ORDER } from './lib/engine-data/5-1.js';
-import { copy, shy } from './copy.js';
+import { copy, shy, RULE, lang, setLang, fromFi, playbookQuote, LANGS, PACKS, DEFAULT_LANG } from './i18n.js';
+import { splitLang, withLang } from './route-path.js';
 import { reasonsFor, SOURCE } from './directions/pelikirja-s4.js';
-import { RULE, RULE_ORDER } from './directions/rule-quotes.js';
+import { RULE_ORDER } from './directions/rule-quotes.js';
 import { placeRule } from './directions/place-rule.js';
 import { bubbleLines } from './directions/bubbles.js';
 import { keepAimed } from './directions/bubble-tail.js';
@@ -42,6 +43,7 @@ const ICON = {
   legal: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
   illegal: '<path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/>',
   rule: '<path d="M6 4h9l3 3v13H6z"/><path d="M9 11h6M9 15h6"/>',
+  globe: '<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.3 2.3 3.5 5.1 3.5 8.5s-1.2 6.2-3.5 8.5c-2.3-2.3-3.5-5.1-3.5-8.5s1.2-6.2 3.5-8.5z"/>',
   vocab: '<path d="M4 5.5c2.6-1 5.3-1 8 .8v13c-2.7-1.8-5.4-1.8-8-.8z"/><path d="M20 5.5c-2.6-1-5.3-1-8 .8v13c2.7-1.8 5.4-1.8 8-.8z"/>',
 };
 const icon = (name, cls = '') => {
@@ -71,7 +73,7 @@ const placeOf = (players, id) => players.find((p) => p.id === id).place;
 const inCourt = (feet) => { const c = centreOf({ feet }); return c.x >= 0 && c.x <= 9 && c.y >= 0 && c.y <= 9; };
 const roleName = (r) => copy.roles[r];
 /** A player by role, never by place: etu-/taka- only for the two yleispelaajat (owner), e.g. "etuyleispelaaja", "hakkuri". */
-const roleWho = (p) => (p.role === 'yleispelaaja' ? copy.stand.rowRole(p.role, p.place) : p.role);
+const roleWho = (p) => (p.role === 'yleispelaaja' ? copy.stand.rowRole(p.role, p.place) : copy.roleWord[p.role]);
 const roleLabel = (p) => { const w = roleWho(p); return w[0].toUpperCase() + w.slice(1); };
 
 /** Sanasto: what the role letters mean, as mini discs with the full names (copy.roles). */
@@ -110,17 +112,18 @@ function minimap(players, highlightId) {
   const grid = h('div', { class: 'minimap', 'aria-hidden': 'true' });
   for (const pl of [4, 3, 2, 5, 6, 1]) {
     const p = at[pl];
-    grid.append(h('span', { class: `mm role-${p.role} ${p.id === highlightId ? 'is-hi' : ''} ${p.receiver ? 'is-rec' : ''}` },
+    grid.append(h('span', { class: `mm role-${p.role} ${p.id === highlightId ? 'is-hi' : ''} ${p.receiver ? 'is-rec' : ''} ${copy.roleLetter[p.role].length > 1 ? 'is-2' : ''}` },
       h('b', {}, copy.roleLetter[p.role]), h('i', {}, String(pl))));
   }
   return grid;
 }
 
-/** Verbatim pelikirja §4 quotes with their source; nothing when §4 has none. */
+/** Verbatim pelikirja §4 quotes with their source; nothing when §4 has none. In English and
+ * Swedish the quote is translated, and its source line says so. */
 function reasonNodes(rid, id, cls = 'reason') {
   const qs = reasonsFor(rid, id);
   if (!qs.length) return [];
-  return [...qs.map((t) => h('p', { class: cls }, shy(t))), h('p', { class: 'reason-source' }, SOURCE)];
+  return [...qs.map((t) => h('p', { class: cls }, shy(playbookQuote(t)))), h('p', { class: 'reason-source' }, copy.fromFi ? copy.fromFi.playbookSource : SOURCE)];
 }
 
 function header({ title, right, onBack }) {
@@ -135,12 +138,18 @@ function header({ title, right, onBack }) {
 // ---------- router ----------
 // Published (jlaine.net): clean paths below the base the page declares (<meta name="app-base">), e.g.
 // <base>miksi/P1; every route has a static copy of the page. Sandbox: #/miksi/P1.
+// The language is the route's first part, none for Finnish (route-path.js): <base>en/miksi/P1, #/en/miksi/P1.
 const BASE = document.querySelector('meta[name="app-base"]')?.content || null;
 // The hub one level up (…/lentislabra/ for …/lentislabra/vastaanotto/), shown on the start screen.
 const HUB = BASE ? BASE.replace(/[^/]+\/$/, '') : null;
-const link = (r) => (BASE ? BASE + r + (r ? '/' : '') : `#/${r}`);
+const linkIn = (l, r) => { const p = withLang(l, r); return BASE ? BASE + p + (p ? '/' : '') : `#/${p}`; };
+const link = (r) => linkIn(lang, r);
 const routeNow = () => (BASE ? decodeURI(location.pathname).slice(BASE.length).replace(/\.html$/, '') : location.hash.replace(/^#\/?/, ''));
-if (BASE && location.hash.startsWith('#/')) history.replaceState(null, '', link(location.hash.slice(2).replace(/\/$/, '')) + location.search); // old hash links
+if (BASE && location.hash.startsWith('#/')) { // old hash links, in the language of the hash or else of the path
+  const hashed = splitLang(location.hash.slice(2));
+  const l = hashed.lang !== DEFAULT_LANG ? hashed.lang : splitLang(routeNow()).lang;
+  history.replaceState(null, '', linkIn(l, hashed.parts.join('/')) + location.search);
+}
 function nav(url, replace) {
   // replacing keeps our history.state (its depth) in both modes; location.replace would drop it
   if (!BASE) { if (replace) { history.replaceState({ depth }, '', url); route(); } else if (location.hash === url) route(); else location.hash = url; return; }
@@ -158,7 +167,8 @@ function up(parent) {
 function route() {
   if (history.state && Number.isInteger(history.state.depth)) depth = history.state.depth;
   else { depth += 1; history.replaceState({ depth }, '', location.href); }
-  const parts = routeNow().split('/').filter(Boolean);
+  const { lang: l, parts } = splitLang(routeNow());
+  setLang(l);
   document.querySelectorAll('dialog[open]').forEach((d) => d.close());
   app.replaceChildren();
   if (parts[0] === 'miksi') return whyHere(ROTATION_ORDER.includes(parts[1]) ? parts[1] : 'P1', parts[2] || null);
@@ -214,9 +224,17 @@ function start() {
       h('p', { class: 'door-sub' }, sub),
       h('span', { class: `btn ${kind === 'player' ? 'btn-signal' : kind === 'puzzle' ? 'btn-ghost' : 'btn-solid'} door-cta` }, cta, icon('next'))));
   const vocab = vocabSheet();
+  // Language: one tap on a segmented control, each language named in itself; the screen redraws in
+  // place (no reload) and the sheet stays open in the new language. Nothing is stored.
+  const from = switchedFrom; switchedFrom = null;
+  const langSeg = h('div', { class: 'seg lang-seg', style: `--n: ${LANGS.length}; --i: ${LANGS.indexOf(from || lang)}` },
+    h('span', { class: 'seg-thumb', 'aria-hidden': 'true' }),
+    ...LANGS.map((l) => h('a', { href: linkIn(l, ''), hreflang: l, lang: l, 'aria-current': l === lang ? 'true' : null, onclick: (e) => switchLang(e, l) }, PACKS[l].copy.langName)));
   const about = h('dialog', { class: 'sheet', 'aria-labelledby': 'about-t' },
     h('div', { class: 'sheet-in' },
       h('h2', { id: 'about-t', class: 'sheet-title' }, copy.about.title),
+      h('nav', { class: 'lang', 'aria-labelledby': 'lang-t' },
+        h('h3', { id: 'lang-t', class: 'lang-title' }, icon('globe'), copy.about.language), langSeg),
       h('p', {}, copy.about.lead),
       ...RULE_ORDER.flatMap(ruleQuote),
       ...copy.about.body.map((p) => h('p', {}, p)),
@@ -231,9 +249,22 @@ function start() {
       door('coach', link('miksi/P1'), copy.start.coachDoor, copy.start.coachDoorSub, copy.start.coachDoorCta),
       door('puzzle', link('kokoa'), copy.start.puzzleDoor, copy.start.puzzleDoorSub, copy.start.puzzleDoorCta)),
     h('footer', { class: 'start-foot' },
-      h('button', { class: 'link-btn', onclick: () => about.showModal() }, copy.start.about),
+      h('button', { class: 'link-btn', 'aria-haspopup': 'dialog', onclick: () => about.showModal() }, icon('globe', 'link-ic'), copy.start.about),
       h('button', { class: 'link-btn', onclick: () => vocab.showModal() }, copy.vocab.button)),
     about, vocab));
+  if (from) { // just switched: the sheet again, in the new language, the thumb sliding over
+    about.showModal();
+    langSeg.querySelector('[aria-current]').focus();
+    requestAnimationFrame(() => requestAnimationFrame(() => langSeg.style.setProperty('--i', LANGS.indexOf(lang))));
+  }
+}
+let switchedFrom = null;
+function switchLang(e, l) {
+  if (e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return; // a new tab or window: the link as it is
+  e.preventDefault();
+  if (l === lang) return;
+  switchedFrom = lang;
+  nav(linkIn(l, ''), true); // a setting, not a step: the history entry is replaced
 }
 
 // ---------- Why here (coach) ----------
@@ -245,7 +276,7 @@ const formationOf = (rid, alt) => modesOf(rid)[alt] || formations[rid];
 const slideOf = (f) => (f.source.match(/dia (\d+)/) || [])[1] ?? '';
 
 function whyHere(rotId, altWanted = false) {
-  document.title = `${copy.why.title} · ${rotId}`;
+  document.title = `${copy.why.title} · ${copy.rotId(rotId)}`;
   let rot = ROTATION_ORDER.indexOf(rotId);
   let alt = altWanted ? altIndex(rotId, altWanted) : 0; // 0 = base
   let base = formationOf(ROTATION_ORDER[rot], alt);
@@ -254,7 +285,7 @@ function whyHere(rotId, altWanted = false) {
 
   const resetBtn = h('button', { class: 'btn btn-ghost btn-sm', 'aria-label': copy.why.reset, onclick: () => reset(true), disabled: true }, icon('reset'), h('span', {}, copy.why.reset));
   const stage = h('div', { class: 'stage' });
-  const court = createCourt(stage, { label: `${copy.why.title} ${rotId}`, nameOf: roleLabel });
+  const court = createCourt(stage, { label: `${copy.why.title} ${copy.rotId(rotId)}`, nameOf: roleLabel });
   court.svg.setAttribute('tabindex', '0');
   const rotLabel = h('div', { class: 'rot-label' });
   const rotBar = h('div', { class: 'rot-bar' },
@@ -264,7 +295,7 @@ function whyHere(rotId, altWanted = false) {
   const panel = h('section', { class: 'panel', 'aria-live': 'polite' });
   // Formation switch (pelikirja §4 table headings), only where the slide has an alternative.
   const seg = h('div', { class: 'seg', role: 'radiogroup' });
-  const modeLabel = (f, i) => shy(i === 0 ? copy.why.modeBase : f.label || copy.why.modeAlt);
+  const modeLabel = (f, i) => shy(i === 0 ? copy.why.modeBase : f.label ? fromFi(f.label) : copy.why.modeAlt);
   function buildSeg() {
     const modes = modesOf(rid());
     seg.style.setProperty('--n', modes.length);
@@ -299,8 +330,9 @@ function whyHere(rotId, altWanted = false) {
     altQuote.hidden = !alt;
     if (alt) {
       const fromSlide = altKey(a) === 'vaihtoehto';
-      // a slide's sentence is a verbatim quote; the owner's line is plain text with its rule source
-      altQuote.querySelector('blockquote').textContent = fromSlide ? `\u201d${a.name}\u201d` : a.name;
+      // a slide's sentence is a verbatim quote (translated in English and Swedish, and the caption
+      // says so); the owner's line is plain text with its rule source
+      altQuote.querySelector('blockquote').textContent = fromSlide ? copy.quote(playbookQuote(a.name)) : fromFi(a.name);
       altQuote.querySelector('figcaption').textContent = fromSlide ? copy.why.altSource(slideOf(a)) : copy.why.ownerAltSource;
     }
   }
@@ -333,7 +365,7 @@ function whyHere(rotId, altWanted = false) {
   }
   function drawRotLabel() {
     rotLabel.replaceChildren(
-      h('div', { class: 'rot-name' }, h('span', { class: 'rot-big display' }, ROTATION_ORDER[rot]), h('span', { class: 'rot-sub' }, copy.rotationName(ROTATION_ORDER[rot].slice(1)))),
+      h('div', { class: 'rot-name' }, h('span', { class: 'rot-big display' }, copy.rotId(ROTATION_ORDER[rot])), h('span', { class: 'rot-sub' }, copy.rotationName(ROTATION_ORDER[rot].slice(1)))),
       minimap(work, selectedId));
   }
   function drawPanel() {
@@ -347,7 +379,7 @@ function whyHere(rotId, altWanted = false) {
       return;
     }
     const p = work.find((q) => q.id === selectedId);
-    const say = h('div', { class: 'say' }, ...bubbleLines(base.id, p.id).map((l) => h('p', l.choice ? { class: 'choice' } : {}, shy(l.text))));
+    const say = h('div', { class: 'say' }, ...bubbleLines(base.id, p.id).map((l) => h('p', l.choice ? { class: 'choice' } : {}, shy(fromFi(l.text)))));
     panel.append(
       h('div', { class: 'who' },
         h('span', { class: `who-plate role-${p.role}` }, copy.roleLetter[p.role], h('small', {}, p.place)),
@@ -406,7 +438,7 @@ function whyHere(rotId, altWanted = false) {
     const fromById = Object.fromEntries(from.map((p) => [p.id, p.feet]));
     rot = next; base = target; result = null; decisive = []; resetBtn.disabled = true;
     history.replaceState(history.state, '', hashNow());
-    document.title = `${copy.why.title} · ${ROTATION_ORDER[rot]}`;
+    document.title = `${copy.why.title} · ${copy.rotId(ROTATION_ORDER[rot])}`;
     drawRotLabel(); drawMode(); drawPanel();
     rotLabel.classList.remove('flip'); void rotLabel.offsetWidth; rotLabel.classList.add('flip');
     busy = true;
@@ -589,7 +621,7 @@ function standRun(role) {
     prompt.replaceChildren(...[
       // the rotation is shown for every role, the passari included (owner, 2026-11-02)
       h('div', { class: 'ask' },
-        h('div', { class: 'ask-rot' }, h('span', { class: 'rot-big display' }, rid), h('span', { class: 'rot-sub' }, copy.rotationName(rid.slice(1)))),
+        h('div', { class: 'ask-rot' }, h('span', { class: 'rot-big display' }, copy.rotId(rid)), h('span', { class: 'rot-sub' }, copy.rotationName(rid.slice(1)))),
       ),
       h('h2', { class: 'ask-q display' }, copy.stand.prompt),
       h('p', { class: 'ask-you' }, h('span', { class: `you-plate role-${role}` }, copy.roleLetter[role]), copy.stand.you(shy(copy.stand.rowRole(role, hidden.place)))),
@@ -658,7 +690,7 @@ function standRun(role) {
         h('h2', { class: 'done-title' }, copy.stand.done),
         h('p', { class: 'done-score display' }, h('span', {}, String(n('legal'))), h('small', {}, `/${RUN_LENGTH}`)),
         h('ol', { class: 'done-list' }, results.map((r) => h('li', { class: `v-${r.verdict}` },
-          h('span', { class: 'done-rot' }, r.rid),
+          h('span', { class: 'done-rot' }, copy.rotId(r.rid)),
           h('span', { class: 'done-ic' }, icon(r.verdict)),
           h('span', {}, copy.stand.tally[r.verdict])))),
         h('div', { class: 'done-actions' },
@@ -720,7 +752,7 @@ function roundPips() {
 
 function puzzle(rid) {
   const f = formations[rid];
-  document.title = `${copy.puzzle.title} · ${rid}`;
+  document.title = `${copy.puzzle.title} · ${copy.rotId(rid)}`;
   // The user's discs carry no receiver frame: any legal arrangement passes, so the playbook's
   // receivers would be a hint that doesn't apply. The ghosts carry the playbook after the verdict.
   const own = f.players.map((p) => ({ ...p, receiver: false }));
@@ -738,7 +770,7 @@ function puzzle(rid) {
 
   const progress = roundPips();
   const stage = h('div', { class: 'stage' });
-  const court = createCourt(stage, { label: `${copy.puzzle.title} ${rid}`, nameOf: roleLabel });
+  const court = createCourt(stage, { label: `${copy.puzzle.title} ${copy.rotId(rid)}`, nameOf: roleLabel });
   court.svg.setAttribute('tabindex', '0');
   const hint = h('p', { class: 'pz-hint' });
   const toBenchBtn = h('button', { class: 'btn btn-ghost btn-sm pz-tobench', onclick: () => { toBench(selectedId); court.svg.focus({ preventScroll: true }); } }, copy.puzzle.toBench);
@@ -751,7 +783,7 @@ function puzzle(rid) {
     h('div', { class: 'bench', role: 'group', 'aria-label': copy.puzzle.bench }, slots),
     h('div', { class: 'pz-go' }, clearBtn, checkBtn));
   const panel = h('section', { class: 'panel panel-puzzle', 'aria-live': 'polite' }, edit);
-  const title = h('span', { class: 'pz-title' }, h('span', { class: 'pz-rot display' }, rid), h('span', { class: 'pz-sub' }, copy.rotationName(rid.slice(1))));
+  const title = h('span', { class: 'pz-title' }, h('span', { class: 'pz-rot display' }, copy.rotId(rid)), h('span', { class: 'pz-sub' }, copy.rotationName(rid.slice(1))));
   app.append(h('div', { class: 'place place-puzzle' },
     header({ title, right: progress.pips }),
     h('div', { class: 'play' }, h('div', { class: 'field-col' }, stage), h('div', { class: 'side' }, panel))));
@@ -1007,7 +1039,7 @@ function puzzleDone() {
       h('p', { class: 'pz-legal' }, copy.puzzle.legalCount(t.legal, t.rows.length)),
       h('ol', { class: 'pz-list' }, t.rows.map((r) => h('li', { class: `v-${r.legal ? 'legal' : 'illegal'}` },
         h('a', { href: link(`kokoa/${r.rid}`) },
-          h('span', { class: 'done-rot' }, r.rid),
+          h('span', { class: 'done-rot' }, copy.rotId(r.rid)),
           h('span', { class: 'pz-row-text' }, h('span', { class: 'pz-row-name' }, copy.rotationName(r.rid.slice(1))), h('span', { class: 'pz-row-score' }, copy.puzzle.score(r.ok, 6))),
           h('span', { class: 'done-ic', 'aria-label': r.legal ? copy.stand.legal : copy.stand.illegal, role: 'img' }, icon(r.legal ? 'legal' : 'illegal')),
           icon('next', 'pz-row-go'))))),

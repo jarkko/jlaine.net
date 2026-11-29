@@ -20,12 +20,22 @@ import { PLACE } from './directions/c/proto/copy.js'; // place nicknames (peliki
 const cap = (s) => s[0].toUpperCase() + s.slice(1);
 import { RULE_SOURCE } from './directions/place-rule.js';
 
+// The part's name inside the Lentislabra hub (owner): one key, used for the start title, the
+// window title and the exported page title.
+const APP_NAME = 'Vastaanotto';
+
+// The English and Swedish strings (copy-en.js, copy-sv.js) have this file's shape; Finnish is the
+// original. scripts/test-i18n.mjs checks that every key is in all three.
 // PLACEHOLDER: all strings below.
 export const copy = {
-  appName: 'Vastaanotto', // the part's name inside Lentislabra (owner 2026-11-29)
+  langName: 'Suomi',
+  appName: APP_NAME, // the part's name inside Lentislabra (owner 2026-11-29)
   hub: 'Lentislabra', // the hub one level up (owner's name)
+  noscript: 'Tämä harjoitus tarvitsee JavaScriptin.',
+  quote: (s) => `\u201d${s}\u201d`,
+  rotId: (rid) => rid, // P1–P6: passari paikalla 1–6
   start: {
-    title: 'Vastaanotto',
+    title: APP_NAME,
     lede: 'Kun vastustaja syöttää, joukkue sijoittuu vastaanottoon rotaation mukaan. Opi, mihin kukin sijoittuu ja miksi.',
     playerDoor: 'Mihin sijoitun?',
     playerDoorSub: 'Napauta kohtaa, johon sijoitut, kun vastustaja syöttää. Näet heti, onko sijoittuminen sallittu.',
@@ -40,6 +50,10 @@ export const copy = {
   },
   roles: {
     passari: 'Passari', hakkuri: 'Hakkuri', keskipelaaja: 'Keskipelaaja', yleispelaaja: 'Yleispelaaja', libero: 'Libero',
+  },
+  // a role inside a sentence
+  roleWord: {
+    passari: 'passari', hakkuri: 'hakkuri', keskipelaaja: 'keskipelaaja', yleispelaaja: 'yleispelaaja', libero: 'libero',
   },
   roleLetter: { passari: 'P', hakkuri: 'H', keskipelaaja: 'K', yleispelaaja: 'Y', libero: 'L' },
   rotationName: (n) => `Passari ${n}\u2011paikalla`,
@@ -137,12 +151,16 @@ export const copy = {
   about: {
     title: 'Säännöt ja lähteet',
     lead: 'Sovellus tarkistaa paikat sääntöjen 7.4.3 ja §16.5.3 mukaan.',
+    language: 'Kieli',
     body: [
       'Pelaajien paikat on arvioitu LP Kangasalan pelikirjan (Outi Schutskoff, 2018) kuvista (diat 11–16). Puhekuplat perustuvat sääntöön 7.4.3 ja pelikirjaan. Lainaukset ovat pelikirjan luvusta 4.',
       'Sovellus ei tallenna sinusta mitään, eikä tiliä tarvita. Sivujen käyttökerrat lasketaan nimettömästi ilman evästeitä.',
     ],
     close: 'Sulje',
   },
+  // Finnish is the original: data texts (speech bubbles, playbook quotes) are shown as they are.
+  // English and Swedish translate them here (see copy-en.js).
+  fromFi: null,
 };
 
 // Player reasons (M7) are not placeholder copy: they are verbatim pelikirja §4 quotes

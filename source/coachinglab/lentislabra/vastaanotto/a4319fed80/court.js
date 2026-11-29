@@ -1,7 +1,7 @@
 // Direction B court renderer: one SVG in metres (engine coordinates), net at the top.
 // Draws only; every legal/illegal decision comes from the engine's check() and judge().
 import { centreOf, PLAYER_SIZE } from './lib/engine/index.js';
-import { copy } from './copy.js';
+import { copy } from './i18n.js';
 import { CORNER, tabCorner, cornerAway } from './directions/disc-corners.js';
 import { clientToSvg, svgToClient } from './directions/svg-point.js';
 
@@ -56,8 +56,10 @@ function plate(g, p, c, cls, opts = {}) {
   const tg = opts.top ? el('g', { class: `plate plate-badges ${p ? `role-${p.role}` : ''} ${cls}`, transform: `translate(${c.x} ${c.y})` }, opts.top) : pg;
   el('circle', { r: R, class: 'plate-bg' }, pg);
   if (!p) return pg; // an outline only (the 2018 example spot)
-  const t = el('text', { x: -0.01, y: 0.14, class: 'plate-role', 'text-anchor': 'middle' }, pg);
-  t.textContent = copy.roleLetter[p.role];
+  // a two-letter role (English OH, MB, OP) is set smaller so it fits the disc
+  const letter = copy.roleLetter[p.role];
+  const t = el('text', { x: -0.01, y: letter.length > 1 ? 0.11 : 0.14, class: `plate-role${letter.length > 1 ? ' plate-role-2' : ''}`, 'text-anchor': 'middle' }, pg);
+  t.textContent = letter;
   if (opts.verdict) { // an answer: the verdict's shape in a badge in place of the place number
     const q = at({ x: 0, y: 0 }, opts.corner || 'tr');
     const b = el('g', { class: `plate-verdict pv-${opts.verdict}`, transform: `translate(${q.x} ${q.y})` }, tg);
@@ -177,7 +179,7 @@ export function createCourt(host, { label, nameOf } = {}) {
     // a whole reference formation (kokoa): the same dashed ghosts, each with its role letter and place
     for (const g of s.ghosts || []) {
       const pg = plate(guides, null, g.c, 'example-plate ghost-plate');
-      const t = el('text', { x: -0.01, y: 0.1, class: 'ghost-label', 'text-anchor': 'middle' }, pg);
+      const t = el('text', { x: -0.01, y: 0.1, class: `ghost-label${copy.roleLetter[g.role].length > 1 ? ' ghost-label-2' : ''}`, 'text-anchor': 'middle' }, pg);
       t.textContent = copy.roleLetter[g.role];
       el('tspan', { class: 'ghost-place' }, t).textContent = String(g.place);
     }
