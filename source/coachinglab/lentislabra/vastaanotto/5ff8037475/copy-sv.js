@@ -25,7 +25,7 @@ const definite = (who) => shy(who.replace(/\u00ad/g, '').replace(/^\p{L}+/u, (w)
 export const copy = {
   langName: 'Svenska',
   appName: APP_NAME,
-  hub: 'Lentislabra', // PLACEHOLDER: the Swedish name of the hub is not decided
+  hub: 'Volleylabbet', // the hub one level up: the owner's Swedish name (2026-11-29)
   noscript: 'Den här övningen behöver JavaScript.',
   quote: (s) => `”${s}”`,
   rotId: (rid) => rid, // P1–P6: passaren på position 1–6
