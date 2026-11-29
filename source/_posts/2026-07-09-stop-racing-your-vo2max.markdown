@@ -2,7 +2,7 @@
 layout: post
 title: "Stop racing your VO2max"
 date: 2026-07-09
-categories: [running, endurance, training, en]
+categories: [running, endurance, training, coaching, en]
 ---
 
 I still remember my first proper VO2max test. The mask that made you feel like you couldn't breathe. The prickle of the needle every three minutes, drawing blood for a lactate reading. The poster of Lasse Virén — or maybe it was Martti Vainio — on the wall of the lab at the Paavo Nurmi -keskus, the only thing to look at, and so the only thing to keep my mind off the pain. The clock that refused to move. One of the rewards for figuratively dying on that treadmill, besides my aerobic and anaerobic threshold paces, was a number they called VO2max. Oh, how times have changed.
