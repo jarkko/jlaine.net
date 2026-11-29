@@ -136,6 +136,8 @@ function header({ title, right, onBack }) {
 // Published (jlaine.net): clean paths below the base the page declares (<meta name="app-base">), e.g.
 // <base>miksi/P1; every route has a static copy of the page. Sandbox: #/miksi/P1.
 const BASE = document.querySelector('meta[name="app-base"]')?.content || null;
+// The hub one level up (…/lentislabra/ for …/lentislabra/vastaanotto/), shown on the start screen.
+const HUB = BASE ? BASE.replace(/[^/]+\/$/, '') : null;
 const link = (r) => (BASE ? BASE + r + (r ? '/' : '') : `#/${r}`);
 const routeNow = () => (BASE ? decodeURI(location.pathname).slice(BASE.length).replace(/\.html$/, '') : location.hash.replace(/^#\/?/, ''));
 if (BASE && location.hash.startsWith('#/')) history.replaceState(null, '', link(location.hash.slice(2).replace(/\/$/, '')) + location.search); // old hash links
@@ -221,6 +223,7 @@ function start() {
       h('button', { class: 'btn btn-ghost', onclick: () => about.close() }, copy.about.close)));
   app.append(h('main', { class: 'start' },
     h('div', { class: 'start-head' },
+      HUB && h('a', { class: 'start-crumb', href: HUB }, icon('back'), copy.hub),
       h('h1', { class: 'start-title display' }, copy.start.title),
       h('p', { class: 'start-lede' }, copy.start.lede)),
     h('div', { class: 'doors' },
