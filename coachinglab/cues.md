@@ -21,7 +21,7 @@ This page is evergreen — grows as I encounter, invent, or refine cues. Finnish
 
 -
 
-## Lentopallo — passaus / Volleyball — setting
+## Lentopallo — passaaminen / Volleyball — setting
 
 -
 
