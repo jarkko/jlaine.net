@@ -34,6 +34,8 @@ const RULES = [
   [/\b[Nn]apaut\w* (?:ensin )?(?:pelaajaa ja sitten )?kenttää/g, 'epämääräinen: "napauta kohtaa, johon pelaaja sijoittuu", ei "napauta kenttää" (omistaja 2026-11-28)'],
   [/\b[Tt]ulossa:|\b[Ll]isää (?:on )?tulossa\b/g, 'ei "tulossa"-lupauksia: näytä vain se, mikä on valmis (omistaja 2026-11-29)'],
   [/, alkuun \w+\.?/g, 'verbitön töksähdys ("Lentopallon työkalut, alkuun vastaanotto"): kirjoita kokonainen lause (omistaja 2026-11-29)'],
+  [/\b[Ll]ait(?:to|on|toa|ot)\b/g, 'termi: setting on "passaus" / "passi", ei "laitto" (omistaja 2026-11-29)'],
+  [/\bpassaus \/ (?:Volleyball — )?passing\b/gi, 'termi: passing = "vastaanotto" / "nosto"; "passaus" on setting (omistaja 2026-11-29)'],
   [/\b[Tt]äällä opit\b/g, 'käännöslaina "Here you\'ll learn": "Opi, …" (omistaja 2026-11-28)'],
   [/\b[Kk]aikki kuusi rotaatiota\b/g, 'täyte: tietysti kaikki kuusi; sano, mitä sovellus tekee (omistaja 2026-11-28)'],
   [/\bOletko (?:tänään )?pelaaja vai valmentaja\b/g, 'turha: molemmat ovet ovat kaikille (omistaja 2026-11-28)'],

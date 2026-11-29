@@ -17,11 +17,11 @@ This page is evergreen — grows as I encounter, invent, or refine cues. Finnish
 
 -
 
-## Lentopallo — passaus / Volleyball — passing & serve receive
+## Lentopallo — vastaanotto ja nosto / Volleyball — passing & serve receive
 
 -
 
-## Lentopallo — laitto / Volleyball — setting
+## Lentopallo — passaus / Volleyball — setting
 
 -
 
