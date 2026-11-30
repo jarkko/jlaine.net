@@ -47,6 +47,86 @@
       
   <header>
     
+      <h1 class="entry-title"><a href="/2008/06/02/specifying-indeces-in-datamapper/">Specifying Indeces in DataMapper</a></h1>
+    
+    
+      <p class="meta">
+        
+
+  <time datetime="2008-06-02T00:00:00+00:00" pubdate>June 2, 2008</time>
+
+
+        
+
+  
+  
+  
+  <span class="meta-sep" aria-hidden="true"> &middot; </span><span class="reading-time">542 words &middot; 3 min read</span>
+
+
+      </p>
+    
+  </header>
+
+
+  <div class="entry-content"><p>I’ve been working with <a href="http://merbivore.com/">Merb</a> and <a href="http://datamapper.org/">DataMapper</a> in the context of a new project for a week now, and the experience has been both pleasant and interesting. On one hand the stack is solid and super-fast (like, desktop app fast), on the other there are a lot of things that catch you if you don’t manage to remove the Rails hat off your head. The youth of the frameworks still shows (especially in DataMapper which has recently seen a major refactoring to make it more modular the same way Merb was reworked a bit earlier) but at the same time I get the chance to help with some really cool up-and-coming open source software. If you don’t consider that a plus, maybe you should still wait a couple months before you consider these critters for a production app.</p>
+
+<p>One clear symptom of the young age of both Merb and DataMapper is the lack of documentation. They both have documentation sections on their respective websites and there are other efforts such as Merbunity going on, but you still have to have the guts to dive into the source code if you want to find out how some of the less common use cases work.</p>
+
+<p>Here’s a short piece on how to declare indeces for your DataMapper models. I plan to continue publishing this kind of tutorials for other functionality as well, and to contribute them back to the “official” docs when appropriate.</p>
+
+<h2 id="the-big-difference">The big difference</h2>
+
+<p>The big conceptual different between ActiveRecord and DataMapper is that in ActiveRecord, the place where the properties of database tables are defined are the migration files. The actual tables are then built according to the migrations and the actual model classes build their property to methods from the database schema.</p>
+
+<p>In DataMapper, the properties are defined in the actual model file. DM has so called auto migrations that compare the model file and the database schema, and modify the schema if the two don’t match.</p>
+
+<p>Here’s an example DataMapper model:</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>&lt;code class="ruby"&gt;class User
+  include DataMapper::Resource
+
+  property :id,         Integer, :serial =&gt; true
+  property :first_name, String
+  property :last_name,  String
+  property :bio,        Text
+  property :single,     Boolean
+end
+&lt;/code&gt;
+</code></pre></div></div>
+
+<p>Seems clean, doesn’t it. Looking at a model it is clear what properties it has and what methods it supports. But what about indeces? In AR migrations, you would use the <code class="language-plaintext highlighter-rouge">create_index</code> method. In DataMapper, <code class="language-plaintext highlighter-rouge">index</code> is an option given to the <code class="language-plaintext highlighter-rouge">property</code> method:</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>&lt;code class="ruby"&gt;property :last_name,    String, :index =&gt; true
+&lt;/code&gt;
+</code></pre></div></div>
+
+<p>Or, if you want the index to be unique:</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>&lt;code class="ruby"&gt;property :last_name,    String, :unique_index =&gt; true
+&lt;/code&gt;
+</code></pre></div></div>
+
+<p>OK, but what if you need multi-column composite indeces? Easy. Instead of <code class="language-plaintext highlighter-rouge">true</code>, give the index a name using a symbol:</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>&lt;code class="ruby"&gt;property :last_name,     String, :index =&gt; :name
+property :first_name,    String, :index =&gt; :name
+&lt;/code&gt;
+</code></pre></div></div>
+
+<p>This will create an index called <code class="language-plaintext highlighter-rouge">index_products_name</code> for the table, spanning columns <code class="language-plaintext highlighter-rouge">last_name</code> and <code class="language-plaintext highlighter-rouge">first_name</code>. <strong>The columns are added to the index in order of appearance</strong>, so in this case the indexing order would be <em>last name, first name</em>. If you want to change that order, just change the order of you <code class="language-plaintext highlighter-rouge">property</code> calls in the model call definition.</p>
+
+<p>There you have it! No rocket surgery, but something I had to dive into the source code to find out.</p>
+</div>
+  
+
+
+    </article>
+  
+    <article>
+      
+  <header>
+    
       <h1 class="entry-title"><a href="/2008/05/25/start-from-the-heart/">Start From the Heart</a></h1>
     
     
@@ -586,44 +666,6 @@ command "rm -rf /opt/sites/mysite/releases/20080220092659" failed on myserver
 <p>Won’t they ever learn?</p>
 
 <p><strong>[UPDATE:]</strong> They will indeed <a href="http://www.macworld.com/article/131515/2008/01/amazon.html">start selling music through Amazon MP3, according to MacWorld</a>. The question remains, why on earth did they publicize the born dead plastic card scheme if the whole Amazon deal was about to be announced. The other question is, doesn’t it sound like a cartel that three of the big four labels refuse to sell Apple DRM-free songs but sell them somewhere else? Let’s hope there are some announcements coming next week in San Francisco.</p>
-</div>
-  
-
-
-    </article>
-  
-    <article>
-      
-  <header>
-    
-      <h1 class="entry-title"><a href="/2008/01/03/get-your-pan-ready/">Get Your Pan Ready!</a></h1>
-    
-    
-      <p class="meta">
-        
-
-  <time datetime="2008-01-03T00:00:00+00:00" pubdate>January 3, 2008</time>
-
-
-        
-
-  
-  
-  
-  <span class="meta-sep" aria-hidden="true"> &middot; </span><span class="reading-time">240 words &middot; 2 min read</span>
-
-
-      </p>
-    
-  </header>
-
-
-  <div class="entry-content"><p>It’s hard to write a full book for a seasoned Rails hacker nowadays. Most of every tutorial-like tome will be fluff and even if there are some useful tidbits to gather, they’re often hard to find among the sea of surely useful but hardly nouvelle information. That’s why I really enjoy reading concise, to-the-point articles about specific solutions, and there is a genre of books that are chock-full of those nifty solutions: the cookbook style books. <a href="http://chadfowler.com/">Chad’s</a> <a href="http://www.pragprog.com/titles/fr_rr/">Rails Recipes</a>, <a href="http://tech.rufy.com/">Lucas’s</a> and <a href="http://www.crummy.com/">Leonard’s</a> <a href="http://www.oreilly.com/catalog/rubyckbk/">Ruby Cookbook</a> and <a href="http://blog.tupleshop.com/">Rob’s</a> <a href="http://www.oreilly.com/catalog/9780596527310/">Rails Cookbook</a> have often made my day when even the mighty G has failed.</p>
-
-<p>And now, fresh from the <a href="http://www.pragprog.com/">pragmatic oven</a>, prepared with tenderness and love by <a href="http://clarkware.com/cgi/blosxom">Mike Clark</a> and a slew of contributors, comes <a href="http://www.pragprog.com/titles/fr_arr">Advanced Rails Recipes</a>. From a quick look through the beta PDF (available for purchase now through the <a href="http://pragmaticprogrammer.com/frequently-asked-questions/beta-books">beta book program</a>), this will surely be one of the most useful Rails books for an advanced hacker ever written. Mike has managed to gather a respectful pile of recipes from experienced Rails people like <a href="http://brainspl.at/">Ezra</a>, <a href="http://errtheblog.com/">PJ and Chris</a>, <a href="http://therealadam.com/">Adam</a>, <a href="http://gilesbowkett.blogspot.com/">Giles</a> and many, many more. Getting access to all these people’s heads within one book is something really unique and privileged.</p>
-
-<p><strong>Disclaimer</strong>: Advanced Rails Recipes contains a recipe written by me, “Validating Required Form<br />
-Fields Inline”. However, I don’t get any royalties from the book sales so this recommendation is an honest review of the book. I really think it’s that good.</p>
 </div>
   
 

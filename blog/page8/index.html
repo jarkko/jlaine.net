@@ -47,6 +47,39 @@
       
   <header>
     
+      <h1 class="entry-title"><a href="/2007/01/19/finally-take-2/">Finally, Take #2</a></h1>
+    
+    
+      <p class="meta">
+        
+
+  <time datetime="2007-01-19T00:00:00+00:00" pubdate>January 19, 2007</time>
+
+
+        
+
+  
+  
+  
+  <span class="meta-sep" aria-hidden="true"> &middot; </span><span class="reading-time">4 words &middot; 1 min read</span>
+
+
+      </p>
+    
+  </header>
+
+
+  <div class="entry-content"><p><a href="http://weblog.rubyonrails.org/2007/1/19/rails-1-2-rest-admiration-http-lovefest-and-utf-8-celebrations">Rails 1.2 is here</a></p>
+</div>
+  
+
+
+    </article>
+  
+    <article>
+      
+  <header>
+    
       <h1 class="entry-title"><a href="/2007/01/18/finally/">Finally</a></h1>
     
     
@@ -565,74 +598,6 @@ end<br />
 <p>In a word, Ruby just rocks. It’s the bread and butter. If you haven’t try it out.</p>
 
 <p>It’s all that stuff (and a lot more) that makes Rails so great, and sticky. But don’t just take my word for it. Go ahead and test it yourself. There’s prebuilt packages for both OS X and Windows you can just install with one click and start using it. The web is full of tutorials on getting started. There’s also a couple of books published about Ruby and Rails. You can find them easily from amazon.com. One of them is especially close to my heart (because I wrote it): a <a href="http://www.amazon.com/Beginning-Ruby-Rails-E-Commerce-Professional/dp/1590597362/">shameless plug for our book that just went into print</a>.</p>
-</div>
-  
-
-
-    </article>
-  
-    <article>
-      
-  <header>
-    
-      <h1 class="entry-title"><a href="/2006/10/03/resetting-activerecord-object-columns-in-migrations/">Resetting ActiveRecord Object Columns in Migrations</a></h1>
-    
-    
-      <p class="meta">
-        
-
-  <time datetime="2006-10-03T00:00:00+00:00" pubdate>October 3, 2006</time>
-
-
-        
-
-  
-  
-  
-  <span class="meta-sep" aria-hidden="true"> &middot; </span><span class="reading-time">200 words &middot; 1 min read</span>
-
-
-      </p>
-    
-  </header>
-
-
-  <div class="entry-content"><p>Often when you use migrations to keep track of your database schema, you also need to migrate data around in the database. You can use the <code class="language-plaintext highlighter-rouge">execute</code> method to do this in pure SQL, but since migrations are Ruby code and have access to all the ActiveRecord code, why not do it in there? Here’s an example from our latest project where I reverse a has_one—belongs_to association:</p>
-
-<p><code class="language-plaintext highlighter-rouge">&lt;filter:jscode lang="ruby"&gt;</code>{=html} def self.up<br />
-add_column :images, :content_id, :integer</p>
-
-<p>Content.find(:all, :conditions =&gt; “image_id is not null”).each do |entry|<br />
-image = Image.find_by_id(entry.image_id) rescue nil<br />
-if image<br />
-image.content_id = entry.id<br />
-image.save<br />
-end<br />
-end</p>
-
-<p>remove_column :contents, :image_id<br />
-end<br />
-<code class="language-plaintext highlighter-rouge">&lt;/filter:jscode&gt;</code>{=html}</p>
-
-<p>However, this has one problem. The Image class is loaded and the column information cached before the column <code class="language-plaintext highlighter-rouge">content_id</code> is added, so it doesn’t have the getter and setter methods for that column and thus <code class="language-plaintext highlighter-rouge">image.content_id = entry.id</code> will bomb.</p>
-
-<p>Fortunately this is easy enough to fix. Just call <code class="language-plaintext highlighter-rouge">Classname.reset_column_information</code> after the column is added, and the new column will be found:</p>
-
-<p><code class="language-plaintext highlighter-rouge">&lt;filter:jscode lang="ruby"&gt;</code>{=html} def self.up<br />
-add_column :images, :content_id, :integer</p>
-
-<p>Image.reset_column_information<br />
-Content.find(:all, :conditions =&gt; “image_id is not null”).each do |entry|<br />
-image = Image.find_by_id(entry.image_id) rescue nil<br />
-if image<br />
-image.content_id = entry.id<br />
-image.save<br />
-end<br />
-end</p>
-
-<p>remove_column :contents, :image_id<br />
-end<br />
-<code class="language-plaintext highlighter-rouge">&lt;/filter:jscode&gt;</code>{=html}</p>
 </div>
   
 

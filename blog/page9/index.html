@@ -47,6 +47,74 @@
       
   <header>
     
+      <h1 class="entry-title"><a href="/2006/10/03/resetting-activerecord-object-columns-in-migrations/">Resetting ActiveRecord Object Columns in Migrations</a></h1>
+    
+    
+      <p class="meta">
+        
+
+  <time datetime="2006-10-03T00:00:00+00:00" pubdate>October 3, 2006</time>
+
+
+        
+
+  
+  
+  
+  <span class="meta-sep" aria-hidden="true"> &middot; </span><span class="reading-time">200 words &middot; 1 min read</span>
+
+
+      </p>
+    
+  </header>
+
+
+  <div class="entry-content"><p>Often when you use migrations to keep track of your database schema, you also need to migrate data around in the database. You can use the <code class="language-plaintext highlighter-rouge">execute</code> method to do this in pure SQL, but since migrations are Ruby code and have access to all the ActiveRecord code, why not do it in there? Here’s an example from our latest project where I reverse a has_one—belongs_to association:</p>
+
+<p><code class="language-plaintext highlighter-rouge">&lt;filter:jscode lang="ruby"&gt;</code>{=html} def self.up<br />
+add_column :images, :content_id, :integer</p>
+
+<p>Content.find(:all, :conditions =&gt; “image_id is not null”).each do |entry|<br />
+image = Image.find_by_id(entry.image_id) rescue nil<br />
+if image<br />
+image.content_id = entry.id<br />
+image.save<br />
+end<br />
+end</p>
+
+<p>remove_column :contents, :image_id<br />
+end<br />
+<code class="language-plaintext highlighter-rouge">&lt;/filter:jscode&gt;</code>{=html}</p>
+
+<p>However, this has one problem. The Image class is loaded and the column information cached before the column <code class="language-plaintext highlighter-rouge">content_id</code> is added, so it doesn’t have the getter and setter methods for that column and thus <code class="language-plaintext highlighter-rouge">image.content_id = entry.id</code> will bomb.</p>
+
+<p>Fortunately this is easy enough to fix. Just call <code class="language-plaintext highlighter-rouge">Classname.reset_column_information</code> after the column is added, and the new column will be found:</p>
+
+<p><code class="language-plaintext highlighter-rouge">&lt;filter:jscode lang="ruby"&gt;</code>{=html} def self.up<br />
+add_column :images, :content_id, :integer</p>
+
+<p>Image.reset_column_information<br />
+Content.find(:all, :conditions =&gt; “image_id is not null”).each do |entry|<br />
+image = Image.find_by_id(entry.image_id) rescue nil<br />
+if image<br />
+image.content_id = entry.id<br />
+image.save<br />
+end<br />
+end</p>
+
+<p>remove_column :contents, :image_id<br />
+end<br />
+<code class="language-plaintext highlighter-rouge">&lt;/filter:jscode&gt;</code>{=html}</p>
+</div>
+  
+
+
+    </article>
+  
+    <article>
+      
+  <header>
+    
       <h1 class="entry-title"><a href="/2006/10/03/installing-ruby-mysql-driver-on-os-x/">Installing Ruby MySQL Driver on OS X</a></h1>
     
     
@@ -482,41 +550,6 @@ options go into plugins.<br />
 
 
   <div class="entry-content"><p>If you have ideas on how to best use the funds raised by the <a href="http://blog.caboo.se/">Caboose</a> <a href="http://blog.caboo.se/pages/documentation_drive">Documentation Project</a> effort, please post them to the new Caboose <a href="http://caboose.stikipad.com/documentation">Documentation Wiki page</a> at <a href="http://www.stikipad.com">Stikipad</a>.</p>
-</div>
-  
-
-
-    </article>
-  
-    <article>
-      
-  <header>
-    
-      <h1 class="entry-title"><a href="/2006/08/07/cheers/">Cheers!</a></h1>
-    
-    
-      <p class="meta">
-        
-
-  <time datetime="2006-08-07T00:00:00+00:00" pubdate>August 7, 2006</time>
-
-
-        
-
-  
-  
-  
-  <span class="meta-sep" aria-hidden="true"> &middot; </span><span class="reading-time">36 words &middot; 1 min read</span>
-
-
-      </p>
-    
-  </header>
-
-
-  <div class="entry-content"><p>Late as always:</p>
-
-<p>Congrats <a href="http://weblog.rubyonrails.org/2006/7/26/rails-is-2-years-old">Rails</a> and thank you, <a href="http://www.loudthinking.com">David</a>, for having been able to share the <a href="http://www.loudthinking.com/arc/000594.html">two years of beauty and passion</a>. There’s nothing better than a guilty pleasure. Here’s for many more years to come!</p>
 </div>
   
 

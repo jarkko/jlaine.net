@@ -47,6 +47,47 @@
       
   <header>
     
+      <h1 class="entry-title"><a href="/2005/03/21/rails-tip-for-today/">Rails Tip for Today</a></h1>
+    
+    
+      <p class="meta">
+        
+
+  <time datetime="2005-03-21T00:00:00+00:00" pubdate>March 21, 2005</time>
+
+
+        
+
+  
+  
+  
+  <span class="meta-sep" aria-hidden="true"> &middot; </span><span class="reading-time">36 words &middot; 1 min read</span>
+
+
+      </p>
+    
+  </header>
+
+
+  <div class="entry-content"><p>Caching is turned off by default in the development environment. If you want to try it out before switching to full production mode, change the following line in <code class="language-plaintext highlighter-rouge">[yourapp]/config/environments/development.rb</code>:</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>ActionController::Base.perform_caching = false
+</code></pre></div></div>
+
+<p>to</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>ActionController::Base.perform_caching = true
+</code></pre></div></div>
+</div>
+  
+
+
+    </article>
+  
+    <article>
+      
+  <header>
+    
       <h1 class="entry-title"><a href="/2005/03/21/invasion-of-rails-books/">Invasion of Rails Books</a></h1>
     
     
@@ -411,43 +452,6 @@
 </blockquote>
 
 <p>Please, <del>God</del> EU parliament, don’t let us sink to this level of absurdity.</p>
-</div>
-  
-
-
-    </article>
-  
-    <article>
-      
-  <header>
-    
-      <h1 class="entry-title"><a href="/2005/02/02/desktop-manager-sacked-for-virtue/">Desktop Manager Sacked for Virtue</a></h1>
-    
-    
-      <p class="meta">
-        
-
-  <time datetime="2005-02-02T00:00:00+00:00" pubdate>February 2, 2005</time>
-
-
-        
-
-  
-  
-  
-  <span class="meta-sep" aria-hidden="true"> &middot; </span><span class="reading-time">133 words &middot; 1 min read</span>
-
-
-      </p>
-    
-  </header>
-
-
-  <div class="entry-content"><p>I’ve been an avid user of <a href="http://wsmanager.sourceforge.net/">Desktop Manager</a> ever since I learned about it. I’ve been a bit frustrated with some of its shortcomings, tho. The most annoying thing is that I have often a hard time finding a given window from the four desktops.</p>
-
-<h3 id="a-new-kid-in-town">A new kid in town</h3>
-
-<p><a href="http://virtuedesktops.sourceforge.net/">Virtue</a> is built on the shoulders of Desktop Manager and tries to get around the biggest cons of its predecessor. With Virtue you can click on an application icon and you’ll be swapped into the right desktop automatically. That alone made me switch to using it. There should be a lot more in it, but I haven’t yet had time to dive into other details. All in all, Virtue is a great addition to the arsenal of any hard core OS X user.</p>
 </div>
   
 

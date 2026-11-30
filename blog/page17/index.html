@@ -47,6 +47,43 @@
       
   <header>
     
+      <h1 class="entry-title"><a href="/2005/06/14/dave-and-dave/">Dave and Dave</a></h1>
+    
+    
+      <p class="meta">
+        
+
+  <time datetime="2005-06-14T00:00:00+00:00" pubdate>June 14, 2005</time>
+
+
+        
+
+  
+  
+  
+  <span class="meta-sep" aria-hidden="true"> &middot; </span><span class="reading-time">133 words &middot; 1 min read</span>
+
+
+      </p>
+    
+  </header>
+
+
+  <div class="entry-content"><p>This is too funny: <a href="http://martinfowler.com/">Martin Fowler</a> just pointed to a PDF <a href="http://martinfowler.com/ieeeSoftware/accChange.pdf">article</a> about <a href="http://en.wikipedia.org/wiki/Agile_software_development">Agile Development</a> written by Dave Thomas. The article has a picture of the writer (Thomas) but to me it looked something totally else than the <a href="http://www.pragmaticprogrammer.com/contact.html">picture</a> of <a href="http://blogs.pragprog.com/cgi-bin/pragdave.cgi">Dave Thomas</a> I’ve had in my head.</p>
+
+<p>I wondered this in #rubyonrails irc channel and some bright lad noticed that the <a href="http://www.davethomas.net/">Dave Thomas</a> who’d written the article was not the same Dave Thomas we knew at all. In fact he is an Australian Computer Science professor.</p>
+
+<p>This is a funny coincidence, even more because PragDave is one of the original signers of the <a href="http://agilemanifesto.org/">Agile Manifesto</a> and the other Dave is the founding director of <a href="http://agilealliance.com/home">AgileAlliance.com</a>. Or at least that’s what the <a href="http://martinfowler.com/ieeeSoftware/accChange.pdf">article</a> says. Hope they haven’t mixed up the two, I certainly would.</p>
+</div>
+  
+
+
+    </article>
+  
+    <article>
+      
+  <header>
+    
       <h1 class="entry-title"><a href="/2005/06/10/reboot-woes/">Reboot Woes</a></h1>
     
     
@@ -532,64 +569,6 @@ sudo gem install mysql -- \
 --with-mysql-include=/opt/local/include/mysql/ \
 --with-mysql-lib=/opt/local/lib/mysql/
 </code></pre></div></div>
-</div>
-  
-
-
-    </article>
-  
-    <article>
-      
-  <header>
-    
-      <h1 class="entry-title"><a href="/2005/04/19/rails-0-12/">Rails 0.12</a></h1>
-    
-    
-      <p class="meta">
-        
-
-  <time datetime="2005-04-19T00:00:00+00:00" pubdate>April 19, 2005</time>
-
-
-        
-
-  
-  
-  
-  <span class="meta-sep" aria-hidden="true"> &middot; </span><span class="reading-time">302 words &middot; 2 min read</span>
-
-
-      </p>
-    
-  </header>
-
-
-  <div class="entry-content"><p>I’ve long suspected that <a href="http://www.loudthinking.com">David Heinemeier Hansson</a> is some kind of mindreader. This morning, when <a href="http://www.rubyonrails.com">Rails</a> <a href="http://feeds.feedburner.com/RidingRails?m=59">0.12</a> came out, I’m even more convinced about that.</p>
-
-<h4 id="eager-loading-of-associations">Eager loading of associations.</h4>
-
-<p>This is a very cool addition to the arsenal of ActiveRecord. You can now select which associated objects get loaded automatically when you use find to get a bunch of things from the database.</p>
-
-<h5 id="example">Example:</h5>
-
-<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>for model in Model.find(:all,
-                  :include =&gt; :products) do
-  puts "Title:            " +
-     model.title
-  puts "Number of models: " +
-     model.comments.size
-end
-</code></pre></div></div>
-
-<p>In the olden days, this kind of code would have meant N+1 sql queries where N is the number of models. And now? One. Uno. Ett. The magical <em>include</em> clause in the <code class="language-plaintext highlighter-rouge">find</code> call causes Rails to automatically craft a join query that fetches not only the model objects but also all the product objects associated to them.</p>
-
-<h4 id="even-better-ajax-support">Even better AJAX support</h4>
-
-<p>This is what got me thinking about DHH’s supernaturality. Last week I was playing around with the new AJAX stuff and noticed that there was no way to specify the “normal” href attribute in the AJAX-powered links and forms, for those people who don’t have a browser supporting ajax (mainly people with disabilities). Well, I didn’t even have time to write a ticket about it when it’s already fixed.</p>
-
-<p>Not convinced yet? Ok. How about this. I’m writing a simple intranet for our club and thought that it would be cool to have a simple bulletin board on the front page where people could just leave quick, non-threaded messages with AJAX. The problem was that even when the writer can see her note in no time, others can’t. So <code class="language-plaintext highlighter-rouge">periodically_call_remote</code> to help, updating the given part of the page periodically.</p>
-
-<p>OK, but stop listening to me. Go read the <a href="http://feeds.feedburner.com/RidingRails?m=59">full post</a> about the enhancements yourself.</p>
 </div>
   
 

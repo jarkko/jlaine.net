@@ -47,6 +47,47 @@
       
   <header>
     
+      <h1 class="entry-title"><a href="/2010/02/14/new-zealand-in-black-and-white/">New Zealand SVG Map in Black and White</a></h1>
+    
+    
+      <p class="meta">
+        
+
+  <time datetime="2010-02-14T00:00:00+00:00" pubdate>February 14, 2010</time>
+
+
+        
+
+  
+  
+  
+  <span class="meta-sep" aria-hidden="true"> &middot; </span><span class="reading-time">141 words &middot; 1 min read</span>
+
+
+      </p>
+    
+  </header>
+
+
+  <div class="entry-content"><p><code class="language-plaintext highlighter-rouge">&lt;a href="http://www.flickr.com/photos/jarkko/3273520632/" title="High Tide by supervillain, on Flickr"&gt;</code>{=html}<code class="language-plaintext highlighter-rouge">&lt;img src="http://farm4.static.flickr.com/3312/3273520632_e0a3af6af4.jpg" width="500" height="151" alt="High Tide" /&gt;</code>{=html}<code class="language-plaintext highlighter-rouge">&lt;/a&gt;</code>{=html}</p>
+
+<p>We had the luxury of spending six weeks around New Zealand in last February and March, including a visit to <a href="http://www.webstock.org.nz/">Webstock ‘09</a>. This year’s conference is about to start within hours, and while I won’t be able to attend this time, I will celebrate the event by publishing the SVG New Zealand map I produced for the travelogue book of our trip (click the map to get to the SVG version):</p>
+
+<p><a href="http://dl.dropbox.com/u/3101464/New_Zealand_location_map_bw.svg"><img src="http://img.skitch.com/20100214-cm236x5ccawk4g624ibibmkuq9.png" alt="New Zealand map" title="New Zealand map" /></a></p>
+
+<p>The map is based on <a href="http://commons.wikimedia.org/wiki/File:New_Zealand_location_map.svg">this map</a> on Wikipedia Commons, converted to the only true Kiwi colors, #000 and #FFF.</p>
+
+<p>Since the original SVG file is published under the <a href="http://en.wikipedia.org/wiki/en:Creative_Commons">Creative Commons</a> <a href="http://creativecommons.org/licenses/by-sa/3.0/deed.en">Attribution-Share Alike 3.0 Unported</a> license, that’s what I’m going with as well. So do what you want with the map, but don’t forget the virus.</p>
+</div>
+  
+
+
+    </article>
+  
+    <article>
+      
+  <header>
+    
       <h1 class="entry-title"><a href="/2009/10/19/adventures-in-online-shopping-with-shopping4net-com/">Adventures in Online Shopping With Shopping4net.com</a></h1>
     
     
@@ -884,86 +925,6 @@ page.insert_html :top, @item.state, :partial =&gt; "item"
     </li>
   </ol>
 </div>
-</div>
-  
-
-
-    </article>
-  
-    <article>
-      
-  <header>
-    
-      <h1 class="entry-title"><a href="/2008/06/02/specifying-indeces-in-datamapper/">Specifying Indeces in DataMapper</a></h1>
-    
-    
-      <p class="meta">
-        
-
-  <time datetime="2008-06-02T00:00:00+00:00" pubdate>June 2, 2008</time>
-
-
-        
-
-  
-  
-  
-  <span class="meta-sep" aria-hidden="true"> &middot; </span><span class="reading-time">542 words &middot; 3 min read</span>
-
-
-      </p>
-    
-  </header>
-
-
-  <div class="entry-content"><p>I’ve been working with <a href="http://merbivore.com/">Merb</a> and <a href="http://datamapper.org/">DataMapper</a> in the context of a new project for a week now, and the experience has been both pleasant and interesting. On one hand the stack is solid and super-fast (like, desktop app fast), on the other there are a lot of things that catch you if you don’t manage to remove the Rails hat off your head. The youth of the frameworks still shows (especially in DataMapper which has recently seen a major refactoring to make it more modular the same way Merb was reworked a bit earlier) but at the same time I get the chance to help with some really cool up-and-coming open source software. If you don’t consider that a plus, maybe you should still wait a couple months before you consider these critters for a production app.</p>
-
-<p>One clear symptom of the young age of both Merb and DataMapper is the lack of documentation. They both have documentation sections on their respective websites and there are other efforts such as Merbunity going on, but you still have to have the guts to dive into the source code if you want to find out how some of the less common use cases work.</p>
-
-<p>Here’s a short piece on how to declare indeces for your DataMapper models. I plan to continue publishing this kind of tutorials for other functionality as well, and to contribute them back to the “official” docs when appropriate.</p>
-
-<h2 id="the-big-difference">The big difference</h2>
-
-<p>The big conceptual different between ActiveRecord and DataMapper is that in ActiveRecord, the place where the properties of database tables are defined are the migration files. The actual tables are then built according to the migrations and the actual model classes build their property to methods from the database schema.</p>
-
-<p>In DataMapper, the properties are defined in the actual model file. DM has so called auto migrations that compare the model file and the database schema, and modify the schema if the two don’t match.</p>
-
-<p>Here’s an example DataMapper model:</p>
-
-<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>&lt;code class="ruby"&gt;class User
-  include DataMapper::Resource
-
-  property :id,         Integer, :serial =&gt; true
-  property :first_name, String
-  property :last_name,  String
-  property :bio,        Text
-  property :single,     Boolean
-end
-&lt;/code&gt;
-</code></pre></div></div>
-
-<p>Seems clean, doesn’t it. Looking at a model it is clear what properties it has and what methods it supports. But what about indeces? In AR migrations, you would use the <code class="language-plaintext highlighter-rouge">create_index</code> method. In DataMapper, <code class="language-plaintext highlighter-rouge">index</code> is an option given to the <code class="language-plaintext highlighter-rouge">property</code> method:</p>
-
-<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>&lt;code class="ruby"&gt;property :last_name,    String, :index =&gt; true
-&lt;/code&gt;
-</code></pre></div></div>
-
-<p>Or, if you want the index to be unique:</p>
-
-<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>&lt;code class="ruby"&gt;property :last_name,    String, :unique_index =&gt; true
-&lt;/code&gt;
-</code></pre></div></div>
-
-<p>OK, but what if you need multi-column composite indeces? Easy. Instead of <code class="language-plaintext highlighter-rouge">true</code>, give the index a name using a symbol:</p>
-
-<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>&lt;code class="ruby"&gt;property :last_name,     String, :index =&gt; :name
-property :first_name,    String, :index =&gt; :name
-&lt;/code&gt;
-</code></pre></div></div>
-
-<p>This will create an index called <code class="language-plaintext highlighter-rouge">index_products_name</code> for the table, spanning columns <code class="language-plaintext highlighter-rouge">last_name</code> and <code class="language-plaintext highlighter-rouge">first_name</code>. <strong>The columns are added to the index in order of appearance</strong>, so in this case the indexing order would be <em>last name, first name</em>. If you want to change that order, just change the order of you <code class="language-plaintext highlighter-rouge">property</code> calls in the model call definition.</p>
-
-<p>There you have it! No rocket surgery, but something I had to dive into the source code to find out.</p>
 </div>
   
 

@@ -47,6 +47,44 @@
       
   <header>
     
+      <h1 class="entry-title"><a href="/2008/01/03/get-your-pan-ready/">Get Your Pan Ready!</a></h1>
+    
+    
+      <p class="meta">
+        
+
+  <time datetime="2008-01-03T00:00:00+00:00" pubdate>January 3, 2008</time>
+
+
+        
+
+  
+  
+  
+  <span class="meta-sep" aria-hidden="true"> &middot; </span><span class="reading-time">240 words &middot; 2 min read</span>
+
+
+      </p>
+    
+  </header>
+
+
+  <div class="entry-content"><p>It’s hard to write a full book for a seasoned Rails hacker nowadays. Most of every tutorial-like tome will be fluff and even if there are some useful tidbits to gather, they’re often hard to find among the sea of surely useful but hardly nouvelle information. That’s why I really enjoy reading concise, to-the-point articles about specific solutions, and there is a genre of books that are chock-full of those nifty solutions: the cookbook style books. <a href="http://chadfowler.com/">Chad’s</a> <a href="http://www.pragprog.com/titles/fr_rr/">Rails Recipes</a>, <a href="http://tech.rufy.com/">Lucas’s</a> and <a href="http://www.crummy.com/">Leonard’s</a> <a href="http://www.oreilly.com/catalog/rubyckbk/">Ruby Cookbook</a> and <a href="http://blog.tupleshop.com/">Rob’s</a> <a href="http://www.oreilly.com/catalog/9780596527310/">Rails Cookbook</a> have often made my day when even the mighty G has failed.</p>
+
+<p>And now, fresh from the <a href="http://www.pragprog.com/">pragmatic oven</a>, prepared with tenderness and love by <a href="http://clarkware.com/cgi/blosxom">Mike Clark</a> and a slew of contributors, comes <a href="http://www.pragprog.com/titles/fr_arr">Advanced Rails Recipes</a>. From a quick look through the beta PDF (available for purchase now through the <a href="http://pragmaticprogrammer.com/frequently-asked-questions/beta-books">beta book program</a>), this will surely be one of the most useful Rails books for an advanced hacker ever written. Mike has managed to gather a respectful pile of recipes from experienced Rails people like <a href="http://brainspl.at/">Ezra</a>, <a href="http://errtheblog.com/">PJ and Chris</a>, <a href="http://therealadam.com/">Adam</a>, <a href="http://gilesbowkett.blogspot.com/">Giles</a> and many, many more. Getting access to all these people’s heads within one book is something really unique and privileged.</p>
+
+<p><strong>Disclaimer</strong>: Advanced Rails Recipes contains a recipe written by me, “Validating Required Form<br />
+Fields Inline”. However, I don’t get any royalties from the book sales so this recommendation is an honest review of the book. I really think it’s that good.</p>
+</div>
+  
+
+
+    </article>
+  
+    <article>
+      
+  <header>
+    
       <h1 class="entry-title"><a href="/2008/01/01/harvest-time/">Harvest Time</a></h1>
     
     
@@ -453,284 +491,6 @@ end
   <div class="entry-content"><p>It seems that my <a href="http://en.wikipedia.org/wiki/Tampere">wee hometown</a> is getting a <a href="http://www.langatontampere.fi/">citizen wireless network</a> (only in Finnish, unfortunately), based on sharing your own wifi and getting free access to the network using other people’s access points in exchange. Pretty cool, especially since it’s opening already this month and I didn’t even know about it.</p>
 
 <p>(via <a href="http://kalamuki.net/2007/08/21/langaton-tampere">Kalamuki</a>)</p>
-</div>
-  
-
-
-    </article>
-  
-    <article>
-      
-  <header>
-    
-      <h1 class="entry-title"><a href="/2007/08/06/from-rails-ajax-helpers-to-low-pro-part-2/">From Rails Ajax Helpers to Low Pro, Part 2</a></h1>
-    
-    
-      <p class="meta">
-        
-
-  <time datetime="2007-08-06T00:00:00+00:00" pubdate>August 6, 2007</time>
-
-
-        
-
-  
-  
-  
-  <span class="meta-sep" aria-hidden="true"> &middot; </span><span class="reading-time">1506 words &middot; 8 min read</span>
-
-
-      </p>
-    
-  </header>
-
-
-  <div class="entry-content"><p><strong>See also:</strong> <a href="http://jlaine.net/2008/9/9/from-rails-ajax-helpers-to-low-pro-part-3-some-announcements">Part 3</a></p>
-
-<p>In the <a href="http://jlaine.net/2007/8/3/from-rails-ajax-helpers-to-low-pro-part-i">first part</a> of this series, we had a look at how we have evolved from using the standard Rails Javascript helpers to first use the UJS for Rails plugin and then to use Low Pro on its own.</p>
-
-<p>However, there’s not much documentation about Low Pro yet. In this article, we’ll introduce Low Pro to you by taking a heavily Ajax-driven, fairly inaccessible Rails page and transforming it to an accessible, unobtrusive one.</p>
-
-<p>We start with a simple todo list application that uses the traditional Rails Javascript helpers. You can <a href="http://jlaine.net/assets/2007/8/6/obtrusive.zip">download the original application from here</a>.</p>
-
-<p><img src="http://jlaine.net/assets/2007/8/6/todo-shot_1.png" alt="Todo list app" title="Todo list app" /></p>
-
-<p>The index page of the items controller is very simple:</p>
-
-<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>&lt;code class="builder"&gt;&lt;% form_for :item, :url =&gt; items_path do |f| %&gt;
-
-&lt;h3&gt;
-  Not done:
-&lt;/h3&gt;
-
-&lt;ul id="undone"&gt;
-  &lt;%= render :partial =&gt; "item", :collection =&gt; @not_done %&gt;
-&lt;/ul&gt;
-
-&lt;h3&gt;
-  Done:
-&lt;/h3&gt;
-
-&lt;ul id="done"&gt;
-  &lt;%= render :partial =&gt; "item", :collection =&gt; @done %&gt;
-&lt;/ul&gt;
-
-&lt;% end %&gt;
-
-&lt;p&gt;
-  &lt;%= link_to_function "Add new item", "$('add_form').toggle()" %&gt;
-&lt;/p&gt;
-
-&lt;% remote_form_for :item, @new_item, :url =&gt; items_path,
-   :html =&gt; {:id =&gt; "add_form", :style =&gt; "display: none;"} do |f| %&gt;
-  New item:
-  &lt;%= f.text_field :description %&gt;
-  &lt;input type="submit" value="Add item"&gt;
-&lt;% end %&gt;
-&lt;/code&gt;
-</code></pre></div></div>
-
-<p>We’ll take a closer look at the partials later, but let’s begin with the lower part of the page. There are two kinds of Rails JS helpers used. First, the <code class="language-plaintext highlighter-rouge">link_to_function</code> to implement toggling the visibility of the form for adding new items, and second, the <code class="language-plaintext highlighter-rouge">remote_form_for</code> for the actual form.</p>
-
-<p>This is how the source looks to a browser:</p>
-
-<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>&lt;code class="html"&gt;&lt;p&gt;
-  &lt;a href="#" onclick="$('add_form').toggle(); return false;"&gt;Add new item&lt;/a&gt;
-&lt;/p&gt;
-
-&lt;form action="/items" id="add_form" method="post" onsubmit="new
-  Ajax.Request('/items', {asynchronous:true, evalScripts:true,
-  parameters:Form.serialize(this)}); return false;" style="display: none;"&gt;
-  New item:
-  &lt;input id="item_description" name="item[description]" size="30" type="text" /&gt;
-
-  &lt;input type="submit" value="Add item"&gt;
-&lt;/form&gt;
-&lt;/code&gt;
-</code></pre></div></div>
-
-<p>Above, the anchor tag is both inaccessible and obtrusive. Without Javascript support, nothing happens when you click the resulting link. The Javascript behaviour is also placed right into the tag.</p>
-
-<p>The form tag has a normal action attribute, so it’s perfectly accessible, as long as the backend supports receiving the form submit without XmlHttpRequest. However, the tag is at least as obtrusive as the link, having the whole <code class="language-plaintext highlighter-rouge">Ajax.Request</code> call in the <code class="language-plaintext highlighter-rouge">onsubmit</code> event handler.</p>
-
-<p>Let’s now make the parts accessible, starting with the link. First of all, we’ll want to make sure the link works even without Javascript. For that, we’ll modify the helper call to just use the normal link_to.</p>
-
-<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>&lt;code class="ruby"&gt;&lt;%= link_to "Add new item", new_item_path %&gt;
-&lt;/code&gt;
-</code></pre></div></div>
-
-<p>If we now click the link, it will bring us… nowhere. We don’t have a new action in our controller. Let’s create a template (new.rhtml) for it real quick. We don’t even need to add the action to the controller:</p>
-
-<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>&lt;code class="ruby"&gt;&lt;%= render :partial =&gt; "form" %&gt;
-&lt;/code&gt;
-</code></pre></div></div>
-
-<p>We already have the form in the index template, so let’s move it to the partial (_form.rhtml) from there…</p>
-
-<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>&lt;code class="ruby"&gt;&lt;% remote_form_for :item, @new_item, :url =&gt; items_path, :html =&gt; {:id =&gt; "add_form", :style =&gt; "display: none;"} do |f| %&gt;
-  New item:
-  &lt;%= f.text_field :description %&gt;
-  &lt;input type="submit" value="Add item"&gt;
-&lt;% end %&gt;
-&lt;/code&gt;
-</code></pre></div></div>
-
-<p>…and replace it in index.rhtml with a similar render call we just added to new.rhtml.</p>
-
-<p>If we now click the link again, we get to the new page and see…still nothing. It’s because the form is invisible. We don’t want that, so let’s remove the style attribute from the form partial. We also don’t want the form to be a remote form by default anymore, it wouldn’t work well within the separate new page:</p>
-
-<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>&lt;code class="ruby"&gt;&lt;% form_for :item, @new_item, :url =&gt; items_path, :html =&gt; {:id =&gt; "add_form"} do |f| %&gt;
-  New item:
-  &lt;%= f.text_field :description %&gt;
-  &lt;input type="submit" value="Add item"&gt;
-&lt;% end %&gt;
-&lt;/code&gt;
-</code></pre></div></div>
-
-<p>We can try to create a new item now but we’ll get some weird stuff back. Our create action only has an RJS template so far. Let’s change the create action in items_controller.rb a bit so that it redirects in case of normal http request:</p>
-
-<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>&lt;code class="ruby"&gt;respond_to do |wants|
-  wants.html do
-    redirect_to items_path
-  end
-  wants.js
-end
-&lt;/code&gt;
-</code></pre></div></div>
-
-<p>Now creating new items from the new action should work fine.</p>
-
-<h3 id="progressive-enhancement">Progressive Enhancement</h3>
-
-<p>We have now ensured that adding items works without Javascript and can thus start the progressive enhancement phase. For it, we need the Low Pro javascript library.</p>
-
-<p>Check the code out somewhere on your hard drive:</p>
-
-<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>svn co http://svn.danwebb.net/external/lowpro/trunk lowpro
-</code></pre></div></div>
-
-<p>And copy the dist/lowpro.js and the behaviours subfolder to your app folder</p>
-
-<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>cp dist/lowpro.js behaviours/*.js [path to your app]/public/javascripts/
-</code></pre></div></div>
-
-<p>We also need to update prototype to it’s latest version. Download <a href="http://prototypejs.org/assets/2007/6/20/prototype.js">http://prototypejs.org/assets/2007/6/20/prototype.js</a> and replace the prototype.js in your app with it.</p>
-
-<p>Now you need to load all the needed Javascripts in the layout file (app/views/layouts/items.rhtml):</p>
-
-<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>&lt;code class="ruby"&gt;&lt;%= javascript_include_tag :defaults, 'lowpro', 'remote' %&gt;
-&lt;/code&gt;
-</code></pre></div></div>
-
-<p>We also need a way to pass certain javascript includes for specific pages. We can do this by using the <code class="language-plaintext highlighter-rouge">content_for</code> mechanism in Rails. Put the following into the head of your layout template:</p>
-
-<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>&lt;code class="ruby"&gt;&lt;%= yield :javascript %&gt;
-&lt;/code&gt;
-</code></pre></div></div>
-
-<p>Then add the following to your index.rhtml template</p>
-
-<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>&lt;code class="ruby"&gt;&lt;% content_for :javascript do %&gt;
-  &lt;%= javascript_include_tag "items_index" %&gt;
-&lt;% end %&gt;
-&lt;/code&gt;
-</code></pre></div></div>
-
-<p>This makes the index action to load the Javascript file that is particular to it:</p>
-
-<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>&lt;code class="html"&gt;&lt;script src="/javascripts/items_index.js" type="text/javascript"&gt;&lt;/script&gt;
-&lt;/code&gt;
-</code></pre></div></div>
-
-<p>Now create the items_index.js file in your app’s public/javascripts folder and we’re ready to roll!</p>
-
-<p>We’re using the excellent Event.addBehaviour method in Low Pro to attach behaviours to elements on our page. First of all, we want the form to be hidden when the page loads (remember we removed the css attribute from the element a few lines ago). This makes sure that users who have CSS working but Javascript not can still see the form.</p>
-
-<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>&lt;code class="javascript"&gt;Event.addBehavior({
-  '#add_form' : function() {
-    this.hide();
-  }
-});
-&lt;/code&gt;
-</code></pre></div></div>
-
-<p>Here, we target the form element by its id and then attach a function to it hiding the form. Note that addBehaviour always passes the actual element to the function as <code class="language-plaintext highlighter-rouge">this</code>, so it’s easy to call methods for that element directly.</p>
-
-<p>Next, we want to make clicking the “Add new item” link to show the form. We need to first add an id to the link and then attach a behaviour to its click event.</p>
-
-<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>&lt;code class="ruby"&gt;&lt;%= link_to "Add new item", new_item_path, :id =&gt; "add_new_link" %&gt;
-&lt;/code&gt;
-</code></pre></div></div>
-
-<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>&lt;code class="javascript"&gt;Event.addBehavior({
-  '#add_form' : function() {
-    this.hide();
-  },
-  '#add_new_link:click' : function() {
-    $('add_form').toggle();
-    return false;
-  }
-});
-&lt;/code&gt;
-</code></pre></div></div>
-
-<p>Note how the actual event is separated by a colon from the element id reference. The same way works for all Javascript events, such as <em>submit</em>, <em>focus</em> and <em>blur</em>.</p>
-
-<p>We must remember to make the attached function return false in the end, otherwise browsers will follow through the link (just like would happen if the code was inside an <code class="language-plaintext highlighter-rouge">onclick</code> inline event handler).</p>
-
-<p>Ok, our link is now both accessible and unobtrusive. For Javascipt-handicapped it works as a normal link, and for the majority of the users it shows the form inline on the current page.</p>
-
-<p>Next thing to do is to make the form Ajax’ed again by <a href="http://domscripting.com/blog/display/41">Hijacking</a> it, in Jeremy Keith’s terms.</p>
-
-<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>&lt;code class="javascript"&gt;Event.addBehavior({
-  '#add_form' : function() {
-    this.hide();
-  },
-  '#add_new_link:click' : function() {
-    $('add_form').toggle();
-    return false;
-  },
-  '#add_form' : Remote.Form
-});
-&lt;/code&gt;
-</code></pre></div></div>
-
-<p>Hold it! What’s that? We’re not attaching a function to the element anymore. Remote.Form is a <em>Low Pro behaviour class</em>, a fairly recent addition in the library. Behaviour classes can be used to encapsulate common behaviour that you would put into an attached function inside <code class="language-plaintext highlighter-rouge">addBehaviour</code>. <code class="language-plaintext highlighter-rouge">Remote.Form</code> and <code class="language-plaintext highlighter-rouge">Remote.Link</code> are good examples of behaviour that is pretty much the same all the time. They will automatically hijack a form or link respectively, and make them use Ajax. We could specify a bunch of attributes to the calls, but most of the time <em>they just work</em>, getting all the needed info from the actual <em>form</em> and <em>a</em> elements.</p>
-
-<p>However, we now have one problem. Since we’re attaching another behaviour to #add_form already, the latter will override the first one and the form is not hidden on the page. We could overcome this by writing our own behaviour class. However, we will take a short cut here and hide the form when the body is loaded, instead:</p>
-
-<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>&lt;code class="javascript"&gt;Event.addBehavior({
-  'body' : function() {
-    $('add_form').hide();
-  },
-  '#add_new_link:click' : function() {
-    $('add_form').toggle();
-    return false;
-  },
-  '#add_form' : Remote.Form
-});
-&lt;/code&gt;
-</code></pre></div></div>
-
-<p>Ta-da! Our link and form now work just like they did in the beginning. However, now the code works even when JS is turned off. The produced HTML now looks like this:</p>
-
-<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>&lt;code class="html"&gt;&lt;p&gt;
-  &lt;a href="/items/new" id="add_new_link"&gt;Add new item&lt;/a&gt;
-&lt;/p&gt;
-
-&lt;form action="/items" id="add_form" method="post"&gt;
-New item:
-&lt;input id="item_description" name="item[description]" size="30" type="text" /&gt;
-&lt;input type="submit" value="Add item"&gt;
-&lt;/form&gt;
-&lt;/code&gt;
-</code></pre></div></div>
-
-<p>Isn’t that just beautiful?</p>
-
-<p>This is a good time to have a short break and digest what you’ve learned so far. In the next installment, we’ll tackle the select box lists of todo items and see how you can unobtrusively attach behaviours to multiple elements with very small amount of code.</p>
-
-<p>Now, continue to the <a href="http://jlaine.net/2008/9/9/from-rails-ajax-helpers-to-low-pro-part-3-some-announcements">next part of the series</a>.</p>
 </div>
   
 
