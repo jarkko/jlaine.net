@@ -1,9 +1,9 @@
 {% unless page.no_header %}
   <header>
     {% if index %}
-      <h1 class="entry-title"><a href="{{ post.url | relative_url }}">{{ post.title | titlecase }}</a></h1>
+      <h1 class="entry-title"><a href="{{ post.url | relative_url }}">{% if post.categories contains 'fi' or post.categories contains 'sv' %}{{ post.title }}{% else %}{{ post.title | titlecase }}{% endif %}</a></h1>
     {% else %}
-      <h1 class="entry-title">{{ page.title | titlecase }}</h1>
+      <h1 class="entry-title">{% if page.categories contains 'fi' or page.categories contains 'sv' %}{{ page.title }}{% else %}{{ page.title | titlecase }}{% endif %}</h1>
     {% endif %}
     {% unless page.meta == false %}
       <p class="meta">

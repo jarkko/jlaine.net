@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html class="no-js" lang="en">
+<html class="no-js" lang="{% if page.categories contains 'fi' %}fi{% elsif page.categories contains 'sv' %}sv{% else %}en{% endif %}">
 <head>
   <script type="text/javascript" src="//use.typekit.net/wpe2bbi.js"></script>
   <script type="text/javascript">try{Typekit.load();}catch(e){}</script>
