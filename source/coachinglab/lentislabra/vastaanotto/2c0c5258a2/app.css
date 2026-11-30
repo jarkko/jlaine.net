@@ -285,7 +285,7 @@ p.rule-cite { margin-top: 2px; padding-left: 14px; font-size: var(--text-xs, 13p
 .door-sub { color: var(--color-muted); font-size: var(--text-sm); }
 .door-cta { min-height: 44px; font-size: var(--text-md); padding: 0 16px; margin-top: 4px; }
 .door-cta .ic { width: 18px; height: 18px; }
-.start-foot { margin-top: auto; }
+.start-foot { margin-top: auto; display: flex; flex-wrap: wrap; align-items: center; column-gap: 8px; }
 .sheet { border: 0; border-radius: 20px; padding: 0; max-width: 520px; width: calc(100% - 24px); background: var(--color-base-100); color: var(--color-base-content); }
 .sheet::backdrop { background: rgb(5 10 25 / 0.55); }
 .sheet-in { padding: 22px; display: flex; flex-direction: column; gap: 12px; }
