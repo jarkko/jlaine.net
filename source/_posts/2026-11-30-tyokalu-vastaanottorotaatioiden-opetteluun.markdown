@@ -18,14 +18,14 @@ Näiden lisäksi kun jokainen pelaaja tietää, kuka kulkee hänen edellään ja
 
 Työkalussa on kolme osiota/tasoa. Ensimmäisessä esitellään tyyppisijoittumiset selityksineen ja vaihtoehtoineen. Se perustuu lajisääntöihin ja Outin 2018 tekemään LP Kangasalan junioreiden pelikirjaan (josta toivottavasti saamme kohta interaktiivisen version Lentislabraan). Osiossa tärkeässä osassa on interaktiivisuus ja kokeilujen mahdollisuudet. Eri pelaajia voi raahata sinne tänne ja työkalu kertoo, onko sijoittuminen näin sallittua.
 
-<img src="/images/2026/vastaanotto/miksi-tassa.png?v=2" width="390" alt="Miksi tässä? -osio: yleispelaajan perustelut rotaatiossa, jossa passari on ykköspaikalla">
+<img src="/images/2026/vastaanotto/miksi-tassa.png?v=2" width="390" alt="Miksi tässä? -näkymä: yleispelaaja on valittuna, ja ruudulla on perustelu hänen paikalleen.">
 
 Toisessa osiossa voit harjoitella eri roolin pelaajien sijoittamista eri rotaatioihin. Tämän pitäisi olla varsin helppoa, mutta kuitenkin haastaa junnuja miettimään em. perusasioita. Se on myös minipeli, jossa voi haastaa itseään ja kavereitaan.
 
-<img src="/images/2026/vastaanotto/mihin-sijoitun.png?v=2" width="390" alt="Mihin sijoitun? -osio: passarin sijoittuminen on sallittu">
+<img src="/images/2026/vastaanotto/mihin-sijoitun.png?v=2" width="390" alt="Mihin sijoitun? -näkymä: passari on sijoitettu kentälle, ja työkalu näyttää tuloksen ”Sallittu”.">
 
 Kolmas osio vie pelin vielä vaikeammalle tasolle, kun pelaajan pitää syöttää kokonaiset vastaanottomuodostelmat satunnaisesti annettuun rotaatioon. Tämä on jo varsin haastava tehtävä ja pakottaa miettimään tosissaan kiertojärjestyksiä ja sääntöjä.
 
-<img src="/images/2026/vastaanotto/mihin-kaikki-sijoittuvat.png?v=2" width="390" alt="Mihin kaikki sijoittuvat? -osio: koko joukkueen sijoittuminen on tarkistettu ja sallittu">
+<img src="/images/2026/vastaanotto/mihin-kaikki-sijoittuvat.png?v=2" width="390" alt="Mihin kaikki sijoittuvat? -näkymä: koko joukkue on sijoitettu kentälle, ja työkalu näyttää tuloksen ”Sallittu”.">
 
 Tämä on lentislabran ensimmäinen varsinainen julkaisu. Tulevaisuudessa tavoitteena on tuottaa lisää työkaluja ja sisältöä helpottamaan lentopallovalmentajan arkea. Ottakaa kokeiluun ja kaikki palaute on tervetullutta!
