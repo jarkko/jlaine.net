@@ -7,6 +7,7 @@ import { formations, ROTATION_ORDER } from '../data/5-1.js';
 import {
   situations, versionsOf, DEFENCE_PLACE_BY_ROLE, DEFENCE_PLACE_BY_ROLE_LIBERO_6, BLOCKER_MAX_Y,
 } from '../data/defence-draft.js';
+import { PLAYER_SIZE } from '../src/geometry.js';
 
 const STD = DEFENCE_PLACE_BY_ROLE;
 const L6 = DEFENCE_PLACE_BY_ROLE_LIBERO_6;
@@ -83,6 +84,52 @@ test('M18 the tapped place is the place whose spot in that version is nearest th
   assert.equal(tappedPlace(v.places, { x: 0.5, y: 8.9 }), 5);
 });
 
+test('M18 M15 a tap inside the asked player\'s own area is the right place, even nearer another spot (slide 22 front 2, slide 21 back 1)', () => {
+  const v22 = versionsOf(situations['hyokkays-2'])[0];
+  const r22 = judgeDefence(v22, { role: 'hakkuri', row: 'front' }, { x: 2.3, y: 2.3 }, { ...opts, strict: true });
+  assert.equal(r22.first, 'right');
+  assert.equal(r22.tapped, 2);
+  assert.equal(r22.area, 'inside');
+  const v21 = versionsOf(situations['hyokkays-4'])[0];
+  const r21 = judgeDefence(v21, { role: 'passari', row: 'back' }, { x: 7.8, y: 2.2 }, { ...opts, strict: true });
+  assert.equal(r21.first, 'right');
+  assert.equal(r21.tapped, 1);
+  assert.equal(r21.area, 'inside');
+});
+
+test('M18 M15 sweep: in every version, no point inside the asked player\'s own area is judged the wrong place', () => {
+  const roleFor = (table, row, place) => Object.entries(row === 'front' ? table.frontRow : table.backRow)
+    .find(([, pl]) => pl === place)[0];
+  let n = 0;
+  for (const v of versions) {
+    for (const p of Object.values(v.places)) {
+      if (!p.area || p.blocker) continue;
+      const row = rowOf(p.place);
+      const who = { role: roleFor(v.table, row, p.place), row };
+      for (let x = 0; x <= 9; x += 0.1) {
+        for (let y = 0; y <= 9; y += 0.1) {
+          const tap = { x, y };
+          if (!inArea(tap, p.area)) continue;
+          for (const strict of [true, false]) {
+            const r = judgeDefence(v, who, tap, { ...opts, strict });
+            assert.equal(r.first, 'right', `${v.id} ${p.place} (${x.toFixed(1)}, ${y.toFixed(1)}) strict=${strict}`);
+            assert.equal(r.area, 'inside', `${v.id} ${p.place} (${x.toFixed(1)}, ${y.toFixed(1)})`);
+          }
+          n += 1;
+        }
+      }
+    }
+  }
+  assert.ok(n > 1000);
+});
+
+test('M18 outside every area the tapped place is the nearest spot; inside another player\'s area it is that player\'s place', () => {
+  const v = versionsOf(situations['hyokkays-4'])[0]; // slide 21
+  const r = judgeDefence(v, { role: 'libero', row: 'back' }, { x: 7.8, y: 2.2 }, { ...opts, strict: true });
+  assert.equal(r.first, 'wrong');
+  assert.equal(r.tapped, 1);
+});
+
 test('M18 one tap, two verdicts: the right place inside its area, then outside its area', () => {
   const v = versionsOf(situations['hyokkays-4'])[0]; // slide 21: 5 has the purple box (0.1–4.6, 4.1–8.8)
   const inside = judgeDefence(v, { role: 'libero', row: 'back' }, spot(v, 5), opts);
@@ -144,6 +191,25 @@ test('M14 a blocker is judged at the net or not and gets no area verdict', () =>
   assert.equal(off.area, null);
 });
 
+test('M14 M1 a tap anywhere on a blocker\'s disc drawn at the net is at the net; below the disc and the band it is not', () => {
+  const R = PLAYER_SIZE / 2;
+  let deep = 0;
+  for (const v of versions) {
+    for (const p of Object.values(v.places)) {
+      if (!p.blocker) continue;
+      const role = Object.entries(v.table.frontRow).find(([, pl]) => pl === p.place)[0];
+      const who = { role, row: 'front' };
+      const edge = judgeDefence(v, who, { x: p.x, y: p.y + R }, { ...opts, strict: true });
+      assert.equal(edge.first, 'right', `${v.id} ${p.place} lower edge of the disc`);
+      assert.equal(edge.atNet, true);
+      const below = judgeDefence(v, who, { x: p.x, y: Math.max(BLOCKER_MAX_Y, p.y + R) + 0.1 }, { ...opts, strict: true });
+      assert.equal(below.why, 'net', `${v.id} ${p.place} below`);
+      if (p.y + R > BLOCKER_MAX_Y) deep += 1;
+    }
+  }
+  assert.ok(deep > 0, 'some blocker disc reaches below the band');
+});
+
 test('M14 at the net is not blocking: slide 23 red 4 is at the net and a defender with an area', () => {
   const v = versionsOf(situations['hyokkays-3'])[0];
   const r = judgeDefence(v, { role: 'yleispelaaja', row: 'front' }, spot(v, 4), opts);
@@ -170,10 +236,15 @@ test('M15 no distance verdict: the result carries no distance, only place and ar
 test('M18 D10 the answer is judged only against the version being played', () => {
   const [base, lineOpen] = versionsOf(situations['hyokkays-4']);
   assert.equal(lineOpen.id, 'hyokkays-4-raja-auki');
-  // slide 21's 1 comes up for tips (green box to y 5.2); line open, 1 digs the line deep (lane from y 4.2)
+  // slide 21's 1 comes up for tips (green box to y 5.2), and deep on the line is another player's area;
+  // line open, 1 digs the line deep (lane from y 4.2)
   const deep = { x: 8.8, y: 5.6 };
-  assert.equal(judgeDefence(base, { role: 'passari', row: 'back' }, deep, opts).area, 'outside');
-  assert.equal(judgeDefence(lineOpen, { role: 'passari', row: 'back' }, deep, opts).area, 'inside');
+  const inBase = judgeDefence(base, { role: 'passari', row: 'back' }, deep, opts);
+  assert.equal(inBase.first, 'wrong');
+  assert.notEqual(inBase.tapped, 1);
+  const inLineOpen = judgeDefence(lineOpen, { role: 'passari', row: 'back' }, deep, opts);
+  assert.equal(inLineOpen.first, 'right');
+  assert.equal(inLineOpen.area, 'inside');
 });
 
 test('M17 D9 D10 versions: the playbook first, then the slide 23 green set and the A and B alternatives, then the libero at 6', () => {

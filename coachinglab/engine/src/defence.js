@@ -10,6 +10,8 @@
 // { backRow: {role: place}, frontRow: {role: place} }; a version is
 // { places: {1–6: { place, x, y, blocker, area }} }; an area is a rect or polygon.
 
+import { PLAYER_SIZE } from './geometry.js';
+
 const FRONT = new Set([4, 3, 2]);
 const BACK = new Set([5, 6, 1]);
 
@@ -67,14 +69,30 @@ export function inArea(pt, area) {
   throw new RangeError(`unknown area shape "${area.shape}"`);
 }
 
-/** The place a tap stands for: the place whose spot in this version is nearest. */
-export function tappedPlace(places, pt) {
-  let best = null;
-  for (const p of Object.values(places)) {
-    const d = Math.hypot(pt.x - p.x, pt.y - p.y);
-    if (best === null || d < best.d) best = { place: p.place, d };
+const nearest = (list, pt) => list.reduce((best, p) => {
+  const d = Math.hypot(pt.x - p.x, pt.y - p.y);
+  return best === null || d < best.d ? { place: p.place, d } : best;
+}, null).place;
+
+/**
+ * The place a tap stands for (M18, M15). A tap inside the area of one of `own`
+ * (the asked player's accepted places, in order) is that place: the area, not the
+ * drawn spot, is where the player defends. Otherwise a tap inside other players'
+ * areas is the nearest of those places, and only a tap outside every area goes
+ * to the nearest spot of all six. When the asked player has no area (a blocker,
+ * or slides 18–20), the nearest spot decides, so a blocker tapped off the net in
+ * a defender's tip box is still the blocker's place, judged at the net or not (M14).
+ */
+export function tappedPlace(places, pt, own = []) {
+  for (const pl of own) {
+    const p = places[pl];
+    if (p && p.area && inArea(pt, p.area)) return pl;
   }
-  return best.place;
+  const all = Object.values(places);
+  // a blocker (and every player on slides 18–20) has no area: the spot decides
+  if (own.length && own.every((pl) => !places[pl] || !places[pl].area)) return nearest(all, pt);
+  const inAreas = all.filter((p) => p.area && inArea(pt, p.area));
+  return nearest(inAreas.length ? inAreas : all, pt);
 }
 
 /**
@@ -88,7 +106,8 @@ export function tappedPlace(places, pt) {
  *   tapped, expected, accepted  places (M13)
  *   variation  the tapped place is accepted but not the expected one (D9)
  *   blocker    the place judged is a blocker in this version (M14)
- *   atNet      for a blocker, whether the tap is at the net; else null
+ *   atNet      for a blocker, whether the tap is at the net (within blockerMaxY, or on the
+ *              blocker's disc as drawn); else null
  *   first      'right' | 'wrong'; why: 'place' | 'net' | null
  *   area       'inside' | 'outside' | 'none' (no area drawn, slides 18–20) | null (not judged)
  *   example    the version's place shown afterwards: the tapped one when right, else the expected one
@@ -98,11 +117,12 @@ export function judgeDefence(version, who, tap, opts) {
   const byRole = placesByRole(table, who.role, who.row);
   const expected = byRole.expected;
   const accepted = opts.strict ? [expected] : byRole.accepted;
-  const tapped = tappedPlace(version.places, tap);
+  const tapped = tappedPlace(version.places, tap, accepted);
   const placeRight = accepted.includes(tapped);
   const judged = version.places[placeRight ? tapped : expected];
   const blocker = judged.blocker === true;
-  const atNet = blocker ? tap.y <= opts.blockerMaxY : null;
+  // at the net: within the band, or anywhere on the blocker's disc as drawn (M1 player circle)
+  const atNet = blocker ? tap.y <= Math.max(opts.blockerMaxY, judged.y + PLAYER_SIZE / 2) : null;
   const first = placeRight && atNet !== false ? 'right' : 'wrong';
   let area = null;
   if (first === 'right' && !blocker) area = judged.area ? (inArea(tap, judged.area) ? 'inside' : 'outside') : 'none';
