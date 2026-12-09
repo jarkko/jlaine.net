@@ -34,7 +34,9 @@ const PIENET = 'Keskitorjuja hakee pienet kun ei ehdi torjumaan';
 const TAKA = 'takapelaajat puolustavat samassa linjassa';
 const ETU = 'etupelaajat hakevat pienet';
 const SIDE18 = 'takakentän pelaajista 1- ja 5-paikan pelaajat on 1m irti sivurajasta ja 2,5m irti takarajasta';
-const NOPEUS = 'hyökkäyksen nopeuden mukaan etukentän pelaajat yrittävät päästä irti verkolta tai mennä mukaan torjumaan, sen puolen pelaaja missä pallo enemmän on tai pääasiassa nelospaikka avustaa torjunnassa';
+// Slide 23's bullet on the front players covers both sets: coming off the net is the green set,
+// helping the block is the base (red) set. Each set quotes only its own verbatim part (M16).
+const AVUSTAA_23 = 'sen puolen pelaaja missä pallo enemmän on tai pääasiassa nelospaikka avustaa torjunnassa';
 const PEIPIT_23 = 'kakkos- ja nelospaikka hakee peipit';
 const VIISTO_23 = 'viitos- ja ykköspaikka puolustaa viistolyönnit';
 
@@ -95,7 +97,7 @@ export const SITUATION_LINES = {
     all: [NOSTAA],
     places: {
       3: ['torjutaan pallo'],
-      4: [PEIPIT_23, NOPEUS],
+      4: [AVUSTAA_23, PEIPIT_23],
       2: [PEIPIT_23],
       5: [VIISTO_23], 1: [VIISTO_23],
       6: ['kuutospaikka hakee torjunnan kosketukset'],
