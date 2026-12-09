@@ -1,0 +1,112 @@
+// Every user-facing string of the defence tool. Finnish only in this slice.
+// Written by the agent; nothing here is final wording. The slide quotes (reasons) are not here:
+// they come verbatim from lib/data/defence-reasons.js (model.md M16).
+
+const SHY = '­';
+/** Soft hyphens in the long compounds, so they break on a phone at the largest text size. */
+export const shy = (s) => s
+  .replace(/(yleis|keski)(?=pelaaja)/gi, `$1${SHY}`)
+  .replace(/(Perimetri|perimetri)(?=puolustus)/g, `$1${SHY}`)
+  .replace(/(Takakenttä|takakenttä)(?=hyökkäys)/g, `$1${SHY}`)
+  .replace(/^(etu|taka)(?=[a-zä])/g, `$1${SHY}`);
+
+// PLACEHOLDER NAME: the owner names the tool (model.md D8). Until then the title is this marker;
+// ui-test/puolustus.test.mjs reports it as a todo, and the tool is not linked from Lentislabra.
+export const PLACEHOLDER_NAME = '[Nimi puuttuu]';
+
+const PLACE_STEM = { 1: 'ykkös', 2: 'kakkos', 3: 'kolmos', 4: 'nelos', 5: 'vitos', 6: 'kuutos' };
+/** "ykköspaikka", "ykköspaikalla", "ykköspaikalta" (never "ykköseltä"). */
+export const placeWord = {
+  nom: (n) => `${PLACE_STEM[n]}paikka`,
+  ade: (n) => `${PLACE_STEM[n]}paikalla`,
+  ela: (n) => `${PLACE_STEM[n]}paikalta`,
+};
+const cap = (s) => s[0].toUpperCase() + s.slice(1);
+const SOURCE = 'LP Kangasalan pelikirja (Outi Schutskoff, 2018)';
+
+export const copy = {
+  appName: PLACEHOLDER_NAME,
+  hub: 'Lentislabra',
+  source: (slide) => `${SOURCE}, dia ${slide}`,
+  start: {
+    lede: 'Kun vastustaja hyökkää, jokaisella pelaajalla on oma puolustuspaikkansa. Opi, mikä paikka kuuluu kenellekin ja miksi.',
+    coachDoor: 'Miksi tässä?',
+    coachDoorSub: `Puolustuspaikat ja perustelut: ${SOURCE}. Napauta pelaajaa, niin näet, miksi hän puolustaa siinä.`,
+    coachDoorCta: 'Avaa',
+    playerDoor: 'Missä puolustan?',
+    playerDoorSub: 'Napauta kohtaa, jossa puolustat. Näet heti, onko paikka oikea ja oletko sen alueella.',
+    playerDoorCta: 'Pelaa',
+  },
+  roles: { passari: 'Passari', hakkuri: 'Hakkuri', keskipelaaja: 'Keskipelaaja', yleispelaaja: 'Yleispelaaja', libero: 'Libero' },
+  roleLetter: { passari: 'P', hakkuri: 'H', keskipelaaja: 'K', yleispelaaja: 'Y', libero: 'L' },
+  // the asked player by role, as in the receive tool: etu- and taka- only for passari and yleispelaaja
+  rowRole: (role, row) => (['passari', 'yleispelaaja'].includes(role) ? `${row === 'front' ? 'etu' : 'taka'}${role}` : role),
+  rotationName: (n) => `Passari ${n}‑paikalla`,
+  back: 'Alkuun',
+  backUp: 'Takaisin',
+  // short names for the situation picker; the slide's own title is shown under the court
+  situations: {
+    'lukeva-perus': 'Lukeva torjunta',
+    'lukeva-etupassari': 'Lukeva torjunta, etupassari',
+    'lukeva-takapassari': 'Lukeva torjunta, takapassari',
+    'hyokkays-4': 'Hyökkäys nelospaikalta',
+    'hyokkays-2': 'Hyökkäys kakkospaikalta',
+    'hyokkays-3': 'Hyökkäys kolmospaikalta',
+    'rikkonainen-4': 'Rikkonainen torjunta, hyökkäys nelospaikalta',
+    'rikkonainen-2': 'Rikkonainen torjunta, hyökkäys kakkospaikalta',
+    'takakentta-1': 'Takakenttähyökkäys ykköspaikalta',
+    'takakentta-6': 'Takakenttähyökkäys kuutospaikalta',
+  },
+  // the versions a team can play (D9, D10). Shown behind a seam until the owner decides how (versions.js).
+  versions: {
+    playbook: 'Pelikirja',
+    green: 'Vihreät paikat',
+    'hyokkays-4-raja-auki': 'Raja auki',
+    'hyokkays-2-raja-kiinni': 'Raja kiinni',
+    'hyokkays-4-perimetri': 'Perimetripuolustus',
+    C: 'Libero kuutospaikalla',
+  },
+  // M15: on every situation screen
+  example: (hasAreas) => (hasAreas
+    ? 'Alueet ovat yhden seuran esimerkki, eivät ainoa oikea ratkaisu.'
+    : 'Paikat ovat yhden seuran esimerkki, eivät ainoa oikea ratkaisu.'),
+  why: {
+    title: 'Miksi tässä?',
+    hint: 'Napauta pelaajaa, niin näet, miksi hän puolustaa siinä.',
+    situation: 'Tilanne',
+    prevSituation: 'Edellinen tilanne',
+    nextSituation: 'Seuraava tilanne',
+    prevRotation: 'Edellinen rotaatio',
+    nextRotation: 'Seuraava rotaatio',
+    version: 'Puolustus',
+    place: (n) => `Paikka ${n}`,
+    blocker: 'torjuu',
+    defender: 'puolustaa',
+    // the front row by role is the owner's rule (2026-11-28), not a slide line
+    frontRole: (role, place) => `${cap(role)} puolustaa etukentällä ${placeWord.ade(place)}.`,
+    // version C (D9): the swapped back-row roles
+    swapped: (role, place) => `Tässä puolustuksessa ${role} puolustaa ${placeWord.ade(place)}.`,
+  },
+  stand: {
+    title: 'Missä puolustan?',
+    pickRole: 'Valitse roolisi',
+    pickRoleSub: 'Kuusi kysymystä eri tilanteista ja rotaatioista.',
+    prompt: 'Missä puolustat?',
+    you: (who) => `Sinä: ${who}`,
+    playing: 'Joukkueen puolustus',
+    tapHint: 'Napauta kohtaa, jossa puolustat.',
+    place: { right: 'Oikea paikka', wrong: 'Väärä paikka', net: 'Liian kaukana verkosta' },
+    rightPlaceIs: (n) => `Paikkasi on ${placeWord.nom(n)}.`,
+    atNet: 'Olet verkolla torjumassa.',
+    offNet: 'Torjuja on verkolla.',
+    area: { inside: 'Alueella', outside: 'Alueen ulkopuolella', none: 'Ei aluetta', blocker: 'Torjujalla ei ole aluetta.', skipped: 'Aluetta ei arvioida, koska paikka on väärä.', noneLine: 'Pelikirja ei näytä tälle tilanteelle alueita.' },
+    exampleLine: (slide) => `Katkoviiva näyttää esimerkkipaikan LP Kangasalan pelikirjasta (Outi Schutskoff, 2018, dia ${slide}).`,
+    next: 'Seuraava',
+    finish: 'Katso tulos',
+    question: (i, n) => `Kysymys ${i}/${n}`,
+    done: 'Tulos',
+    again: 'Pelaa uudestaan',
+    changeRole: 'Vaihda roolia',
+    scoreLine: 'Oikea paikka ja alueella',
+  },
+};
