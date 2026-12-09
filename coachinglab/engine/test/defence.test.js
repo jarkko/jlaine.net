@@ -115,6 +115,20 @@ test('M13 D9 the libero at 6 is right in the playbook version, and judged agains
   assert.equal(r.example.place, 6);
 });
 
+test('M13 D10 strict (player view): the version fixes the place, the 5–6 swap is not accepted where the other player stands', () => {
+  const [base, ...rest] = versionsOf(situations['hyokkays-4']);
+  const c = rest.at(-1);
+  const libero = { role: 'libero', row: 'back' };
+  const strict = { ...opts, strict: true };
+  assert.equal(judgeDefence(base, libero, spot(base, 6), strict).first, 'wrong');
+  assert.equal(judgeDefence(base, libero, spot(base, 6), strict).expected, 5);
+  assert.equal(judgeDefence(c, libero, spot(c, 6), strict).first, 'right');
+  const r = judgeDefence(c, libero, spot(c, 5), strict);
+  assert.equal(r.first, 'wrong');
+  assert.equal(r.expected, 6);
+  assert.equal(r.example.place, 6);
+});
+
 test('M14 a blocker is judged at the net or not and gets no area verdict', () => {
   const v = versionsOf(situations['hyokkays-4'])[0]; // slide 21: 3 and 2 block
   const at = judgeDefence(v, { role: 'keskipelaaja', row: 'front' }, spot(v, 3), opts);

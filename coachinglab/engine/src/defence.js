@@ -81,7 +81,9 @@ export function tappedPlace(places, pt) {
  * One tap, two verdicts (M18), judged only against `version` (D10).
  *   who  = { role, row } of the asked player
  *   tap  = { x, y } on the court (metres)
- *   opts = { blockerMaxY, table? } (table defaults to version.table)
+ *   opts = { blockerMaxY, table?, strict? } (table defaults to version.table)
+ *          strict: only the version's own place counts, no D9 swap; for the player view, where
+ *          the other five stand in the version and the swap place is visibly taken (D10)
  * Returns:
  *   tapped, expected, accepted  places (M13)
  *   variation  the tapped place is accepted but not the expected one (D9)
@@ -93,7 +95,9 @@ export function tappedPlace(places, pt) {
  */
 export function judgeDefence(version, who, tap, opts) {
   const table = opts.table || version.table;
-  const { expected, accepted } = placesByRole(table, who.role, who.row);
+  const byRole = placesByRole(table, who.role, who.row);
+  const expected = byRole.expected;
+  const accepted = opts.strict ? [expected] : byRole.accepted;
   const tapped = tappedPlace(version.places, tap);
   const placeRight = accepted.includes(tapped);
   const judged = version.places[placeRight ? tapped : expected];
