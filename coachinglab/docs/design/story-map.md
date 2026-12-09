@@ -58,7 +58,7 @@ Every option shares the same core: the overlap engine (feet, pairs and rows, lev
 
 Decided: C (owner, 2026-11-01). Recorded as D2 in `brief.md`. Shipped as the receive tool.
 
-- **Defence slice (D8 in `model.md`):** "why here" and "where do I stand" for defence, on all of the 2018 playbook's slides 17–25, as its own tool in Lentislabra. Model: M13–M18, W3, W4. Data: `engine/data/defence-draft.js`.
+- **Defence slice (D8 in `model.md`):** "why here" and "where do I stand" for defence, on the 2018 playbook's slides 17–24 (6-up out, D9), as its own tool in Lentislabra. Model: M13–M18, W3, W4. Data: `engine/data/defence-draft.js`.
 
 ## Backlog
 
