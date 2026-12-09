@@ -4,7 +4,7 @@
 @font-face { font-family: 'Archivo'; src: url('./fonts/b/Archivo-Italic.woff') format('woff'); font-weight: 100 900; font-stretch: 62% 125%; font-style: italic; font-display: swap; }
 
 *, *::before, *::after { box-sizing: border-box; }
-html { -webkit-text-size-adjust: 100%; background: var(--color-base-200); }
+html { -webkit-text-size-adjust: 100%; background: var(--color-base-200); scroll-padding-top: calc(var(--size-header) + env(safe-area-inset-top) + 8px); }
 body {
   margin: 0; min-height: 100dvh; background: var(--color-base-200); color: var(--color-base-content);
   font-family: var(--font-body); font-size: var(--text-md); line-height: 1.45; font-weight: 450;
@@ -368,7 +368,7 @@ p.rule-cite { margin-top: 2px; padding-left: 14px; font-size: var(--text-xs, 13p
 .ver-box:empty { display: none; }
 .ver-tabs { display: flex; flex-wrap: wrap; gap: 6px; }
 .ver-tab { min-height: var(--size-target); padding: 0 12px; border-radius: var(--radius-md); border: 2px solid var(--color-base-300); background: var(--color-base-100); color: var(--color-base-content); font: inherit; font-size: var(--text-sm); font-weight: 650; cursor: pointer; hyphens: manual; }
-.ver-tab[aria-selected="true"] { border-color: var(--color-base-content); font-weight: 800; }
+.ver-tab[aria-pressed="true"] { border-color: var(--color-base-content); font-weight: 800; }
 /* the reasons: verbatim slide text as quotes, the source under them */
 .reason-q { margin: 0; padding-left: 12px; border-left: 3px solid var(--color-border-strong); hyphens: manual; }
 .reason-rule { color: var(--color-base-content); }
@@ -400,9 +400,10 @@ p.rule-cite { margin-top: 2px; padding-left: 14px; font-size: var(--text-xs, 13p
   .doors-2 { grid-template-columns: repeat(2, minmax(0, 360px)); }
 }
 /* the player view on a phone: the court gives up height so the question shows with it, no scrolling
-   between reading and tapping (the court is 10.6 × 11.85 in its viewBox) */
+   between reading and tapping (the court is 10.6 × 11.85 in its viewBox); never below 360px wide,
+   so on a short screen or at a large zoom the court stays tappable and the question scrolls */
 @media (max-width: 959px) {
-  .place-stand .stage { width: min(100%, max(220px, calc((100dvh - var(--size-header) - 250px) * 0.894))); margin-inline: auto; }
+  .place-stand .stage { width: min(100%, max(360px, calc((100dvh - var(--size-header) - 250px) * 0.894))); margin-inline: auto; }
   .place-stand .play { gap: 10px; }
   .place-stand .panel-stand { gap: 10px; padding: 14px; }
   .place-stand .ask-q { font-size: var(--text-xl); }

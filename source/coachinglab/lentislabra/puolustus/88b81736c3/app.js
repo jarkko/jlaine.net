@@ -76,8 +76,15 @@ function quoteNodes(items) {
   if (slide) nodes.push(h('p', { class: 'reason-source' }, copy.source(slide)));
   return nodes;
 }
-/** M15: the one-club line and the slide, on every situation screen. */
-const exampleNote = (v) => h('p', { class: 'example-note' }, copy.example(hasAreas(v)), ' ', h('span', { class: 'muted' }, copy.source(v.source.slide)));
+/**
+ * M15: the one-club line and the slide, on every situation screen. A derived version (D9 A, B)
+ * is never cited as a playbook slide: it says what it is derived from and its research source.
+ */
+const exampleNote = (v) => {
+  const d = v.derived && copy.derived[v.id];
+  if (d) return h('p', { class: 'example-note' }, copy.example(hasAreas(v)), ' ', d.how, ' ', h('span', { class: 'muted' }, copy.derivedSource(d)));
+  return h('p', { class: 'example-note' }, copy.example(hasAreas(v)), ' ', h('span', { class: 'muted' }, copy.source(v.source.slide)));
+};
 
 function header({ title, right, onBack }) {
   return h('header', { class: 'bar' },
@@ -186,9 +193,11 @@ function whyHere(sitId) {
       h('div', { class: 'field-col' }, stage, note),
       h('div', { class: 'side' }, sitBar, rotBar, verBox, panel))));
 
+  // a new situation keeps the rotation and the selected player (same role, same row)
   function setSituation(i) {
-    sit = (i + SITUATION_IDS.length) % SITUATION_IDS.length; ver = 0; selectedId = null;
-    nav(link(`miksi/${sid()}`), true);
+    sit = (i + SITUATION_IDS.length) % SITUATION_IDS.length; ver = 0;
+    history.replaceState(history.state, '', link(`miksi/${sid()}`));
+    keepSelection(); draw();
   }
   function setRotation(i) { rot = (i + 6) % 6; keepSelection(); draw(); }
   function setVersion(i) { ver = i; keepSelection(); draw(); }
@@ -265,7 +274,8 @@ function questions(role) {
   const out = [], seen = new Set();
   for (let guard = 0; out.length < RUN_LENGTH && guard < 500; guard++) {
     const s = situations[pick(SITUATION_IDS)];
-    const v = pick(versionsOf(s));
+    // D9 A and B are derived, not from the playbook: out of the run until the owner confirms them
+    const v = pick(versionsOf(s).filter((x) => !x.derived));
     const rid = pick(ROTATION_ORDER);
     const lineup = lineupIn(v, rid);
     const cands = lineup.filter((p) => p.role === role);
@@ -284,7 +294,8 @@ function standRun(role) {
   const queue = questions(role);
   const results = [];
   let i = 0, q = null, answered = false;
-  const crosshair = { x: 4.5, y: 5 };
+  const CROSSHAIR = { x: 4.5, y: 5 };
+  let crosshair = { ...CROSSHAIR };
 
   const pips = h('ol', { class: 'pips', 'aria-label': copy.stand.question(1, RUN_LENGTH) });
   const stage = h('div', { class: 'stage stage-tap' });
@@ -303,8 +314,16 @@ function standRun(role) {
     pips.setAttribute('aria-label', copy.stand.question(Math.min(i + 1, RUN_LENGTH), RUN_LENGTH));
   }
   const base = () => ({ players: q.lineup, hiddenId: q.you.id, areas: 'none', opponents: opponentsOf(q.v) });
-  function ask() {
-    q = queue[i]; answered = false;
+  // keyboard answering: arrows move a crosshair, Enter answers there; drawn while the court has
+  // keyboard focus, back in the middle for every question
+  const drawCrosshair = () => {
+    court.render(base());
+    svgEl('circle', { cx: crosshair.x, cy: crosshair.y, r: 0.3, class: 'crosshair', 'data-crosshair': '' }, court.svg.querySelector('.c-marks'));
+  };
+  const keyboardOn = () => court.svg.matches(':focus-visible');
+  function ask(focus) {
+    q = queue[i]; answered = false; crosshair = { ...CROSSHAIR };
+    delete stage.dataset.answered;
     Object.assign(stage.dataset, { situation: q.s.id, version: q.v.id, rotation: q.rid, role, row: q.you.row });
     court.render(base());
     note.replaceChildren(h('p', { class: 'slide-title' }, q.s.name), exampleNote(q.v));
@@ -317,6 +336,8 @@ function standRun(role) {
       h('p', { class: 'ask-hint' }, copy.stand.tapHint));
     drawPips();
     stage.classList.add('is-asking');
+    // after "Seuraava" the focused button is gone: focus moves to the new question's court
+    if (focus) { court.svg.focus({ preventScroll: true }); stage.scrollIntoView({ block: 'nearest' }); if (keyboardOn()) drawCrosshair(); }
   }
   function answer(tap) {
     if (answered) return;
@@ -342,14 +363,20 @@ function standRun(role) {
       h('span', { class: 'verdict-ic' }, v === 'none' ? h('span', { class: 'verdict-dash' }) : icon(v)),
       h('div', { class: 'verdict-lines' }, h('h3', { class: 'verdict-head' }, head), line ? h('p', { class: 'verdict-line' }, line) : ''));
     const last = i === RUN_LENGTH - 1;
-    const nextBtn = h('button', { class: 'btn btn-signal next-btn', onclick: () => { i += 1; if (i >= RUN_LENGTH) done(); else ask(); } },
+    const nextBtn = h('button', { class: 'btn btn-signal next-btn', onclick: () => { i += 1; if (i >= RUN_LENGTH) done(); else ask(true); } },
       last ? copy.stand.finish : copy.stand.next, icon('next'));
+    const verdicts = h('div', { class: 'verdicts' }, row('place', placeV, placeHead, placeLine), row('area', areaV, areaHead, areaLine));
     prompt.replaceChildren(
-      h('div', { class: 'verdicts' }, row('place', placeV, placeHead, placeLine), row('area', areaV, areaHead, areaLine)),
+      verdicts,
       h('p', { class: 'verdict-example' }, h('span', { class: 'ex-key', 'aria-hidden': 'true' }), copy.stand.exampleLine(q.v.source.slide)),
       nextBtn);
     drawPips();
-    requestAnimationFrame(() => nextBtn.focus({ preventScroll: true }));
+    // both verdicts in view (below the sticky header), then the next button focused
+    requestAnimationFrame(() => {
+      const r = verdicts.getBoundingClientRect(), top = app.querySelector('.bar').getBoundingClientRect().bottom;
+      if (r.top < top || r.bottom > innerHeight) verdicts.scrollIntoView({ block: 'start', behavior: reduce.matches ? 'auto' : 'smooth' });
+      nextBtn.focus({ preventScroll: true });
+    });
   }
   court.svg.addEventListener('pointerdown', (e) => {
     if (answered) return;
@@ -364,11 +391,12 @@ function standRun(role) {
     if (mv) {
       e.preventDefault();
       crosshair.x = Math.min(9, Math.max(0, crosshair.x + mv[0])); crosshair.y = Math.min(9, Math.max(0, crosshair.y + mv[1]));
-      court.render(base());
-      svgEl('circle', { cx: crosshair.x, cy: crosshair.y, r: 0.3, class: 'crosshair' }, court.svg.querySelector('.c-marks'));
+      drawCrosshair();
     }
     if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); answer({ ...crosshair }); }
   });
+  court.svg.addEventListener('focus', () => { if (!answered && keyboardOn()) drawCrosshair(); });
+  court.svg.addEventListener('blur', () => { if (!answered) court.render(base()); });
   function done() {
     const n = results.filter((r) => r.verdict === 'legal').length;
     app.replaceChildren(h('div', { class: 'place place-done' },

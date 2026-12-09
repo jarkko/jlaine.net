@@ -1,5 +1,5 @@
-// Every user-facing string of the defence tool. Finnish only in this slice.
-// Written by the agent; nothing here is final wording. The slide quotes (reasons) are not here:
+// Every user-facing string of the defence tool. Finnish only in this slice; nothing here is final
+// wording. The slide quotes (reasons) are not here:
 // they come verbatim from lib/data/defence-reasons.js (model.md M16).
 
 const SHY = '­';
@@ -66,6 +66,14 @@ export const copy = {
     'hyokkays-4-perimetri': 'Perimetripuolustus',
     C: 'Libero kuutospaikalla',
   },
+  // D9 A and B are not in the playbook: derived from its slides, pending the owner's check. Never
+  // cited as a playbook slide; the research source is playbook/research/defence-systems.md §4.
+  derived: {
+    'hyokkays-4-raja-auki': { how: 'Pelikirjassa ei ole tätä puolustusta. Paikat ja alueet ovat peilikuva dian 22 tilanteesta.', slides: 'dia 22', research: 'Team Alberta 15U–18U (2024)' },
+    'hyokkays-2-raja-kiinni': { how: 'Pelikirjassa ei ole tätä puolustusta. Paikat ja alueet ovat peilikuva dian 21 tilanteesta.', slides: 'dia 21', research: 'Team Alberta 15U–18U (2024)' },
+    'hyokkays-4-perimetri': { how: 'Pelikirjassa ei ole tätä puolustusta. Paikat ja alueet on koottu dian 21 tilanteesta ja dian 22 peilikuvasta.', slides: 'diat 21–22', research: 'J. Forman, coachingvb; B. Gibboney, AVCA (2014)' },
+  },
+  derivedSource: (d) => `Pohja: ${SOURCE}, ${d.slides}. Lähde: ${d.research}.`,
   // M15: on every situation screen
   example: (hasAreas) => (hasAreas
     ? 'Alueet ovat yhden seuran esimerkki, eivät ainoa oikea ratkaisu.'
@@ -100,7 +108,7 @@ export const copy = {
     atNet: 'Olet verkolla torjumassa.',
     offNet: 'Torjuja on verkolla.',
     area: { inside: 'Alueella', outside: 'Alueen ulkopuolella', none: 'Ei aluetta', blocker: 'Torjujalla ei ole aluetta.', skipped: 'Aluetta ei arvioida, koska paikka on väärä.', noneLine: 'Pelikirja ei näytä tälle tilanteelle alueita.' },
-    exampleLine: (slide) => `Katkoviiva näyttää esimerkkipaikan LP Kangasalan pelikirjasta (Outi Schutskoff, 2018, dia ${slide}).`,
+    exampleLine: (slide) => `Katkoviiva näyttää esimerkkipaikan. Lähde: ${SOURCE}, dia ${slide}.`,
     next: 'Seuraava',
     finish: 'Katso tulos',
     question: (i, n) => `Kysymys ${i}/${n}`,
