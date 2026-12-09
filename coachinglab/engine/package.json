@@ -7,7 +7,9 @@
   "main": "src/index.js",
   "exports": {
     ".": "./src/index.js",
-    "./data/5-1.js": "./data/5-1.js"
+    "./data/5-1.js": "./data/5-1.js",
+    "./data/defence-draft.js": "./data/defence-draft.js",
+    "./data/defence-reasons.js": "./data/defence-reasons.js"
   },
   "scripts": {
     "test": "node --test",

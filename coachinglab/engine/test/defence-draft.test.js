@@ -31,18 +31,17 @@ function inArea(x, y, area) {
   throw new Error(`unknown area shape ${area.shape}`);
 }
 
-test('D7 defence draft: the situations from slides 18–25', () => {
+test('D7 D9 defence draft: the situations from slides 18–24 (slide 25 is out)', () => {
   assert.deepEqual(Object.keys(situations), [
     'lukeva-perus', 'lukeva-etupassari', 'lukeva-takapassari',
     'hyokkays-4', 'hyokkays-2', 'hyokkays-3',
     'rikkonainen-4', 'rikkonainen-2', 'takakentta-1', 'takakentta-6',
   ]);
   assert.deepEqual(ALL.filter((s) => s.alternativeTo).map((s) => s.id), [
-    'hyokkays-4-kuutonen-ylhaalla', 'hyokkays-2-kuutonen-ylhaalla',
-    'hyokkays-3-irti-verkolta', 'hyokkays-3-kuutonen-ylhaalla',
+    'hyokkays-4-raja-auki', 'hyokkays-4-perimetri', 'hyokkays-2-raja-kiinni', 'hyokkays-3-irti-verkolta',
   ]);
   for (const s of ALL) {
-    assert.ok(s.source.slide >= 18 && s.source.slide <= 25, s.id);
+    assert.ok(s.source.slide >= 18 && s.source.slide <= 24, s.id);
     if (s.alternativeTo) assert.ok(situations[s.alternativeTo].alternatives.includes(s), s.id);
   }
 });
@@ -91,18 +90,6 @@ test('D7 defence draft: slide 18 distances are used exactly', () => {
   assert.deepEqual([places[5].x, places[5].y], [1, 6.5]); // 1 m from the side line, 2.5 m from the end line
   assert.deepEqual([places[1].x, places[1].y], [8, 6.5]);
   assert.equal(places[6].y, 8); // 1 m from the end line
-});
-
-test('D7 defence draft: the mirrored 6-up is the slide 25 left diagram mirrored, and marked derived', () => {
-  const left = situations['hyokkays-2'].alternatives.find((a) => a.id === 'hyokkays-2-kuutonen-ylhaalla');
-  const mirror = situations['hyokkays-4'].alternatives.find((a) => a.id === 'hyokkays-4-kuutonen-ylhaalla');
-  assert.equal(mirror.derived, true);
-  const swap = { 1: 5, 2: 4, 3: 3, 4: 2, 5: 1, 6: 6 };
-  for (const p of Object.values(left.places)) {
-    const q = mirror.places[swap[p.place]];
-    assert.equal(q.x, Math.round((9 - p.x) * 10) / 10, `place ${p.place}`);
-    assert.equal(q.y, p.y, `place ${p.place}`);
-  }
 });
 
 test('D7 slide 17: defensive place by role; front row confirmed by the owner', () => {
@@ -187,20 +174,6 @@ test('D7 slide 23: red is the main set, green the alternative set (owner)', () =
   }
   // Green 4 and 2 are off the net, green 5 and 1 deeper than red.
   for (const place of [4, 2, 5, 1]) assert.ok(green.places[place].y > main.places[place].y, `green ${place} deeper`);
-});
-
-test('D7 slide 25: the free net player stands at 3 m and the area covers 2.5–3 m from the net (owner)', () => {
-  const sixUps = ALL.filter((s) => s.id.endsWith('-kuutonen-ylhaalla'));
-  assert.equal(sixUps.length, 3);
-  const free = { 'hyokkays-2-kuutonen-ylhaalla': [2], 'hyokkays-3-kuutonen-ylhaalla': [4, 2], 'hyokkays-4-kuutonen-ylhaalla': [4] };
-  for (const s of sixUps) {
-    for (const place of free[s.id]) {
-      const p = s.places[place];
-      assert.equal(p.y, 3, `${s.id} ${place}`);
-      for (const y of [2.5, 2.75, 3]) assert.ok(inArea(p.x, y, p.area), `${s.id} ${place}: y ${y} outside area`);
-      assert.match(p.note, /2,5 m in the drawing/);
-    }
-  }
 });
 
 test('D7 slides 21–22: the box beside the block is the tip area of 1 (21) and 2 (22), not the blockers\' (owner)', () => {

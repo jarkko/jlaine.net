@@ -1,6 +1,7 @@
 // DRAFT; all owner questions answered 2026-11-28. Defence spots and areas for the 5-1 system,
-// from LP Kangasalan pelikirja (Outi Schutskoff, 2018), slides 17–25
-// (playbook/pelikirja-2018.md "Dia 17"–"Dia 25"; pelikirja.md §5).
+// from LP Kangasalan pelikirja (Outi Schutskoff, 2018), slides 17–24
+// (playbook/pelikirja-2018.md "Dia 17"–"Dia 24"; pelikirja.md §5). Slide 25 (6-up)
+// is out of scope (model.md D9); the D9 alternatives A–C are at the end of this file.
 //
 // ESTIMATED FROM THE SLIDE IMAGES, NOT MEASURED ON A COURT. The slides are
 // drawings, not to scale. Each diagram was rendered at 300 dpi and calibrated
@@ -15,8 +16,8 @@
 //
 // Where the slide TEXT gives a distance, the spot uses it and keeps the drawn
 // position in `drawn` (slide 18: 1 m from the side line, 2.5 m from the end
-// line, 6 is 1 m from the end line; slide 21: 4 rises to the 3 m line; slide 25:
-// 6 at 3–4 m, the free net player at 3 m). Everything else is the drawing.
+// line, 6 is 1 m from the end line; slide 21: 4 rises to the 3 m line).
+// Everything else is the drawing.
 //
 // Two layers (model.md D7):
 //   1. which defensive place a player takes by role is standard (slide 17,
@@ -56,7 +57,7 @@
 //   says in English where the slide is unclear. No reason is added that is not
 //   on the slide.
 
-export const SOURCE = 'LP Kangasalan pelikirja (Outi Schutskoff, 2018), diat 17–25';
+export const SOURCE = 'LP Kangasalan pelikirja (Outi Schutskoff, 2018), diat 17–24';
 export const STATUS = 'draft: estimated from the slide images, not measured; all owner questions answered 2026-11-28';
 
 /** A blocker's spot is at most this far from the net (metres); see the header. */
@@ -162,13 +163,11 @@ function ellipse(cx, cy, rx, ry, deg, drawn) {
   return { shape: 'polygon', points: clipToCourt(pts).map(([x, y]) => [r2(x), r2(y)]), drawn };
 }
 
-/** Mirror an area left–right (x → 9 − x). */
+/** Mirror a rectangular area left–right (x → 9 − x); the areas mirrored (slides 21–22) are all boxes. */
 function mirrorArea(area) {
   if (!area) return null;
-  if (area.shape === 'rect') {
-    return { ...area, x0: r1(9 - area.x1), x1: r1(9 - area.x0) };
-  }
-  return { ...area, points: area.points.map(([x, y]) => [r2(9 - x), y]).reverse() };
+  if (area.shape !== 'rect') throw new RangeError('only boxes are mirrored');
+  return { ...area, x0: r1(9 - area.x1), x1: r1(9 - area.x0) };
 }
 
 const MIRROR_PLACE = { 1: 5, 2: 4, 3: 3, 4: 2, 5: 1, 6: 6 };
@@ -474,17 +473,6 @@ export const situations = {
 // ---------------------------------------------------------------------------
 // Alternatives.
 
-const SLIDE25 = [
-  'Kuutospaikka menee torjujien taakse 3-4 metriin',
-  'Vapaa verkkopelaaja nousee kolmeen metriin siten, että on viistossa torjunnan takaa pois – näkee hyökkääjän ja pallon',
-  'Sama peilikuvana nelospaikan hyökkäystä vastaan',
-];
-const SIX_UP = '"Kuutospaikka menee torjujien taakse 3-4 metriin"';
-const FREE = '"Vapaa verkkopelaaja nousee kolmeen metriin siten, että on viistossa torjunnan takaa pois – näkee hyökkääjän ja pallon"';
-// The measured marker centre is shallower (y 1.9–2.3), but a marker spans about
-// 1.8 m of depth on these slides; the owner reads the drawing as about 2.5 m.
-const FREE_OWNER = 'Owner 2026-11-28 on the drawing: "it\'s more like 2,5 m in the drawing", so text and drawing roughly agree. The area covers 2.5–3 m from the net.';
-
 // Slide 23, green spots, one set: 4 and 2 off the net, 5 and 1 deeper on the
 // angle lines; 3 blocks, 6 as in the main (red) diagram. Owner 2026-11-28.
 situations['hyokkays-3'].alternatives.push(alternative({
@@ -510,70 +498,111 @@ situations['hyokkays-3'].alternatives.push(alternative({
   ],
 }));
 
-// Slide 25, left: 6-up against the opponent's 2.
-const sixUp2 = alternative({
-  id: 'hyokkays-2-kuutonen-ylhaalla',
-  alternativeTo: 'hyokkays-2',
-  name: 'Kuutospaikan puolustus vaihtoehtona',
-  source: { slide: 25, diagram: 'left' },
-  block: [4, 3],
-  notes: SLIDE25,
-  opponents: [{ place: 2, x: 0.4, y: -0.9, attacker: true }],
-  places: [
-    at(4, 0.64, 0.75, null, 'Blocks with 3 at the net; no box. The slide gives the blockers no line of their own.'),
-    at(3, 1.91, 0.85, null, 'Blocks with 4 at the net; no box.'),
-    at(6, 2.24, 3.5, rect(0.0, 1.5, 4.0, 4.9, 'purple box'),
-      `${SIX_UP}. Drawn at y 3.5, inside the 3–4 m the text gives; directly behind the block.`, { drawn: { x: 2.2, y: 3.5 } }),
-    at(2, 6.19, 3.0, rect(4.2, 0.1, 8.9, 4.3, 'green box'),
-      `${FREE}. y = 3 m from the text. ${FREE_OWNER}`, { drawn: { x: 6.2, y: 2.3 } }),
-    at(5, 2.34, 6.82, rect(0.0, 5.1, 4.7, 9.0, 'blue box'), 'Drawn back left. No job line on the slide for 5.'),
-    at(1, 6.38, 6.76, rect(4.4, 4.5, 8.9, 9.0, 'red box'), 'Drawn back right. No job line on the slide for 1.'),
-  ],
-});
-situations['hyokkays-2'].alternatives.push(sixUp2);
 
-// Slide 25, right: 6-up against the opponent's 3.
-situations['hyokkays-3'].alternatives.push(alternative({
-  id: 'hyokkays-3-kuutonen-ylhaalla',
-  alternativeTo: 'hyokkays-3',
-  name: 'Kuutospaikan puolustus vaihtoehtona',
-  source: { slide: 25, diagram: 'right' },
-  block: [3],
-  notes: SLIDE25,
-  opponents: [{ place: 3, x: 4.6, y: -0.8, attacker: true }],
-  places: [
-    at(3, 4.60, 0.93, null, 'Blocks alone at the net; no box.'),
-    at(4, 1.87, 3.0, rect(0.0, 0.1, 3.7, 4.4, 'purple box'),
-      `${FREE}. y = 3 m from the text. ${FREE_OWNER}`, { drawn: { x: 1.9, y: 1.9 } }),
-    at(2, 6.99, 3.0, rect(5.4, 0.3, 9.0, 4.6, 'green box'),
-      `${FREE}. y = 3 m from the text. ${FREE_OWNER}`, { drawn: { x: 7.0, y: 2.0 } }),
-    at(6, 4.55, 3.88, rect(2.8, 1.9, 6.2, 6.2, 'yellow box'),
-      `${SIX_UP}. Drawn at y 3.9, inside the 3–4 m the text gives; behind the block.`),
-    at(5, 1.61, 7.2, rect(0.0, 4.8, 4.3, 9.0, 'blue box'), 'Drawn back left. No job line on the slide for 5.'),
-    at(1, 7.35, 7.13, rect(4.5, 4.8, 8.9, 9.0, 'red box'), 'Drawn back right. No job line on the slide for 1.'),
-  ],
-}));
+// ---------------------------------------------------------------------------
+// D9 alternatives A and B: opponent-dependent, never replacing the playbook.
+// PENDING OWNER CHECK: every spot and area below is DERIVED from the playbook's
+// own drawn spots and areas (slides 21–22, mirrored where the call is the
+// mirror), as playbook/research/defence-systems.md §4 describes. Nothing is
+// drawn on a slide for them and no spot is invented: each place names the
+// playbook place it is taken from. The UI shows them as equal tabs (D10).
 
-// Slide 25, "Sama peilikuvana nelospaikan hyökkäystä vastaan": the left diagram
-// mirrored (x → 9 − x; places 4 ↔ 2, 5 ↔ 1). DERIVED: not drawn on the slide.
+const PENDING = 'pending owner check (D9): derived from the playbook areas, not drawn on a slide';
+
+/** A place of another situation, mirrored left–right (x → 9 − x; places 4 ↔ 2, 5 ↔ 1). */
+function mirroredFrom(situationId, place) {
+  const p = situations[situationId].places[place];
+  return at(MIRROR_PLACE[place], 9 - p.x, p.y, mirrorArea(p.area),
+    `Derived: slide ${situations[situationId].source.slide} place ${place}, mirrored.`);
+}
+/** A place of another situation, as it is. */
+function copiedFrom(situationId, place) {
+  const p = situations[situationId].places[place];
+  return at(place, p.x, p.y, p.area, `Derived: slide ${situations[situationId].source.slide} place ${place}, as drawn.`);
+}
+const mirrorOpponent = (o) => ({ ...o, place: { 1: 5, 2: 4, 3: 3, 4: 2, 5: 1, 6: 6 }[o.place], x: r1(9 - o.x) });
+
+// A, against their 4: the other block call, line open. The mirror of slide 22
+// (Team Alberta 15U–18U, cross-court block, mirrored; defence-systems.md §1a, §4 A):
+// 1 digs the line deep, off-blocker 4 takes tips behind the block, 5 the cross, 6 deep.
 situations['hyokkays-4'].alternatives.push(alternative({
-  id: 'hyokkays-4-kuutonen-ylhaalla',
+  id: 'hyokkays-4-raja-auki',
   alternativeTo: 'hyokkays-4',
-  name: 'Kuutospaikan puolustus vaihtoehtona (peilikuva)',
-  source: { slide: 25, diagram: 'left, mirrored' },
+  kind: 'A',
+  name: 'Raja auki',
+  source: { slide: 22, diagram: 'mirrored' },
   derived: true,
+  pending: PENDING,
+  research: 'defence-systems.md §4 A: "Their 4 with the line open: 1 digs the line deep, off-blocker 4 takes tips behind the block, 5 cross, 6 deep." Team Alberta 15U–18U (2024), pp. 33–39.',
   block: [3, 2],
-  notes: SLIDE25,
-  unclear: 'Derived, not drawn: slide 25 says only "Sama peilikuvana nelospaikan hyökkäystä vastaan". This is the left diagram mirrored left–right.',
-  opponents: [{ place: 4, x: r1(9 - 0.4), y: -0.9, attacker: true }],
-  places: Object.values(sixUp2.places).map((p) => {
-    const { source, drawn, ...rest } = p;
-    return {
-      ...rest,
-      place: MIRROR_PLACE[p.place],
-      x: r1(9 - p.x),
-      area: mirrorArea(p.area),
-      note: `Mirrored from slide 25 left, place ${p.place}: ${p.note}`,
-    };
-  }),
+  notes: [],
+  opponents: situations['hyokkays-2'].opponents.map(mirrorOpponent),
+  places: [2, 3, 4, 5, 6, 1].map((pl) => mirroredFrom('hyokkays-2', pl)),
 }));
+
+// A, against their 2: the other block call, line closed. The mirror of slide 21
+// (defence-systems.md §4 A): 5 comes up for tips, off-blocker 2 takes the sharp
+// cross and tips, 1 the cross, 6 deep behind the block.
+situations['hyokkays-2'].alternatives.push(alternative({
+  id: 'hyokkays-2-raja-kiinni',
+  alternativeTo: 'hyokkays-2',
+  kind: 'A',
+  name: 'Raja kiinni',
+  source: { slide: 21, diagram: 'mirrored' },
+  derived: true,
+  pending: PENDING,
+  research: 'defence-systems.md §4 A: "Their 2 with the line closed: 5 comes up for tips, off-blocker 2 takes sharp cross and tips, 1 cross, 6 deep behind the block." Team Alberta 15U–18U (2024), pp. 33–39.',
+  block: [4, 3],
+  notes: [],
+  opponents: situations['hyokkays-4'].opponents.map(mirrorOpponent),
+  places: [2, 3, 4, 5, 6, 1].map((pl) => mirroredFrom('hyokkays-4', pl)),
+}));
+
+// B, against their 4: pure perimeter. Slide 21's block (line closed) and its 4
+// and 5; 1 stays deep on the line and 6 deep in the middle, both taken from the
+// line-open call (A above, the mirror of slide 22's 5 and 6).
+// defence-systems.md §4 B (Forman, Gibboney/AVCA).
+{
+  const a = situations['hyokkays-4'].alternatives.find((x) => x.id === 'hyokkays-4-raja-auki');
+  const fromA = (pl) => ({ ...a.places[pl], note: `Derived: as in the line-open alternative, ${a.places[pl].note.replace(/^Derived: /, '')}` });
+  situations['hyokkays-4'].alternatives.push(alternative({
+    id: 'hyokkays-4-perimetri',
+    alternativeTo: 'hyokkays-4',
+    kind: 'B',
+    name: 'Perimetripuolustus',
+    source: { slide: 21, diagram: 'with 1 and 6 deep' },
+    derived: true,
+    pending: PENDING,
+    research: 'defence-systems.md §4 B: "1 stays deep on the line instead of coming up; off-blocker 4 takes the tips; 6 stays deep in the middle." Forman (coachingvb); Gibboney (AVCA 2014).',
+    block: [3, 2],
+    notes: [],
+    opponents: situations['hyokkays-4'].opponents,
+    places: [copiedFrom('hyokkays-4', 3), copiedFrom('hyokkays-4', 2), copiedFrom('hyokkays-4', 4),
+      copiedFrom('hyokkays-4', 5), fromA(1), fromA(6)],
+  }));
+}
+
+// D9 alternative C: the libero at 6 and the outside hitter at 5 (back row only).
+// Accepted as right in place by role in every version (M13); shown as its own
+// version with the playbook's spots. defence-systems.md §1c, §4 C (Forman, GMS).
+export const DEFENCE_PLACE_BY_ROLE_LIBERO_6 = {
+  backRow: { ...DEFENCE_PLACE_BY_ROLE.backRow, libero: 6, keskipelaaja: 6, yleispelaaja: 5 },
+  frontRow: DEFENCE_PLACE_BY_ROLE.frontRow,
+  pending: 'D9 C, owner-chosen; research: defence-systems.md §1c, §4 C',
+};
+
+// ---------------------------------------------------------------------------
+// Versions (D9, D10): the playbook situation first, then its alternatives in
+// the order above (the slide 23 green set, A, B), then C, the libero at 6 with
+// the playbook's spots. Each version carries the role table it is judged by.
+
+const KIND = (a) => a.kind || (a.id === 'hyokkays-3-irti-verkolta' ? 'green' : 'alt');
+
+/** The versions of a situation a team can play, each { id, kind, table, places, block, opponents, source, … }. */
+export function versionsOf(s) {
+  return [
+    { ...s, kind: 'playbook', table: DEFENCE_PLACE_BY_ROLE },
+    ...s.alternatives.map((a) => ({ ...a, kind: KIND(a), table: DEFENCE_PLACE_BY_ROLE, attack: s.attack })),
+    { ...s, id: `${s.id}-libero-6`, kind: 'C', alternativeTo: s.id, table: DEFENCE_PLACE_BY_ROLE_LIBERO_6, pending: DEFENCE_PLACE_BY_ROLE_LIBERO_6.pending },
+  ];
+}
