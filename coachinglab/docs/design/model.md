@@ -67,8 +67,8 @@ A team is six players in a fixed order. Each player has a role. Every time the t
 
 ### Defence question ("where do I stand?")
 
-- Relationships: one situation, one rotation, one role; the other five shown in their spots.
-- **M18** One tap, two verdicts, shown at once (M10): first the place by role (M13; for a blocker, at the net or not), then, if the place is right, inside the area or not (M15), with the playbook spot and area shown afterwards as the example.
+- Relationships: one situation, one version (the playbook or a D9 alternative), one rotation, one role; the other five shown in their spots in that version (D10).
+- **M18** One tap, two verdicts, shown at once (M10): first the place by role (M13; for a blocker, at the net or not), then, if the place is right, inside that version's area or not (M15, D10), with the playbook spot and area shown afterwards as the example.
 
 ## Vocabulary
 
@@ -146,6 +146,8 @@ Pass when: each answer gets both verdicts in order at once (M18), a wrong place 
 - Accounts, team rosters, player names.
 
 ## Decisions
+
+- **D10** (2026-12-09) Alternatives are shown as equals, and a player's spot is judged against the version the team is playing. In "why here" the playbook version and the D9 alternatives are tabs of equal weight, each with one sourced line on when a team picks it, and one line that there is no single best defence, even for one team. In "where do I stand" each question names the version the team is playing and shows the other five in it; the answer is judged only against that version's area (M18), never against another version's. Supersedes: none. Changed: model.md M18. Evidence: owner: "I think it's important to present alternatives and the idea that there's no one best solution, even for a single team"; on accepting any alternative's area: "this is nuts, the positioning has to be anchored to however the team is playing then". Counter-argument: naming the version in every question adds reading for players. Dissent: none.
 
 - **D9** (2026-12-09) Defence is slides 17–24; the slide 25 6-up is out. Three alternatives from playbook/research/defence-systems.md are shown, each clearly labelled as an alternative that depends on the opponent, never replacing the playbook: (A) the other block call on each side (line open against their 4, line closed against their 2, mirroring slides 21–22); (B) pure perimeter against their 4 (1 stays deep on the line, the off-blocker takes tips); (C) the libero at 6 and the outside hitter at 5, which is also accepted as right in place by role (M13). Bunched blockers are not shown. Alternatives A and B are switches like the slide 23 green set (M17); their spots and areas are derived from the cited sources and the playbook's own areas, never invented, and need the owner's check before they ship. Supersedes: D8's slide 25 and D7's 6-up switch. Changed: model.md Defence situation, M13; story-map.md. Evidence: owner: "six in the middle is probably not a legit alternative in this scope"; choosing "Other block call", "Pure perimeter vs 4" and "Libero 6, outside 5"; "these seem mostly fine tuning depending on the opponent". Counter-argument: more switches make the coach view busier and the area judging less certain. Dissent: none.
 
