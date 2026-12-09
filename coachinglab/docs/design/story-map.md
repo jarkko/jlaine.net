@@ -56,7 +56,9 @@ Every option shares the same core: the overlap engine (feet, pairs and rows, lev
 - **Option C (both, thin) ← walking skeleton, chosen (D2):** "why here" for coaches and "where do I stand" for players on the same six rotations; no streaks, levels, alternatives or goals yet. Tested with both groups.
 - **Later slices:** the foundations explorer (activity 1), charts with alternatives and receiver counts, goals, guess-first and coach mode, the streak and fading guidance, the systems ladder, English.
 
-Decided: C (owner, 2026-11-01). Recorded as D2 in `brief.md`.
+Decided: C (owner, 2026-11-01). Recorded as D2 in `brief.md`. Shipped as the receive tool.
+
+- **Defence slice (D8 in `model.md`):** "why here" and "where do I stand" for defence, on all of the 2018 playbook's slides 17–25, as its own tool in Lentislabra. Model: M13–M18, W3, W4. Data: `engine/data/defence-draft.js`.
 
 ## Backlog
 

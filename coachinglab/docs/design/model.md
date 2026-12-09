@@ -55,6 +55,21 @@ A team is six players in a fixed order. Each player has a role. Every time the t
 - Relationships: a short series of questions in random rotations, optionally for one role.
 - **M11** No account and no personal data. Nothing about a player leaves the device; in this slice nothing is stored at all. (Most players are minors; brief.)
 
+### Defence situation (D7, D8)
+
+- Relationships: one per playbook diagram, slides 17–25 (`engine/data/defence-draft.js`); has the opponent's attack (their 4, 2, 3, or a back-row attack from their 1 or 6, or none for the base spots), the blockers, and the six defensive places (4, 3, 2 at the front; 5, 6, 1 at the back), each with a spot and, where the slide draws one, an area. Some situations have an alternative: the slide 23 green set and the slide 25 6-up.
+- Actions: view; (coach) tap a player for the reason; switch to the alternative and back; (player) be asked "where do I stand?" in it.
+- **M13** Which defensive place a player takes is decided by role and row (slide 17; the front row confirmed by the owner, 2026-11-28) and is judged right or wrong. The player's role and row come from a rotation of the 5-1 data (M2, M3), so the same role defends at the net in one rotation and at the back in another.
+- **M14** A blocker stands at the net (`BLOCKER_MAX_Y`) and has no area. A player away from the net is not blocking (owner, 2026-11-28). Being at the net does not make a player a blocker (slide 23 red, slide 24).
+- **M15** The exact spot is judged only against the situation's area: inside or outside the playbook's area for that place. There is never a verdict by distance (M12), and no overlap verdict (the overlap rule ends when the serve starts, M5). Every defence screen says in one line that the areas are one club's example, not the only answer (D7). Where the slide draws no areas (slides 18–20), only M13 is judged and the drawn spot is shown as an example.
+- **M16** Every reason quotes the slide text for that place, verbatim, with the source (LP Kangasalan pelikirja (Outi Schutskoff, 2018), slide number). No reason is invented; a place the slide gives no line keeps only its place-by-role reason (M13). A sentence about an alternative is never a reason in the base situation (as M7).
+- **M17** An alternative moves as one set: switching shows all its changed players together, and switching back restores the base situation.
+
+### Defence question ("where do I stand?")
+
+- Relationships: one situation, one rotation, one role; the other five shown in their spots.
+- **M18** One tap, two verdicts, shown at once (M10): first the place by role (M13; for a blocker, at the net or not), then, if the place is right, inside the area or not (M15), with the playbook spot and area shown afterwards as the example.
+
 ## Vocabulary
 
 Terms: [termbase.tsv](termbase.tsv), generated from `sanasto.tsv` (`tools/termbase-from-sanasto.py`). Core: paikka (place 1–6), etupelaaja, takapelaaja, rotaatio (rotation; owner 2026-11-02: "just use Rotaatio instead of Kierto"), P1–P6, passari, hakkuri, keskipelaaja, yleispelaaja, libero, vastaanottoryhmitys (receive formation), sijoittumisvirhe (positional fault).
@@ -105,6 +120,20 @@ Choose a role, answer six questions in random rotations, getting at least one il
 
 Pass when: each answer is judged as in M9 and shown at once (M10), the illegal answer names the broken pair or row, and the run can be finished without reading.
 
+### W3 Why here, defence
+
+Open the base reading-block situation. Tap all six players and read each reason. Switch to the attack from their 4, then to the attack from their 3 and its green alternative, and back. Open the broken block from their 6.
+
+Pass when: every reason quotes the slide and cites it (M16), blockers are at the net with no area (M14), every other player's area is drawn where the slide has one (M15), the green set moves together and switching back restores the base (M17), and the "one club's example" line is on every situation screen (M15).
+
+### W4 Where do I stand, defence, a short run
+
+device: thumb taps at practice, in a gym, need a real phone.
+
+Choose a role, answer six questions in random situations and rotations, getting at least one wrong place, one right place outside the area and one inside the area.
+
+Pass when: each answer gets both verdicts in order at once (M18), a wrong place names the right one by role (M13), and the run can be finished without reading.
+
 ## Signature moments
 
 - Breaking the rule by dragging a player: as the player crosses the partner's line, the pair lights up, and the verdict appears; moving back clears it. No lag on a mid-range phone; the verdict is never wrong against M4.
@@ -117,6 +146,8 @@ Pass when: each answer is judged as in M9 and shown at once (M10), the illegal a
 - Accounts, team rosters, player names.
 
 ## Decisions
+
+- **D8** (2026-12-09) The defence slice has both views, as in D2: "why here" for coaches and "where do I stand" for players, on all of slides 17–25 at once (base reading block, attacks from their 4, 2 and 3, the broken block, the back-row attacks, the slide 23 green set and the slide 25 6-up). It is its own tool in Lentislabra, next to the receive tool, with its own start screen; the owner names it. A player answers with one tap and gets two verdicts: place by role, then area (M18). Supersedes: none. Changed: model.md M13–M18, W3, W4; story-map.md Release slices. Evidence: owner, choosing "Both, like receive", "All of 17–25 at once", "Own tool in Lentislabra" and "One tap, two verdicts". Counter-argument: all nine slides in one slice is thicker than a walking skeleton, and slides 24–25 add the alternative switch and back-row attacks before the base has been tried at practice. Dissent: none.
 
 - **D7** (2026-11-28) Defence is the next feature, from the LP Kangasala playbook by Outi Schutskoff (2018), slides 17–25: base reading-block spots, defence against the opponent's attack from their 4, 2 and 3, the broken block (24) and the 6-up alternative (25) as a formation switch. Two layers, judged differently: (1) **which defensive position each player takes by role** is standardised (slide 17: libero or middle at 5, outside at 6, setter and opposite at 1; the front row blocks) and is judged right or wrong; (2) **the exact spot** varies with the opponent, the attack, the block and the players, so it is judged against the playbook's area for that situation (the slide boxes, estimated from the images), and the screen says plainly that it is one club's example, not the only answer. No rule verdict: the overlap rule ends when the serve starts. Supersedes: none. Changed: model.md (new objects pending); engine data (defence areas, pending owner correction). Evidence: owner, choosing "Playbook areas" and "Slides 17–25"; "we also have to ack that defensive position is much more varied and dependent on many factors"; "but where every player is by role is more or less standardized". Counter-argument: area boxes still suggest more precision than the game has; the acknowledgement line and the role layer carry the main lesson. Dissent: none.
 
