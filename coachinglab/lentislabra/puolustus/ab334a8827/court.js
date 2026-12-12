@@ -66,7 +66,10 @@ function disc(g, p, c, cls, opts = {}) {
  *   opponents: [{ x, y, setter?, attacker? }],
  *   you: { x, y, role, verdict }        (the player's answer)
  *   example: { x, y, area }             (the version's spot and area, after an answer)
+ *   ghosts: [{ x, y, place }]           (faint outlines of where moved players were, D11 D12)
+ *   predictions: [{ x, y }]             (the coach's predicted spots, D12)
  * }
+ * A player with `moved` is drawn as moved (D11); `isYou` marks the asked player at the base spot (D12).
  */
 export function createCourt(host, { label } = {}) {
   const svg = el('svg', { viewBox: `${VB.x} ${VB.y} ${VB.w} ${VB.h}`, class: 'court', id: `dcourt${++uid}`, role: 'img', 'aria-label': label || 'Kenttä' });
@@ -93,9 +96,15 @@ export function createCourt(host, { label } = {}) {
       if (s.example.area) areaShape(s.example.area, 'area area-example', areas).setAttribute('data-area', 'example');
       el('circle', { cx: s.example.x, cy: s.example.y, r: R, class: 'example-spot' }, guides);
     }
+    for (const g of s.ghosts || []) el('circle', { cx: g.x, cy: g.y, r: R, class: 'ghost-spot', 'data-ghost': g.place }, guides);
+    for (const pr of s.predictions || []) {
+      const pg = el('g', { class: 'prediction', 'data-prediction': '', transform: `translate(${pr.x} ${pr.y})` }, marks);
+      el('circle', { r: 0.2, class: 'prediction-dot' }, pg);
+      el('path', { d: 'M -0.32 0 H 0.32 M 0 -0.32 V 0.32', class: 'prediction-cross' }, pg);
+    }
     for (const p of shown) {
       if (p.id === s.selectedId) el('circle', { cx: p.x, cy: p.y, r: R + 0.16, class: 'sel-ring' }, guides);
-      disc(plates, p, p, p.id === s.selectedId ? 'is-selected' : '');
+      disc(plates, p, p, [p.id === s.selectedId ? 'is-selected' : '', p.moved ? 'is-moved' : '', p.isYou ? 'is-you-base' : ''].filter(Boolean).join(' '));
     }
     if (s.you) {
       el('circle', { cx: s.you.x, cy: s.you.y, r: R + 0.16, class: s.you.verdict === 'legal' ? 'legal-ring' : 'fault-ring' }, marks);

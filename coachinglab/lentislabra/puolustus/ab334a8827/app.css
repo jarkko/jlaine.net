@@ -356,14 +356,6 @@ p.rule-cite { margin-top: 2px; padding-left: 14px; font-size: var(--text-xs, 13p
 .plate { cursor: pointer; }
 .place-stand .plate { cursor: inherit; }
 /* the situation picker: a native select under a face that shows the short name and the slide */
-.sit-bar { display: flex; align-items: center; gap: 10px; }
-.sit-pick { position: relative; flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: center; min-height: 52px; padding: 4px 12px; border-radius: var(--radius-md); background: var(--color-base-100); border: 2px solid var(--color-base-300); cursor: pointer; }
-.sit-pick:hover { border-color: var(--color-border-strong); }
-.sit-pick:focus-within { outline: 3px solid var(--color-focus); outline-offset: 2px; }
-.sit-caption, .sit-slide { font-size: var(--text-xs); color: var(--color-muted); font-weight: 600; line-height: 1.2; }
-.sit-face { display: flex; align-items: center; gap: 6px; font-family: var(--font-display); font-stretch: 106%; font-weight: 800; font-size: var(--text-md); line-height: 1.2; hyphens: manual; }
-.sit-face .ic { width: 18px; height: 18px; flex: none; color: var(--color-muted); }
-.sit-select { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; font-size: 16px; }
 /* SEAM (versions.js): plain tabs, deliberately unpolished until the owner decides how versions show */
 .ver-box:empty { display: none; }
 .ver-tabs { display: flex; flex-wrap: wrap; gap: 6px; }
@@ -413,3 +405,41 @@ p.rule-cite { margin-top: 2px; padding-left: 14px; font-size: var(--text-xs, 13p
   .field-col { flex-direction: column; align-items: center; }
   .note-box { width: min(100%, calc(100dvh - 104px)); }
 }
+
+/* D12: the game controls (where the opponent sets; the block; their setter) */
+.seg { display: grid; gap: 6px; }
+.seg-caption { font-size: var(--text-xs); color: var(--color-muted); font-weight: 650; }
+.seg-row { display: flex; flex-wrap: wrap; gap: 6px; }
+.seg-btn { flex: 1 0 auto; display: grid; place-items: center; min-width: var(--size-target); min-height: var(--size-target); padding: 4px 12px; border-radius: var(--radius-md); border: 2px solid var(--color-base-300); background: var(--color-base-100); color: var(--color-base-content); font: inherit; font-weight: 700; cursor: pointer; line-height: 1.1; }
+.seg-set .seg-row { display: grid; grid-template-columns: auto repeat(5, minmax(0, 1fr)); }
+.seg-set .seg-btn { padding: 4px 6px; min-width: 0; font-family: var(--font-display); font-size: var(--text-lg); font-weight: 850; }
+.seg-set .seg-btn:first-child { font-family: inherit; font-size: var(--text-sm); font-weight: 700; }
+.seg-btn small { font-family: var(--font-body, inherit); font-size: 10px; font-weight: 600; color: var(--color-muted); }
+.seg-btn:hover { border-color: var(--color-border-strong); }
+.seg-btn[aria-pressed="true"] { background: var(--color-base-content); border-color: var(--color-base-content); color: var(--color-base-100); }
+.seg-btn[aria-pressed="true"] small { color: inherit; opacity: 0.8; }
+.sub-box:empty { display: none; }
+/* D12: prediction, then the move; D11: the compare moment */
+.ghost-spot { fill: none; stroke: var(--color-court-line); stroke-width: 0.05; stroke-dasharray: 0.1 0.08; opacity: 0.55; }
+.plate.is-moved .plate-bg { stroke: var(--color-signal); stroke-width: 0.14; }
+.plate.is-you-base .plate-bg { stroke: var(--color-signal); stroke-width: 0.16; }
+.prediction-dot { fill: var(--color-signal); fill-opacity: 0.35; stroke: var(--color-signal); stroke-width: 0.04; }
+.prediction-cross { stroke: var(--color-signal); stroke-width: 0.05; stroke-linecap: round; }
+.hint-strong { color: var(--color-base-content); font-weight: 650; }
+.reveal-btn { margin-top: 12px; }
+.ask-set { font-weight: 700; margin: 0 0 6px; }
+.when-line { margin: 8px 0 0; font-size: var(--text-sm); padding-left: 10px; border-left: 3px solid var(--color-signal); }
+/* D11: the team setting and the players' link */
+.team-box { display: grid; gap: 6px; padding-top: 4px; }
+.switch { display: flex; align-items: center; gap: 10px; min-height: var(--size-target); padding: 0; border: 0; background: none; color: inherit; font: inherit; font-weight: 700; cursor: pointer; text-align: left; }
+.switch-track { position: relative; flex: none; width: 44px; height: 26px; border-radius: 13px; background: var(--color-base-300); transition: background var(--dur-quick) var(--ease); }
+.switch-knob { position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: var(--color-base-100); box-shadow: 0 1px 2px rgb(0 0 0 / 0.3); transition: transform var(--dur-quick) var(--ease); }
+.switch[aria-checked="true"] .switch-track { background: var(--color-base-content); }
+.switch[aria-checked="true"] .switch-knob { transform: translateX(18px); }
+.switch-sub { margin: 0; font-size: var(--text-sm); color: var(--color-muted); }
+.players-link { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 56px; padding: 8px 14px; border-radius: var(--radius-md); background: var(--color-base-100); border: 2px solid var(--color-base-300); color: var(--color-base-content); text-decoration: none; }
+.players-link span { display: grid; }
+.players-link small { color: var(--color-muted); font-size: var(--text-sm); }
+.players-link .ic { width: 20px; height: 20px; flex: none; }
+.players-link:hover { border-color: var(--color-border-strong); }
+@media (prefers-reduced-motion: reduce) { .switch-track, .switch-knob { transition: none; } }
