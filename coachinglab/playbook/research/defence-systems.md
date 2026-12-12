@@ -265,3 +265,6 @@ No clear contradiction. Cautions:
   (systems), beyond Lebedew's eye sequence. No public USAV IMPACT defence chapter;
   JVA 14U curriculum members-only (SNIPPET: "run a perimeter defense scheme").
   Art of Coaching returns 403; Rose's "Man Up" is from the page summary only.
+- Finnish name for alternative B (pure perimeter against their 4): the owner thinks it
+  matches "boksipuolustus" (2026-12-12), but no source confirms it yet. The tab uses
+  the plain description "Ykkönen jää taakse" until it is confirmed.
