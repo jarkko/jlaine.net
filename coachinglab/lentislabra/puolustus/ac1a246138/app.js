@@ -77,7 +77,10 @@ const GAME = {
   'lukeva-perus': { set: null, sub: 'basic' }, 'lukeva-etupassari': { set: null, sub: 'front' }, 'lukeva-takapassari': { set: null, sub: 'backRow' },
   'hyokkays-4': { set: 4, sub: 'whole', pass: 'high' }, 'rikkonainen-4': { set: 4, sub: 'broken', pass: 'high' }, 'nopea-4': { set: 4, pass: 'fast' },
   'hyokkays-2': { set: 2, sub: 'whole', pass: 'high' }, 'rikkonainen-2': { set: 2, sub: 'broken', pass: 'high' }, satanen: { set: 2, pass: 'slide' },
-  'hyokkays-3': { set: 3 }, 'takakentta-1': { set: 1 }, 'takakentta-6': { set: 6 },
+  'hyokkays-3': { set: 3 },
+  // D15: a back-row attack is blocked when the block is whole; slide 24 is the broken block
+  'takakentta-1-ehja': { set: 1, sub: 'whole' }, 'takakentta-1': { set: 1, sub: 'broken' },
+  'takakentta-6-ehja': { set: 6, sub: 'whole' }, 'takakentta-6': { set: 6, sub: 'broken' },
 };
 const SETS = [null, 4, 3, 2, 1, 6];
 const followsSet = (id) => GAME[id].set !== null;
@@ -85,8 +88,7 @@ const followsSet = (id) => GAME[id].set !== null;
 const gameSituation = (set, sub, pass = 'high') => SITUATION_IDS.find((id) => GAME[id].set === set && (GAME[id].pass || 'high') === pass && (GAME[id].sub === undefined || GAME[id].sub === sub))
   || SITUATION_IDS.find((id) => GAME[id].set === set);
 /** The set as the question says it (D12). */
-const setLine = (s) => (s.id === 'satanen' ? copy.stand.slideLine : s.id === 'nopea-4' ? copy.stand.fastTo : s.attack.backRow ? copy.stand.backAttack(s.attack.from)
-  : `${copy.stand.setTo(s.attack.from)}${s.id.startsWith('rikkonainen') ? ` ${copy.stand.broken}` : ''}`);
+const setLine = (s) => (s.id === 'satanen' ? copy.stand.slideLine : s.id === 'nopea-4' ? copy.stand.fastTo : `${s.attack.backRow ? copy.stand.backAttack(s.attack.from) : copy.stand.setTo(s.attack.from)}${GAME[s.id].sub === 'broken' ? ` ${copy.stand.broken}` : ''}`);
 const ease = (k) => 1 - (1 - k) ** 3;
 /** A short tween (D11, D12); with reduced motion it jumps. Returns a cancel that stops it without `done`. */
 function tween(ms, frame, done) {
