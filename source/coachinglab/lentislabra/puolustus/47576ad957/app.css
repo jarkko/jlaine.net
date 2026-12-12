@@ -418,6 +418,7 @@ p.rule-cite { margin-top: 2px; padding-left: 14px; font-size: var(--text-xs, 13p
 .seg-btn:hover { border-color: var(--color-border-strong); }
 .seg-btn[aria-pressed="true"] { background: var(--color-base-content); border-color: var(--color-base-content); color: var(--color-base-100); }
 .seg-btn[aria-pressed="true"] small { color: inherit; opacity: 0.8; }
+.sub-box { display: grid; gap: 12px; }
 .sub-box:empty { display: none; }
 /* D12: prediction, then the move; D11: the compare moment */
 .ghost-spot { fill: none; stroke: var(--color-court-line); stroke-width: 0.05; stroke-dasharray: 0.1 0.08; opacity: 0.55; }

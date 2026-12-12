@@ -94,6 +94,7 @@ const SIT_CONTROLS = {
   'hyokkays-4': [4, 'Torjunta', 'Ehjä'], 'rikkonainen-4': [4, 'Torjunta', 'Rikkonainen'],
   'hyokkays-2': [2, 'Torjunta', 'Ehjä'], 'rikkonainen-2': [2, 'Torjunta', 'Rikkonainen'],
   'hyokkays-3': [3], 'takakentta-1': [1], 'takakentta-6': [6],
+  satanen: [2, 'Passi', 'Satanen'], 'nopea-4': [4, 'Passi', 'Nopea'],
 };
 const FOLLOWS_SET = (id) => !id.startsWith('lukeva');
 const stageData = (page) => page.locator('.stage').evaluate((n) => ({ ...n.dataset }));
@@ -281,7 +282,7 @@ test('D11 M18 where do I stand: the version comes from the coach\'s link and is 
     await next(page);
   }
   await page.close();
-  page = await open('missa/libero/?versiot=hyokkays-4-raja-auki', { seed: 4, first: [0.35] });
+  page = await open('missa/libero/?versiot=hyokkays-4-raja-auki', { seed: 4, first: [0.3] });
   const q = await question(page);
   assert.equal(q.version, 'hyokkays-4-raja-auki');
   await page.close();
@@ -386,7 +387,7 @@ const verdicts = async (page) => page.$$eval('.verdicts .verdict-row', (ns) => n
 const next = (page) => page.locator('.next-btn').click();
 
 test('D10 D12 M18 where do I stand: before the set the other five stand in the version; after a set every player starts at the base spot, with the set named, and asks where you move; after the answer the others are where the version puts them', async () => {
-  const page = await open('missa/yleispelaaja/', { seed: 12 });
+  const page = await open('missa/yleispelaaja/', { seed: 13 });
   const kinds = new Set();
   for (let k = 0; k < 6; k++) {
     const q = await question(page);
@@ -398,7 +399,7 @@ test('D10 D12 M18 where do I stand: before the set the other five stand in the v
       assert.equal(shown.length, 6, 'you are on the court too, at your base spot');
       for (const d of shown) assert.equal(d.t, `translate(${base.places[d.place].x} ${base.places[d.place].y})`, `${q.version} base ${d.place}`);
       assert.match(await page.locator('.ask-q').innerText(), /Mihin liikut\?/);
-      assert.match(await page.locator('.ask-set').innerText(), /^(Passi menee vastustajan|Vastustaja hyökkää takakentältä)/);
+      assert.match(await page.locator('.ask-set').innerText(), /^(Passi menee (nopeana )?vastustajan|Vastustaja hyökkää takakentältä|Vastustajan keskipelaaja lyö satasen)/);
     } else {
       kinds.add('base');
       assert.equal(shown.length, 5);
@@ -626,7 +627,7 @@ test('the tool is named Puolustus, as the receive tool is Vastaanotto: start tit
   const pages = [];
   const walk = (d) => { for (const f of readdirSync(d, { withFileTypes: true })) { if (f.isDirectory() && f.name !== dir) walk(join(d, f.name)); else if (f.name === 'index.html') pages.push(join(d, f.name)); } };
   walk(TOOL);
-  assert.equal(pages.length, 18);
+  assert.equal(pages.length, 20);
   for (const f of pages) assert.match(readFileSync(f, 'utf8'), /<title>Puolustus<\/title>/, f);
   const page = await open('');
   assert.equal(text(await page.locator('h1').innerText()), 'Puolustus');
@@ -753,4 +754,29 @@ test('D12 M18 why here by keyboard: in the predict step, arrows pick a player an
   assert.equal((await stageData(page)).phase, 'predict');
   assert.equal(await page.locator('.panel .hint-strong').count(), 0, 'the move is shown, with its reasons');
   await page.close();
+});
+
+test('D13 D12 why here: satanen and the fast set to their 4 are chosen by how the set comes, start from the base for a prediction, and say they are derived from slide 24, not a playbook slide', async () => {
+  const page = await open('miksi/hyokkays-4/');
+  for (const [id, base] of [['satanen', 'rikkonainen-2'], ['nopea-4', 'rikkonainen-4']]) {
+    await pickSituation(page, id, { predict: true });
+    const d = await stageData(page);
+    assert.equal(d.phase, 'predict', id);
+    assert.equal(d.from, 'lukeva-perus', id);
+    // a fast set leaves no block choice: the block follows from the set
+    assert.equal(await page.getByRole('group', { name: 'Torjunta' }).count(), 0, id);
+    await reveal(page);
+    const at = await page.locator('.stage .c-plates .plate').evaluateAll((ns) => ns.map((n) => n.getAttribute('transform')));
+    assert.equal(at.length, 6, id);
+    const note = text(await page.locator('.example-note').innerText());
+    assert.match(note, /Pelikirjassa ei ole tätä tilannetta/, id);
+    assert.match(note, /dia 24/, id);
+    assert.match(note, /Yoshida/, id);
+    assert.equal((await stageData(page)).situation, id);
+    assert.deepEqual(Object.values(situations[id].places).map((p) => [p.x, p.y]), Object.values(situations[base].places).map((p) => [p.x, p.y]));
+  }
+  // back to a high set: the block choice is there again
+  await page.getByRole('group', { name: 'Passi' }).getByRole('button', { name: 'Korkea', exact: true }).click();
+  await page.waitForFunction(() => document.querySelector('.stage').dataset.situation === 'hyokkays-4');
+  assert.equal(await page.getByRole('group', { name: 'Torjunta' }).count(), 1);
 });

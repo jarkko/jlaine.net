@@ -56,6 +56,8 @@ export const copy = {
     'rikkonainen-2': 'Rikkonainen torjunta, hyökkäys kakkospaikalta',
     'takakentta-1': 'Takakenttähyökkäys ykköspaikalta',
     'takakentta-6': 'Takakenttähyökkäys kuutospaikalta',
+    satanen: 'Satanen',
+    'nopea-4': 'Nopea passi nelospaikalle',
   },
   // the versions a team can play (D9, D10). Shown behind a seam until the owner decides how (versions.js).
   // D11: each tab is named by what the team plays (owner 2026-12-12), in the playbook's own words:
@@ -91,6 +93,9 @@ export const copy = {
   derived: {
     'hyokkays-4-raja-auki': { how: 'Pelikirjassa ei ole tätä puolustusta. Paikat ja alueet ovat peilikuva dian 22 tilanteesta.', slides: 'dia 22', research: 'Team Alberta 15U–18U (2024)' },
     'hyokkays-2-raja-kiinni': { how: 'Pelikirjassa ei ole tätä puolustusta. Paikat ja alueet ovat peilikuva dian 21 tilanteesta.', slides: 'dia 21', research: 'Team Alberta 15U–18U (2024)' },
+    // D13: the fast sets, derived from slide 24 (playbook/research/quick-sets-defence.md)
+    satanen: { how: 'Pelikirjassa ei ole tätä tilannetta. Paikat ja alueet ovat dian 24 tilanteesta, jossa keskitorjuja ei ehdi torjumaan.', slides: 'dia 24', research: 'Yoshida ym. (2017)' },
+    'nopea-4': { how: 'Pelikirjassa ei ole tätä tilannetta. Paikat ja alueet ovat dian 24 tilanteesta, jossa keskitorjuja ei ehdi torjumaan.', slides: 'dia 24', research: 'Yoshida ym. (2017)' },
     'hyokkays-4-perimetri': { how: 'Pelikirjassa ei ole tätä puolustusta. Paikat ja alueet on koottu dian 21 tilanteesta ja dian 22 peilikuvasta.', slides: 'diat 21–22', research: 'J. Forman, coachingvb; B. Gibboney, AVCA (2014)' },
   },
   derivedSource: (d) => `Pohja: ${SOURCE}, ${d.slides}. Lähde: ${d.research}.`,
@@ -104,6 +109,10 @@ export const copy = {
     caption: 'Mihin vastustaja passaa?',
     none: 'Ennen passia',
     to: { 4: 'Nelospaikalle', 3: 'Kolmospaikalle', 2: 'Kakkospaikalle', 1: 'Ykköspaikalle', 6: 'Kuutospaikalle' },
+    pass: 'Passi',
+    high: 'Korkea',
+    fast: 'Nopea',
+    slide: 'Satanen',
     block: 'Torjunta',
     whole: 'Ehjä',
     broken: 'Rikkonainen',
@@ -145,6 +154,8 @@ export const copy = {
     setTo: (n) => `Passi menee vastustajan ${PLACE_STEM[n]}paikalle.`,
     backAttack: (n) => `Vastustaja hyökkää takakentältä ${placeWord.ela(n)}.`,
     broken: 'Keskitorjuja ei ehdi torjumaan.',
+    slideLine: 'Vastustajan keskipelaaja lyö satasen passarin takaa.',
+    fastTo: 'Passi menee nopeana vastustajan nelospaikalle.',
     you: (who) => `Sinä: ${who}`,
     playing: 'Joukkueen puolustus',
     tapHint: 'Napauta kohtaa, jossa puolustat.',

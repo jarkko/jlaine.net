@@ -36,6 +36,7 @@ test('D7 D9 defence draft: the situations from slides 18–24 (slide 25 is out)'
     'lukeva-perus', 'lukeva-etupassari', 'lukeva-takapassari',
     'hyokkays-4', 'hyokkays-2', 'hyokkays-3',
     'rikkonainen-4', 'rikkonainen-2', 'takakentta-1', 'takakentta-6',
+    'satanen', 'nopea-4',
   ]);
   assert.deepEqual(ALL.filter((s) => s.alternativeTo).map((s) => s.id), [
     'hyokkays-4-raja-auki', 'hyokkays-4-perimetri', 'hyokkays-2-raja-kiinni', 'hyokkays-3-irti-verkolta',
@@ -188,4 +189,24 @@ test('D7 slides 21–22: the box beside the block is the tip area of 1 (21) and 
       assert.doesNotMatch(s.places[b].note, /read (here )?as/, `${id} blocker ${b}: no open reading left`);
     }
   }
+});
+
+test('D13 satanen and the fast set to their 4 are derived from slide 24, never a playbook slide of their own, and pending the owner\'s check', () => {
+  const from = { satanen: 'rikkonainen-2', 'nopea-4': 'rikkonainen-4' };
+  for (const [id, base] of Object.entries(from)) {
+    const s = situations[id], b = situations[base];
+    assert.equal(s.derived, true, id);
+    assert.match(s.pending, /owner check/, id);
+    assert.match(s.research, /quick-sets-defence\.md/, id);
+    assert.deepEqual(s.source, b.source, id);
+    assert.deepEqual(s.block, b.block, id);
+    assert.equal(s.attack.from, b.attack.from, id);
+    assert.equal(s.attack.fast, true, id);
+    for (const pl of PLACES) {
+      assert.deepEqual([s.places[pl].x, s.places[pl].y, s.places[pl].area], [b.places[pl].x, b.places[pl].y, b.places[pl].area], `${id} ${pl}`);
+      assert.match(s.places[pl].note, /^Derived: slide 24/, `${id} ${pl}`);
+    }
+  }
+  // the slide is hit by their middle, from behind their setter
+  assert.equal(situations.satanen.opponents.find((o) => o.attacker).place, 3);
 });
