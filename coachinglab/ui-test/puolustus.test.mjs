@@ -315,7 +315,7 @@ test('W3 why here, defence: reading block, six reasons; the set to their 4; to t
 test('D12 why here, predict then show: after the set, the players stand at their base spots; the coach taps a player and the spot they move to, that player moves with the prediction marked, and "Näytä liike" moves the rest', async () => {
   const page = await open('miksi/', { predict: true, motion: true });
   await pickSituation(page, 'hyokkays-4', { predict: true });
-  await landed(page); // D18: the set comes first
+  assert.equal((await ballAt(page)).at, 'setter', 'D18: the set waits for the prediction');
   let d = await stageData(page);
   assert.equal(d.phase, 'predict');
   assert.equal(d.from, 'lukeva-perus');
@@ -723,7 +723,6 @@ test('D12 M18 with motion: "Seuraava" during the move shows the next question, n
   }
   const q = await question(page);
   assert.ok(q.from, 'a set question in the run');
-  await landed(page); // D18: the ball lands before the move is asked
   await tapCourt(page, q.v.places[q.expected]);
   await next(page);
   await page.waitForTimeout(900);
@@ -777,8 +776,11 @@ test('D13 D12 why here: satanen and the fast set to their 4 are chosen by how th
     assert.match(note, /dia 24/, id);
     assert.match(note, /Yoshida/, id);
     assert.equal((await stageData(page)).situation, id);
-    // D17: the blocker is lined up on this situation's own attacker; everyone else as the base
-    assert.deepEqual(Object.values(situations[id].places).filter((p) => !p.blocker).map((p) => [p.x, p.y]), Object.values(situations[base].places).filter((p) => !p.blocker).map((p) => [p.x, p.y]));
+    // D17: the blockers are lined up on this situation's own attack point; everyone else but 3 as the base
+    const rest = (sid) => Object.values(situations[sid].places).filter((p) => !p.blocker && p.place !== 3).map((p) => [p.x, p.y]);
+    assert.deepEqual(rest(id), rest(base));
+    // D19: on the fast set to 4 the middle blocks; satanen is held for research (slide 24's block)
+    assert.equal(situations[id].places[3].blocker, id === 'nopea-4', `${id}: the middle`);
   }
   // back to a high set: the block choice is there again
   await page.getByRole('group', { name: 'Passi' }).getByRole('button', { name: 'Korkea', exact: true }).click();
@@ -880,22 +882,64 @@ test('D16 where do I stand: a broken block against a back-row attack says only t
   assert.match(readFileSync(join(TOOL, readdirSync(TOOL).find((d) => existsSync(join(TOOL, d, 'app.js'))), 'app.js'), 'utf8'), /s\.attack\.backRow \? copy\.stand\.brokenBack : copy\.stand\.broken/);
 });
 
-// ---------- D18: the set is the cue: the ball flies from their setter to the attack point (owner, 12 Dec) ----------
+// ---------- D18: the set is the cue; the set and the defence are one motion (owner, 12 Dec) ----------
 
-/** The attack point: the attacker's x (the block lines up on it, D17), above the net, or near the 3 m line for a back-row attack. */
-const attackPoint = (s) => ({ x: s.opponents.find((o) => o.attacker).x, y: s.attack.backRow ? -1.55 : -0.55 });
+/** The attack point, from the data (D17, D18: derived; the ball flies there and the block lines up on it). */
+const attackPoint = (s) => s.attackPoint;
 const ballAt = (page) => page.locator('.stage .c-ball').evaluate((n) => ({ x: Number(n.dataset.x), y: Number(n.dataset.y), at: n.dataset.at, t: n.getAttribute('transform') }));
-const landed = (page) => page.waitForFunction(() => !('flight' in document.querySelector('.stage').dataset));
+const still = (page) => page.waitForFunction(() => { const d = document.querySelector('.stage').dataset; return !('moving' in d) && !('flight' in d); });
+/**
+ * Record every animation frame while `act` runs, until the stage is still: the ball's transform and
+ * height, and every disc's transform. Returns, for the ball and each disc that moved, the first and
+ * last frame it changed on, and the frames' times.
+ */
+async function motion(page, act) {
+  await page.evaluate(() => {
+    const log = (window.__frames = []);
+    window.__rec = true;
+    const snap = () => {
+      const b = document.querySelector('.stage .c-ball');
+      const discs = {};
+      for (const n of document.querySelectorAll('.stage .c-plates .plate')) discs[n.dataset.id] = n.getAttribute('transform');
+      log.push({ t: performance.now(), ball: `${b.getAttribute('transform')} ${b.querySelector('image').getAttribute('y')}`, discs });
+    };
+    const loop = () => { snap(); if (window.__rec) requestAnimationFrame(loop); };
+    loop();
+  });
+  await act();
+  await still(page);
+  await page.waitForTimeout(120);
+  const frames = await page.evaluate(() => { window.__rec = false; return window.__frames; });
+  const span = (get) => {
+    let first = -1, last = -1;
+    for (let i = 1; i < frames.length; i++) if (get(frames[i]) !== get(frames[i - 1])) { if (first < 0) first = i; last = i; }
+    return { first, last };
+  };
+  const ids = Object.keys(frames[0].discs);
+  const discs = Object.fromEntries(ids.map((id) => [id, span((f) => f.discs[id])]).filter(([, sp]) => sp.first >= 0));
+  return { frames, ball: span((f) => f.ball), discs };
+}
+/** The ball and every moving disc start on the same frame and end on the same frame (within one). */
+function assertOneMotion(m, label) {
+  const movers = Object.entries(m.discs);
+  assert.ok(m.ball.first >= 0, `${label}: the ball moved`);
+  assert.ok(movers.length >= 1, `${label}: players moved`);
+  for (const [id, sp] of movers) {
+    assert.ok(Math.abs(sp.first - m.ball.first) <= 1, `${label}: ${id} starts on frame ${sp.first}, the ball on ${m.ball.first}`);
+    assert.ok(Math.abs(sp.last - m.ball.last) <= 1, `${label}: ${id} ends on frame ${sp.last}, the ball on ${m.ball.last}`);
+  }
+  return m.frames[m.ball.last].t - m.frames[m.ball.first].t;
+}
 
-test('D18 why here: for every set option the ball flies from their setter and stays at the attack point, in front of the block', async () => {
-  const page = await open('miksi/', { motion: true });
-  const start = await ballAt(page);
-  assert.equal(start.at, 'setter');
+test('D18 why here: before the move is shown the ball waits in their setter\'s hands; shown, it is at the attack point, in front of the block, for every set option', async () => {
+  const page = await open('miksi/', { predict: true });
+  assert.equal((await ballAt(page)).at, 'setter');
   assert.equal(await page.locator('.stage .opp-ball').count(), 0, 'the yellow dot is gone');
   for (const [id, [set]] of Object.entries(SIT_CONTROLS)) {
     if (set === null) continue;
     await pickSituation(page, id, { predict: true });
-    await landed(page);
+    assert.equal((await ballAt(page)).at, 'setter', `${id}: no set before the move is shown`);
+    await reveal(page);
     const b = await ballAt(page), want = attackPoint(situations[id]);
     assert.equal(b.at, 'attack', id);
     assert.ok(Math.abs(b.x - want.x) < 0.001 && Math.abs(b.y - want.y) < 0.001, `${id}: ball at ${b.x}, ${b.y}`);
@@ -908,57 +952,96 @@ test('D18 why here: for every set option the ball flies from their setter and st
   await page.close();
 });
 
-test('D18 the flight comes first: a high set flies longer than a fast one, and no prediction is taken mid-flight', async () => {
-  const page = await open('miksi/', { motion: true });
-  await page.getByRole('group', { name: 'Mihin vastustaja passaa?' }).getByRole('button', { name: SET[4], exact: true }).click();
-  assert.equal(await page.locator('.stage').getAttribute('data-flight'), 'high');
-  const highMs = Number(await page.locator('.stage .c-ball').getAttribute('data-ms'));
-  // a tap during the flight neither selects a player nor predicts
-  await tapCourt(page, situations['lukeva-perus'].places[5]);
-  assert.equal(await page.locator('.stage .sel-ring').count(), 0);
-  assert.equal(await page.locator('.stage .prediction-dot').count(), 0);
-  await landed(page);
-  await page.getByRole('group', { name: 'Passi' }).getByRole('button', { name: 'Nopea', exact: true }).click();
-  assert.equal(await page.locator('.stage').getAttribute('data-flight'), 'fast');
-  assert.ok(Number(await page.locator('.stage .c-ball').getAttribute('data-ms')) < highMs);
-  await landed(page);
+test('D18 D12 why here, one motion: nothing moves before the reveal; "Näytä liike" plays the set and the defence together, a high set for ~1.15 s, a fast one for ~0.5 s; no tap is taken mid-motion', async () => {
+  const page = await open('miksi/', { motion: true, predict: true });
+  // picking the set moves nothing: the learner predicts first
+  const before = await motion(page, () => pickSituation(page, 'hyokkays-4', { predict: true }));
+  assert.equal(before.ball.first, -1, 'the ball waits');
+  assert.deepEqual(before.discs, {}, 'the players wait');
+  let m = await motion(page, async () => {
+    await page.getByRole('button', { name: 'Näytä liike' }).click();
+    assert.equal(await page.locator('.stage').getAttribute('data-flight'), 'high');
+    // a tap mid-motion neither selects a player nor predicts
+    await tapCourt(page, situations['hyokkays-4'].places[5]);
+    assert.equal(await page.locator('.stage .sel-ring').count(), 0);
+  });
+  const high = assertOneMotion(m, 'hyokkays-4');
+  assert.ok(high > 950 && high < 1450, `high set ${high} ms`);
+  await pickSituation(page, 'nopea-4', { predict: true });
+  m = await motion(page, () => page.getByRole('button', { name: 'Näytä liike' }).click());
+  const fast = assertOneMotion(m, 'nopea-4');
+  assert.ok(fast > 380 && fast < 750, `fast set ${fast} ms`);
   assert.deepEqual(page.errors, []);
   await page.close();
 });
 
-test('D18 reduced motion: no flight, the ball is at the attack point at once', async () => {
+test('D18 D11 why here: a player\'s prediction plays the set with that player\'s move; a version switch after the reveal replays the set with the changed players', async () => {
+  const page = await open('miksi/', { motion: true, predict: true });
+  await pickSituation(page, 'hyokkays-3', { predict: true });
+  const base = situations['lukeva-perus'].places, dest = situations['hyokkays-3'].places;
+  const mover = [1, 2, 3, 4, 5, 6].find((pl) => Math.hypot(base[pl].x - dest[pl].x, base[pl].y - dest[pl].y) > 0.5);
+  await tapCourt(page, base[mover]);
+  const m = await motion(page, () => tapCourt(page, { x: dest[mover].x, y: dest[mover].y }));
+  assertOneMotion(m, 'prediction');
+  assert.equal(Object.keys(m.discs).length, 1, 'only the predicted player moves');
+  await page.getByRole('button', { name: 'Näytä liike' }).click();
+  await still(page);
+  const sw = await motion(page, () => verButton(page, 'Irti verkolta').click());
+  assertOneMotion(sw, 'version switch');
+  assert.equal((await ballAt(page)).at, 'attack');
+  assert.deepEqual(page.errors, []);
+  await page.close();
+});
+
+test('D18 reduced motion: "Näytä liike" puts the ball and the players at their end spots at once', async () => {
   const page = await open('miksi/', { predict: true });
   for (const id of ['hyokkays-4', 'satanen', 'takakentta-6-ehja']) {
-    const [set, group, sub] = SIT_CONTROLS[id];
-    await page.getByRole('group', { name: 'Mihin vastustaja passaa?' }).getByRole('button', { name: SET[set], exact: true }).click();
-    if (group) await page.getByRole('group', { name: group }).getByRole('button', { name: sub, exact: true }).click();
-    assert.equal(await page.locator('.stage').getAttribute('data-flight'), null, id);
+    await pickSituation(page, id, { predict: true });
+    assert.equal((await ballAt(page)).at, 'setter', id);
+    await page.getByRole('button', { name: 'Näytä liike' }).click();
+    const d = await stageData(page);
+    assert.ok(!('flight' in d) && !('moving' in d), id);
     const b = await ballAt(page), want = attackPoint(situations[id]);
     assert.deepEqual([b.x, b.y], [want.x, want.y], id);
+    for (const x of await discs(page)) assert.equal(x.t, `translate(${situations[id].places[x.place].x} ${situations[id].places[x.place].y})`, `${id} ${x.place}`);
   }
   await page.close();
 });
 
-test('D18 where do I stand: after a set the ball lands first, then "Mihin liikut?" asks the move', async () => {
+test('D18 where do I stand: after a set "Mihin liikut?" asks at once, the ball in their setter\'s hands; the answer plays the set and the others\' moves as one motion; "Seuraava" stops it', async () => {
   const page = await open('missa/keskipelaaja/', { seed: 12, motion: true });
   let asked = 0;
   for (let n = 0; n < 6 && !asked; n++) {
     const q = await question(page);
-    if (q.from) {
-      assert.equal(await page.locator('.stage').getAttribute('data-flight') !== null || await page.locator('.ask-q').isVisible(), true);
-      await landed(page);
-      assert.ok(await page.locator('.ask-q').isVisible());
-      assert.match(await page.locator('.ask-q').innerText(), /Mihin liikut\?/);
-      const b = await ballAt(page), want = attackPoint(situations[q.situation]);
-      assert.deepEqual([b.x, b.y], [want.x, want.y]);
-      asked += 1;
-    } else {
-      await landed(page);
-      await tapCourt(page, q.v.places[q.expected]);
-      await next(page);
-    }
+    if (!q.from) { await tapCourt(page, q.v.places[q.expected]); await still(page); await next(page); continue; }
+    assert.ok(await page.locator('.ask-q').isVisible());
+    assert.match(await page.locator('.ask-q').innerText(), /Mihin liikut\?/);
+    assert.equal((await ballAt(page)).at, 'setter');
+    assert.ok(!('flight' in (await stageData(page))), 'nothing flies before the answer');
+    // the asked player is the learner's own answer: their disc is replaced by the tap, not moved
+    const you = await page.locator('.stage .plate.is-you-base').getAttribute('data-id');
+    const m = await motion(page, () => tapCourt(page, q.v.places[q.expected]));
+    delete m.discs[you];
+    assertOneMotion(m, q.situation);
+    const b = await ballAt(page), want = attackPoint(situations[q.situation]);
+    assert.deepEqual([b.x, b.y], [want.x, want.y]);
+    asked += 1;
   }
   assert.equal(asked, 1);
+  // "Seuraava" mid-motion: the next question starts still, the ball back in the hands
+  for (let n = 0; n < 6; n++) {
+    await next(page);
+    const q = await question(page);
+    if (!q.from) { await tapCourt(page, q.v.places[q.expected]); continue; }
+    await tapCourt(page, q.v.places[q.expected]);
+    assert.equal(await page.locator('.stage').getAttribute('data-flight') !== null, true, 'mid-motion');
+    await next(page);
+    await page.waitForTimeout(1300);
+    const d = await stageData(page);
+    assert.ok(!('flight' in d) && !('moving' in d) && !('answered' in d));
+    assert.equal((await ballAt(page)).at, 'setter');
+    break;
+  }
   assert.deepEqual(page.errors, []);
   await page.close();
 });

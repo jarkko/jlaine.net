@@ -598,18 +598,36 @@ situations['hyokkays-2'].alternatives.push(alternative({
 // on slide 24 top-left. Spots and areas are the slide's own, unchanged.
 // playbook/research/quick-sets-defence.md.
 
-const PENDING_FAST = 'pending owner check (D13): derived from slide 24, not drawn on a slide';
-function fastFrom(id, base, name, opponents) {
+// The middle's rule (owner, 12 Dec: "in general the mb blocks if they can, only if not they drop
+// off"; owner + research pending): 3 is in the block in every situation, except where the
+// middle can't make it. That is slide 24's broken block as drawn (rikkonainen-4, -2: "Keskitorjuja
+// hakee pienet kun ei ehdi torjumaan"), marked `cantMakeIt` there; the fast set to 4 keeps slide 24's
+// drop-off spot only as data (`cantMakeIt` on
+// its 3), never as the answer. Satanen is held for research (below).
+for (const id of ['rikkonainen-4', 'rikkonainen-2']) situations[id].places[3].cantMakeIt = true;
+const PENDING_FAST = 'pending owner check (D13) and research (D19): derived from slide 24, not drawn on a slide';
+// The middle never gives up the net (owner, 12 Dec: "I would challenge this notion that the mb
+// drops off the net on a fast set to four"; "there can be an ok double block for a faster outside
+// attack"): on the fast set to their 4, 3 is in a normal double block in front of the attack point, shoulder
+// to shoulder with the outside blocker on the ball (D17, D19). Slide 24 stays the base for
+// everyone else. Research pending.
+const MIDDLE_BLOCKS = 'Derived: 3 stays at the net and blocks with the outside blocker, shoulder to shoulder in front of the attack point (D17, D19; owner 12 Dec: "there can be an ok double block for a faster outside attack"). Not slide 24\'s 3, who takes the short balls. Research pending.';
+function fastFrom(id, base, name, opponents, middleBlocks) {
   const b = situations[base];
   situations[id] = situation({
     id, name, source: { ...b.source }, derived: true, pending: PENDING_FAST,
     research: 'playbook/research/quick-sets-defence.md; Yoshida, Nishi, Fukuda & Endo (2017), Journal of Volleyball Sciences 19(1)',
-    attack: { ...b.attack, fast: true }, block: [...b.block], notes: [], opponents,
-    places: [1, 2, 3, 4, 5, 6].map((pl) => copiedFrom(base, pl)),
+    attack: { ...b.attack, fast: true }, block: middleBlocks ? [...b.block, 3] : [...b.block], notes: [], opponents,
+    places: [1, 2, 3, 4, 5, 6].map((pl) => (pl === 3 && middleBlocks
+      ? at(3, b.places[3].x, BLOCK_Y, null, MIDDLE_BLOCKS, { cantMakeIt: { x: b.places[3].x, y: b.places[3].y, area: b.places[3].area } })
+      : copiedFrom(base, pl))),
   });
 }
-fastFrom('satanen', 'rikkonainen-2', 'Puolustuspaikat: satanen', [{ place: 3, x: 1.6, y: -1.2, attacker: true }]);
-fastFrom('nopea-4', 'rikkonainen-4', 'Puolustuspaikat: nopea passi vastustajan nelospaikalle', [{ place: 4, x: 7.9, y: -1.3, attacker: true }]);
+// Satanen keeps slide 24's block (our 4 alone) while the research is pending (owner, 12 Dec: our 4
+// blocks the slide alone almost always; the middle joins only on a very long slide).
+fastFrom('satanen', 'rikkonainen-2', 'Puolustuspaikat: satanen', [{ place: 3, x: 1.6, y: -1.2, attacker: true }], false);
+situations.satanen.places[3].middleRule = 'research pending: our 4 blocks the slide alone almost always (owner, 12 Dec)';
+fastFrom('nopea-4', 'rikkonainen-4', 'Puolustuspaikat: nopea passi vastustajan nelospaikalle', [{ place: 4, x: 7.9, y: -1.3, attacker: true }], true);
 
 // D15, D16: a back-row attack from their 6 or 1. PENDING OWNER CHECK. The middle always
 // blocks it: it is a high set from behind 3 m (owner 12 Dec: "How would middle block ever
@@ -687,6 +705,34 @@ export function versionsOf(s) {
 }
 
 // ---------------------------------------------------------------------------
+// D17, D18: the attack point, where their attacker hits the ball (owner, 12 Dec: "the ball
+// also needs to be in the realistic position. now it would hit the antenna"). Derived, not
+// drawn on a slide: an outside set (to their 4 or 2) is hit about 1 m inside the sideline,
+// inside the antenna; a front-row attack about 0.7 m off the net on their side; the fast
+// sets (satanen, the fast set to 4) and the middle at the attacker's own x, 0.6 m off the
+// net; a back-row attack (their 6, their 1) takes off behind the 3 m line and is hit in
+// front of it, 2 m from the net, at the attacker's x. One source: the ball flies here, the
+// block lines up on it (below) and the attacker is drawn on its x (the sketch x stays in
+// `sketch`). y < 0 is their side.
+export const ATTACK_POINT_RULE = { sidelineIn: 1, frontOffNet: 0.7, fastOffNet: 0.6, backRowOffNet: 2 };
+function attackPointOf(s) {
+  const att = (s.opponents || []).find((o) => o.attacker);
+  if (!att || !s.attack) return null;
+  const R = ATTACK_POINT_RULE, x = att.sketch ? att.sketch.x : att.x;
+  if (s.attack.backRow) return { x, y: -R.backRowOffNet, derived: 'back-row attack: hit in front of the 3 m line, at the attacker\'s x' };
+  if (s.attack.fast || s.attack.from === 3) return { x, y: -R.fastOffNet, derived: 'fast or middle attack: at the attacker\'s x, close to the net' };
+  return { x: s.attack.from === 4 ? 9 - R.sidelineIn : R.sidelineIn, y: -R.frontOffNet, derived: 'outside set: hit 1 m inside the sideline, inside the antenna' };
+}
+for (const s of Object.values(situations)) {
+  const ap = attackPointOf(s);
+  for (const v of [s, ...s.alternatives]) {
+    v.attackPoint = ap;
+    if (!ap) continue;
+    v.opponents = v.opponents.map((o) => (o.attacker && o.x !== ap.x ? { ...o, sketch: o.sketch || { x: o.x, y: o.y }, x: ap.x } : o));
+  }
+}
+
+// ---------------------------------------------------------------------------
 // D17: every block is set in front of the attacker (owner, 12 Dec). PENDING OWNER CHECK
 // for the lateral moves from the sketches (each blocker keeps its sketch spot in `sketch`).
 // One blocker: on the attacker's x ("laitatorjuja ottaa pallon kohdan", slide 24).
@@ -698,6 +744,7 @@ const BLOCK_CALL = {
   'hyokkays-4': 'closed', 'hyokkays-4-perimetri': 'closed', 'hyokkays-4-raja-auki': 'open',
   'hyokkays-2': 'open', 'hyokkays-2-raja-kiinni': 'closed',
   'takakentta-1-ehja': 'closed', 'takakentta-6-ehja': 'centre',
+  'nopea-4': 'closed',
 };
 const RADIUS = BLOCK_Y;
 const clampX = (x) => Math.min(9 - RADIUS, Math.max(RADIUS, x));
@@ -705,7 +752,8 @@ function lineUp(v) {
   const bl = Object.values(v.places).filter((p) => p.blocker);
   if (!bl.length) return;
   for (const p of bl) if (!p.sketch) p.sketch = { x: p.x, y: p.y };
-  const att = (v.opponents || []).find((o) => o.attacker);
+  // the block lines up on the attack point (D18), the attacker's x
+  const att = v.attackPoint;
   const xs = new Map();
   if (att && bl.length === 1) xs.set(bl[0], clampX(att.x));
   else if (att && bl.length === 2) {

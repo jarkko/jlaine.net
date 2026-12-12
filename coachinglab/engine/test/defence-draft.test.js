@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { ROLES } from '../src/index.js';
 import { formations, ROTATION_ORDER } from '../data/5-1.js';
 import { PLAYER_SIZE } from '../src/geometry.js';
-import { situations, DEFENCE_PLACE_BY_ROLE, defencePlace, STATUS, BLOCKER_MAX_Y, SLIDE_24_BACK_ROW, BLOCK_Y } from '../data/defence-draft.js';
+import { situations, DEFENCE_PLACE_BY_ROLE, defencePlace, STATUS, BLOCKER_MAX_Y, SLIDE_24_BACK_ROW, BLOCK_Y, versionsOf } from '../data/defence-draft.js';
 
 const PLACES = [1, 2, 3, 4, 5, 6];
 const BACK_ROW = new Set([5, 6, 1]);
@@ -193,7 +193,7 @@ test('D7 slides 21–22: the box beside the block is the tip area of 1 (21) and 
   }
 });
 
-test('D13 satanen and the fast set to their 4 are derived from slide 24, never a playbook slide of their own, and pending the owner\'s check', () => {
+test('D13 satanen and the fast set to their 4 are derived from slide 24 (but for the middle, who blocks), never a playbook slide of their own, and pending the owner\'s check', () => {
   const from = { satanen: 'rikkonainen-2', 'nopea-4': 'rikkonainen-4' };
   for (const [id, base] of Object.entries(from)) {
     const s = situations[id], b = situations[base];
@@ -201,10 +201,12 @@ test('D13 satanen and the fast set to their 4 are derived from slide 24, never a
     assert.match(s.pending, /owner check/, id);
     assert.match(s.research, /quick-sets-defence\.md/, id);
     assert.deepEqual(s.source, b.source, id);
-    assert.deepEqual(s.block, b.block, id);
+    // D13 amended: the middle closes the block (owner, 12 Dec)
+    assert.deepEqual(s.block, id === 'nopea-4' ? [...b.block, 3] : b.block, id);
     assert.equal(s.attack.from, b.attack.from, id);
     assert.equal(s.attack.fast, true, id);
     for (const pl of PLACES) {
+      if (pl === 3 && id === 'nopea-4') { assert.match(s.places[3].note, /stays at the net/, id); continue; }
       // D17: blockers are lined up on their own attacker; compare the slide sketch
       const [ps, pb] = s.places[pl].blocker ? [s.places[pl].sketch, b.places[pl].sketch] : [s.places[pl], b.places[pl]];
       assert.deepEqual([ps.x, ps.y, s.places[pl].area], [pb.x, pb.y, b.places[pl].area], `${id} ${pl}`);
@@ -300,3 +302,50 @@ test('D17 the block call decides the line-up: line closed puts the outside block
   const six = s['takakentta-6-ehja'];
   assert.ok(Math.abs((six.places[4].x + six.places[3].x) / 2 - att(six)) < 0.001);
 });
+
+test('D17 D18 the attack point is realistic: no point within 0.7 m of a sideline, a front-row point at least 0.4 m off the net, a back-row point 1.8–2.8 m from the net (owner, 12 Dec)', () => {
+  for (const s of Object.values(situations)) {
+    for (const v of versionsOf(s)) {
+      const ap = v.attackPoint, att = v.opponents.find((o) => o.attacker);
+      if (!att) { assert.equal(ap, null, v.id); continue; }
+      assert.ok(ap.derived, `${v.id}: the attack point is marked derived`);
+      assert.ok(ap.x >= 0.7 && ap.x <= 9 - 0.7, `${v.id}: x ${ap.x} too near a sideline`);
+      if (s.attack.backRow) assert.ok(-ap.y >= 1.8 && -ap.y <= 2.8, `${v.id}: back-row point ${-ap.y} m from the net`);
+      else assert.ok(-ap.y >= 0.4 && -ap.y <= 1, `${v.id}: front-row point ${-ap.y} m from the net`);
+      // one source: the attacker is drawn on it and the block lines up on it
+      assert.equal(att.x, ap.x, v.id);
+      const bl = Object.values(v.places).filter((p) => p.blocker).map((p) => p.x);
+      assert.ok(Math.min(...bl) - BLOCK_Y - 0.001 <= ap.x && ap.x <= Math.max(...bl) + BLOCK_Y + 0.001, `${v.id}: block covers the ball`);
+    }
+  }
+});
+
+test('D13 the middle never gives up the net: in every front-row attack with a whole block (high, fast; satanen held for research) 3 blocks at the net, shoulder to shoulder with the outside blocker (owner, 12 Dec)', () => {
+  // slide 24's broken block (rikkonainen-*) is the club's own drawing of 3 off the net, kept as drawn
+  for (const s of Object.values(situations).filter((x) => x.attack && x.attack.from && !x.attack.backRow && !x.id.startsWith('rikkonainen') && x.id !== 'satanen')) {
+    for (const v of versionsOf(s)) {
+      const three = v.places[3];
+      assert.ok(three.blocker, `${v.id}: 3 blocks`);
+      assert.equal(three.y, BLOCK_Y, `${v.id}: 3 at the net`);
+      if (v.block.length === 2) {
+        const [a, b] = v.block.map((pl) => v.places[pl].x);
+        assert.ok(Math.abs(Math.abs(a - b) - 2 * BLOCK_Y) < 0.001, `${v.id}: shoulder to shoulder`);
+      }
+    }
+  }
+});
+
+test('D19 the middle blocks if they can: 3 is a blocker in every situation\'s default version, but where the middle can\'t make it (slide 24\'s broken block, marked) and satanen (research pending) (owner, 12 Dec)', () => {
+  for (const s of Object.values(situations)) {
+    const three = s.places[3];
+    if (three.cantMakeIt === true) { assert.ok(!three.blocker && s.id.startsWith('rikkonainen'), s.id); continue; }
+    // satanen keeps slide 24's block while the research is pending (owner, 12 Dec)
+    if (s.id === 'satanen') { assert.match(three.middleRule, /research pending/); continue; }
+    assert.ok(three.blocker, `${s.id}: 3 blocks`);
+    assert.equal(three.y, BLOCK_Y, `${s.id}: 3 at the net`);
+  }
+  assert.deepEqual(Object.values(situations).filter((s) => s.places[3].cantMakeIt === true).map((s) => s.id).sort(), ['rikkonainen-2', 'rikkonainen-4']);
+  // the fast sets keep slide 24's drop-off spot as data only
+  assert.ok(situations['nopea-4'].places[3].cantMakeIt.area);
+});
+
