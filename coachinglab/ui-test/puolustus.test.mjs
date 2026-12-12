@@ -315,6 +315,7 @@ test('W3 why here, defence: reading block, six reasons; the set to their 4; to t
 test('D12 why here, predict then show: after the set, the players stand at their base spots; the coach taps a player and the spot they move to, that player moves with the prediction marked, and "Näytä liike" moves the rest', async () => {
   const page = await open('miksi/', { predict: true, motion: true });
   await pickSituation(page, 'hyokkays-4', { predict: true });
+  await landed(page); // D18: the set comes first
   let d = await stageData(page);
   assert.equal(d.phase, 'predict');
   assert.equal(d.from, 'lukeva-perus');
@@ -722,6 +723,7 @@ test('D12 M18 with motion: "Seuraava" during the move shows the next question, n
   }
   const q = await question(page);
   assert.ok(q.from, 'a set question in the run');
+  await landed(page); // D18: the ball lands before the move is asked
   await tapCourt(page, q.v.places[q.expected]);
   await next(page);
   await page.waitForTimeout(900);
@@ -876,4 +878,87 @@ test('D16 old links to the slide 24 back-row pictures open the broken block with
 
 test('D16 where do I stand: a broken block against a back-row attack says only the middle makes it', async () => {
   assert.match(readFileSync(join(TOOL, readdirSync(TOOL).find((d) => existsSync(join(TOOL, d, 'app.js'))), 'app.js'), 'utf8'), /s\.attack\.backRow \? copy\.stand\.brokenBack : copy\.stand\.broken/);
+});
+
+// ---------- D18: the set is the cue: the ball flies from their setter to the attack point (owner, 12 Dec) ----------
+
+/** The attack point: the attacker's x (the block lines up on it, D17), above the net, or near the 3 m line for a back-row attack. */
+const attackPoint = (s) => ({ x: s.opponents.find((o) => o.attacker).x, y: s.attack.backRow ? -1.55 : -0.55 });
+const ballAt = (page) => page.locator('.stage .c-ball').evaluate((n) => ({ x: Number(n.dataset.x), y: Number(n.dataset.y), at: n.dataset.at, t: n.getAttribute('transform') }));
+const landed = (page) => page.waitForFunction(() => !('flight' in document.querySelector('.stage').dataset));
+
+test('D18 why here: for every set option the ball flies from their setter and stays at the attack point, in front of the block', async () => {
+  const page = await open('miksi/', { motion: true });
+  const start = await ballAt(page);
+  assert.equal(start.at, 'setter');
+  assert.equal(await page.locator('.stage .opp-ball').count(), 0, 'the yellow dot is gone');
+  for (const [id, [set]] of Object.entries(SIT_CONTROLS)) {
+    if (set === null) continue;
+    await pickSituation(page, id, { predict: true });
+    await landed(page);
+    const b = await ballAt(page), want = attackPoint(situations[id]);
+    assert.equal(b.at, 'attack', id);
+    assert.ok(Math.abs(b.x - want.x) < 0.001 && Math.abs(b.y - want.y) < 0.001, `${id}: ball at ${b.x}, ${b.y}`);
+    assert.match(b.t, new RegExp(`translate\\(${want.x} ${want.y}\\)`), id);
+    // the block covers the ball's x (D17)
+    const bl = Object.values(situations[id].places).filter((p) => p.blocker).map((p) => p.x);
+    assert.ok(Math.min(...bl) - 0.341 <= b.x && b.x <= Math.max(...bl) + 0.341, id);
+  }
+  assert.deepEqual(page.errors, []);
+  await page.close();
+});
+
+test('D18 the flight comes first: a high set flies longer than a fast one, and no prediction is taken mid-flight', async () => {
+  const page = await open('miksi/', { motion: true });
+  await page.getByRole('group', { name: 'Mihin vastustaja passaa?' }).getByRole('button', { name: SET[4], exact: true }).click();
+  assert.equal(await page.locator('.stage').getAttribute('data-flight'), 'high');
+  const highMs = Number(await page.locator('.stage .c-ball').getAttribute('data-ms'));
+  // a tap during the flight neither selects a player nor predicts
+  await tapCourt(page, situations['lukeva-perus'].places[5]);
+  assert.equal(await page.locator('.stage .sel-ring').count(), 0);
+  assert.equal(await page.locator('.stage .prediction-dot').count(), 0);
+  await landed(page);
+  await page.getByRole('group', { name: 'Passi' }).getByRole('button', { name: 'Nopea', exact: true }).click();
+  assert.equal(await page.locator('.stage').getAttribute('data-flight'), 'fast');
+  assert.ok(Number(await page.locator('.stage .c-ball').getAttribute('data-ms')) < highMs);
+  await landed(page);
+  assert.deepEqual(page.errors, []);
+  await page.close();
+});
+
+test('D18 reduced motion: no flight, the ball is at the attack point at once', async () => {
+  const page = await open('miksi/', { predict: true });
+  for (const id of ['hyokkays-4', 'satanen', 'takakentta-6-ehja']) {
+    const [set, group, sub] = SIT_CONTROLS[id];
+    await page.getByRole('group', { name: 'Mihin vastustaja passaa?' }).getByRole('button', { name: SET[set], exact: true }).click();
+    if (group) await page.getByRole('group', { name: group }).getByRole('button', { name: sub, exact: true }).click();
+    assert.equal(await page.locator('.stage').getAttribute('data-flight'), null, id);
+    const b = await ballAt(page), want = attackPoint(situations[id]);
+    assert.deepEqual([b.x, b.y], [want.x, want.y], id);
+  }
+  await page.close();
+});
+
+test('D18 where do I stand: after a set the ball lands first, then "Mihin liikut?" asks the move', async () => {
+  const page = await open('missa/keskipelaaja/', { seed: 12, motion: true });
+  let asked = 0;
+  for (let n = 0; n < 6 && !asked; n++) {
+    const q = await question(page);
+    if (q.from) {
+      assert.equal(await page.locator('.stage').getAttribute('data-flight') !== null || await page.locator('.ask-q').isVisible(), true);
+      await landed(page);
+      assert.ok(await page.locator('.ask-q').isVisible());
+      assert.match(await page.locator('.ask-q').innerText(), /Mihin liikut\?/);
+      const b = await ballAt(page), want = attackPoint(situations[q.situation]);
+      assert.deepEqual([b.x, b.y], [want.x, want.y]);
+      asked += 1;
+    } else {
+      await landed(page);
+      await tapCourt(page, q.v.places[q.expected]);
+      await next(page);
+    }
+  }
+  assert.equal(asked, 1);
+  assert.deepEqual(page.errors, []);
+  await page.close();
 });
