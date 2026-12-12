@@ -15,7 +15,7 @@ Why: comparing several methods overwhelms learners who don't yet know one, but h
 
 ## Coach view ("why here")
 
-1. The court shows one version. The playbook tab is first, labelled by its source ("LP Kangasala 2018"), never as "standard". A default reads as a recommendation (Jachimowicz et al. 2019).
+1. The court shows one version. The playbook's version is the first tab. Every tab, the playbook's included, is labelled by the version's name, not its source and never "standard" (owner, 12 Dec). The source stays in the attribution line. A default reads as a recommendation (Jachimowicz et al. 2019).
 2. Situations with alternatives show their tabs from the first screen, with at most three tabs per situation. Situations without alternatives show no tabs.
 3. On a switch, only the players who change move; their old spots stay briefly as faint outlines. Then one line, at most 12 words and sourced, says when a team picks this version. The principle comes after the comparison (Alfieri et al. 2013).
 4. "No single best solution" is one standing line, merged with M15's "one club's example" line, so each screen has one line of that kind, not two.
