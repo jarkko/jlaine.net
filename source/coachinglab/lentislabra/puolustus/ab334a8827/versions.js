@@ -1,12 +1,12 @@
-// SEAM: how the versions of a situation (the playbook, the slide 23 green set, the D9
-// alternatives A–C) are presented. On hold: the owner wants research on presenting alternatives
-// without confusing people before the UI is settled. Until that decision this is deliberately
-// minimal: a row of toggle buttons in the coach view, the version's name in the player view.
-// The judging rule stays (D10): a spot is judged only against the version being played.
+// The versions of a situation as tabs (D11, plan-defence-alternatives.md): the playbook's version
+// first, every tab named by what the team plays, never by its source. The libero at 6 (D9 C) is a
+// team setting, not a tab. A spot is judged only against the version being played (D10).
 import { copy, shy } from './copy.js';
 
-/** The name of a version, for the buttons and for "Joukkueen puolustus" in a question. */
-export const versionLabel = (v) => shy(copy.versions[v.kind] || copy.versions[v.id] || v.name);
+/** The name of a version (D11): what the team plays, in the playbook's own words. */
+export const versionLabel = (v) => shy(copy.versions[v.id] || '');
+/** The tabs of a situation: every version but the libero setting (D9 C). */
+export const tabVersions = (all) => all.filter((v) => v.kind !== 'C');
 
 /**
  * The version buttons of the coach view (one pressed at a time). `versions` from versionsOf();

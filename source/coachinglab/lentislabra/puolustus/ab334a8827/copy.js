@@ -58,14 +58,34 @@ export const copy = {
     'takakentta-6': 'Takakenttähyökkäys kuutospaikalta',
   },
   // the versions a team can play (D9, D10). Shown behind a seam until the owner decides how (versions.js).
+  // D11: each tab is named by what the team plays (owner 2026-12-12), in the playbook's own words:
+  // slide 21 "raja kiinni", slide 22 "raja auki", slide 23 "mennä mukaan torjumaan" / "päästä irti
+  // verkolta". No Finnish source names D9 B: it is named by what the players do. Owner's check.
   versions: {
-    playbook: 'Pelikirja',
-    green: 'Vihreät paikat',
+    'hyokkays-4': 'Raja kiinni',
+    'hyokkays-2': 'Raja auki',
+    'hyokkays-3': 'Mukaan torjumaan',
+    'hyokkays-3-irti-verkolta': 'Irti verkolta',
     'hyokkays-4-raja-auki': 'Raja auki',
     'hyokkays-2-raja-kiinni': 'Raja kiinni',
-    'hyokkays-4-perimetri': 'Perimetripuolustus',
-    C: 'Libero kuutospaikalla',
+    'hyokkays-4-perimetri': 'Ykkönen jää taakse',
   },
+  // D11: when a team picks the version, at most 12 words, with its source
+  when: {
+    raja: { text: 'Joukkue sopii etukäteen, jättääkö torjunta rajan auki vai kiinni.', src: `${SOURCE}, dia 18; Team Alberta 15U–18U (2024)` },
+    'hyokkays-4-perimetri': { text: 'Kun vastustaja lyö enemmän kuin pelaa peippejä.', src: 'J. Forman, coachingvb; B. Gibboney, AVCA (2014)' },
+    'hyokkays-3': { text: 'Hyökkäyksen nopeus ratkaisee: nopeaa vastaan mennään mukaan torjumaan.', src: `${SOURCE}, dia 23` },
+    'hyokkays-3-irti-verkolta': { text: 'Hyökkäyksen nopeus ratkaisee: kun ehtii, lähdetään irti verkolta.', src: `${SOURCE}, dia 23` },
+  },
+  // D9 C as a team setting (D11), in the coach's link
+  libero: {
+    label: 'Libero kuutospaikalla',
+    sub: 'Yleispelaaja puolustaa silloin vitospaikalla.',
+    when: 'Kun libero lukee pelin parhaiten eikä yleispelaaja hyökkää takakentältä.',
+    src: 'J. Forman, coachingvb',
+  },
+  playersLink: 'Pelaajien linkki',
+  playersLinkSub: 'Kysymykset näillä valinnoilla',
   // D9 A and B are not in the playbook: derived from its slides, pending the owner's check. Never
   // cited as a playbook slide; the research source is playbook/research/defence-systems.md §4.
   derived: {
@@ -75,9 +95,29 @@ export const copy = {
   },
   derivedSource: (d) => `Pohja: ${SOURCE}, ${d.slides}. Lähde: ${d.research}.`,
   // M15: on every situation screen
+  // M15 merged with D11's "no single best": one standing line per screen
   example: (hasAreas) => (hasAreas
-    ? 'Alueet ovat yhden seuran esimerkki, eivät ainoa oikea ratkaisu.'
-    : 'Paikat ovat yhden seuran esimerkki, eivät ainoa oikea ratkaisu.'),
+    ? 'Alueet ovat yhden seuran esimerkki, eikä yhtä parasta puolustusta ole.'
+    : 'Paikat ovat yhden seuran esimerkki, eikä yhtä parasta puolustusta ole.'),
+  // D12: "why here" is organised by the game, not by slides
+  set: {
+    caption: 'Mihin vastustaja passaa?',
+    none: 'Ennen passia',
+    to: { 4: 'Nelospaikalle', 3: 'Kolmospaikalle', 2: 'Kakkospaikalle', 1: 'Ykköspaikalle', 6: 'Kuutospaikalle' },
+    block: 'Torjunta',
+    whole: 'Ehjä',
+    broken: 'Rikkonainen',
+    setter: 'Vastustajan passari',
+    basic: 'Perustilanne',
+    front: 'Etukentässä',
+    backRow: 'Takakentässä',
+  },
+  predict: {
+    hint: 'Ennusta ensin: napauta pelaajaa ja sitten paikkaa, johon hän liikkuu.',
+    pickSpot: (who) => `Napauta paikkaa, johon ${who} liikkuu.`,
+    reveal: 'Näytä liike',
+    from: 'Kaikki lähtevät perustilanteen paikoilta.',
+  },
   why: {
     title: 'Miksi tässä?',
     hint: 'Napauta pelaajaa, niin näet, miksi hän puolustaa siinä.',
@@ -100,6 +140,11 @@ export const copy = {
     pickRole: 'Valitse roolisi',
     pickRoleSub: 'Kuusi kysymystä eri tilanteista ja rotaatioista.',
     prompt: 'Missä puolustat?',
+    movePrompt: 'Mihin liikut?',
+    // D12: the set, said as the game says it (slide 24: "Jos keskitorjuja ei ehdi torjumaan")
+    setTo: (n) => `Passi menee vastustajan ${PLACE_STEM[n]}paikalle.`,
+    backAttack: (n) => `Vastustaja hyökkää takakentältä ${placeWord.ela(n)}.`,
+    broken: 'Keskitorjuja ei ehdi torjumaan.',
     you: (who) => `Sinä: ${who}`,
     playing: 'Joukkueen puolustus',
     tapHint: 'Napauta kohtaa, jossa puolustat.',
@@ -109,6 +154,7 @@ export const copy = {
     offNet: 'Torjuja on verkolla.',
     area: { inside: 'Alueella', outside: 'Alueen ulkopuolella', none: 'Ei aluetta', blocker: 'Torjujalla ei ole aluetta.', skipped: 'Aluetta ei arvioida, koska paikka on väärä.', noneLine: 'Pelikirja ei näytä tälle tilanteelle alueita.' },
     exampleLine: (slide) => `Katkoviiva näyttää esimerkkipaikan. Lähde: ${SOURCE}, dia ${slide}.`,
+    exampleLineDerived: (d) => `Katkoviiva näyttää esimerkkipaikan. Pohja: ${SOURCE}, ${d.slides}. Lähde: ${d.research}.`,
     next: 'Seuraava',
     finish: 'Katso tulos',
     question: (i, n) => `Kysymys ${i}/${n}`,

@@ -3,11 +3,11 @@
 // every reason is verbatim slide text from lib/data/defence-reasons.js (M16).
 import { defenceLineup, judgeDefence } from './lib/src/defence.js';
 import { formations, ROTATION_ORDER } from './lib/data/5-1.js';
-import { situations, versionsOf, BLOCKER_MAX_Y, DEFENCE_PLACE_BY_ROLE } from './lib/data/defence-draft.js';
+import { situations, versionsOf, BLOCKER_MAX_Y, DEFENCE_PLACE_BY_ROLE, DEFENCE_PLACE_BY_ROLE_LIBERO_6 } from './lib/data/defence-draft.js';
 import { ROLE_LINES, SITUATION_LINES } from './lib/data/defence-reasons.js';
 import { copy, shy } from './copy.js';
 import { createCourt, el as svgEl } from './court.js';
-import { versionTabs, versionLabel } from './versions.js';
+import { versionTabs, versionLabel, tabVersions } from './versions.js';
 
 const RUN_LENGTH = 6;
 const ROLES = ['passari', 'hakkuri', 'keskipelaaja', 'yleispelaaja', 'libero'];
@@ -51,6 +51,59 @@ const lineupIn = (version, rid) => defenceLineup(formations[rid].players, versio
 /** The opponents drawn: the setter in a reading-block situation, else the attacker. */
 const opponentsOf = (v) => (v.opponents || []).filter((o) => o.attacker || o.setter);
 const hasAreas = (v) => Object.values(v.places).some((p) => p.area);
+
+// ---------- the team's choices (D11): the libero setting and one version per situation ----------
+// They live in the link (?libero=6&versiot=a,b): the coach's link restores them, the players' link
+// runs the questions against them. No link: the playbook, the libero at 5.
+const teamFrom = (search) => {
+  const q = new URLSearchParams(search);
+  return { libero6: q.get('libero') === '6', picks: new Set((q.get('versiot') || '').split(',').filter(Boolean)) };
+};
+const teamQuery = (t) => {
+  const parts = [];
+  if (t.libero6) parts.push('libero=6');
+  if (t.picks.size) parts.push(`versiot=${[...t.picks].join(',')}`);
+  return parts.length ? `?${parts.join('&')}` : '';
+};
+const withTeam = (v, t) => (t.libero6 ? { ...v, table: DEFENCE_PLACE_BY_ROLE_LIBERO_6 } : v);
+/** The version the team plays in a situation: its pick, else the playbook's. */
+const teamVersion = (s, t) => tabVersions(versionsOf(s)).find((v) => t.picks.has(v.id)) || versionsOf(s)[0];
+/** D11: when a team picks a version (≤ 12 words, sourced); the block call shares one line. */
+const whenFor = (v) => copy.when[v.id] || (/^hyokkays-[24](-raja-|$)/.test(v.id) ? copy.when.raja : null);
+
+// ---------- the game (D12): base before the set, then where the set goes ----------
+const BASE_ID = 'lukeva-perus';
+const GAME = {
+  'lukeva-perus': { set: null, sub: 'basic' }, 'lukeva-etupassari': { set: null, sub: 'front' }, 'lukeva-takapassari': { set: null, sub: 'backRow' },
+  'hyokkays-4': { set: 4, sub: 'whole' }, 'rikkonainen-4': { set: 4, sub: 'broken' },
+  'hyokkays-2': { set: 2, sub: 'whole' }, 'rikkonainen-2': { set: 2, sub: 'broken' },
+  'hyokkays-3': { set: 3 }, 'takakentta-1': { set: 1 }, 'takakentta-6': { set: 6 },
+};
+const SETS = [null, 4, 3, 2, 1, 6];
+const followsSet = (id) => GAME[id].set !== null;
+const gameSituation = (set, sub) => SITUATION_IDS.find((id) => GAME[id].set === set && (GAME[id].sub === undefined || GAME[id].sub === sub))
+  || SITUATION_IDS.find((id) => GAME[id].set === set);
+/** The set as the question says it (D12). */
+const setLine = (s) => (s.attack.backRow ? copy.stand.backAttack(s.attack.from)
+  : `${copy.stand.setTo(s.attack.from)}${s.id.startsWith('rikkonainen') ? ` ${copy.stand.broken}` : ''}`);
+const ease = (k) => 1 - (1 - k) ** 3;
+/** A short tween (D11, D12); with reduced motion it jumps. Returns a cancel that stops it without `done`. */
+function tween(ms, frame, done) {
+  if (reduce.matches) { frame(1); done(); return () => {}; }
+  let live = true;
+  const t0 = performance.now();
+  frame(0);
+  const step = (now) => { if (!live) return; const k = Math.min(1, (now - t0) / ms); frame(ease(k)); if (k < 1) requestAnimationFrame(step); else { live = false; done(); } };
+  requestAnimationFrame(step);
+  return () => { live = false; };
+}
+/** A row of pressed/unpressed buttons with a visible caption (a group named by it). */
+function seg(label, items, onPick, cls = '') {
+  const btns = items.map((it) => h('button', { type: 'button', class: 'seg-btn', 'aria-pressed': 'false', 'aria-label': it.aria, onclick: () => onPick(it.key) }, it.text, it.small ? h('small', {}, it.small) : ''));
+  const node = h('div', { class: `seg ${cls}` }, h('span', { class: 'seg-caption', 'aria-hidden': 'true' }, label),
+    h('div', { class: 'seg-row', role: 'group', 'aria-label': label }, btns));
+  return { node, set(key) { items.forEach((it, i) => btns[i].setAttribute('aria-pressed', String(it.key === key))); } };
+}
 
 /** The slide lines for a player in a version (M16): slide 17's role line, then the place's lines. */
 function reasonsFor(v, p) {
@@ -106,7 +159,7 @@ function nav(url, replace) {
 }
 function up(parent) {
   if (history.state && history.state.depth > 0) history.back();
-  else nav(link(parent), true);
+  else nav(link(parent) + location.search, true);
 }
 function route() {
   if (history.state && Number.isInteger(history.state.depth)) depth = history.state.depth;
@@ -160,24 +213,32 @@ function start() {
 }
 
 // ---------- Why here (coach) ----------
+// Organised by the game (D12): where the opponent sets, then what the block does; before the set,
+// where their setter is. After a set the players start from the base spots and the coach predicts
+// first (pedagogy-rotation-teaching.md R22: prequestions), then the move is shown. Switching a
+// version tab is a compare moment (D11): the changed players move and are marked, their old spots
+// stay as faint outlines, then one sourced line says when a team picks it (Alfieri et al. 2013).
 function whyHere(sitId) {
-  let sit = SITUATION_IDS.indexOf(sitId), rot = 0, ver = 0, selectedId = null;
-  const sid = () => SITUATION_IDS[sit];
-  const vers = () => versionsOf(situations[sid()]);
-  const version = () => vers()[ver];
-  const players = () => lineupIn(version(), ROTATION_ORDER[rot]);
+  let sid = sitId, rot = 0, selectedId = null, selectedKey = null;
+  const team = teamFrom(location.search);
+  let phase = 'shown', revealed = new Set(), predictions = new Map(), ghosts = [], movedIds = new Set(), compared = false, anim = null;
+  const vers = () => tabVersions(versionsOf(situations[sid]));
+  const version = () => withTeam(teamVersion(situations[sid], team), team);
+  const rid = () => ROTATION_ORDER[rot];
+  const players = () => lineupIn(version(), rid());
+  const baseOf = () => Object.fromEntries(lineupIn(withTeam(versionsOf(situations[BASE_ID])[0], team), rid()).map((p) => [p.id, p]));
 
   const stage = h('div', { class: 'stage' });
   const court = createCourt(stage, { label: copy.why.title });
   court.svg.setAttribute('tabindex', '0');
-  const select = h('select', { class: 'sit-select', 'aria-label': copy.why.situation, onchange: () => setSituation(select.selectedIndex) },
-    SITUATION_IDS.map((id) => h('option', { value: id }, `${copy.situations[id]} (dia ${situations[id].source.slide})`)));
-  const sitLabel = h('span', { class: 'sit-label' });
-  const sitSlide = h('span', { class: 'sit-slide' });
-  const sitBar = h('div', { class: 'sit-bar' },
-    h('button', { class: 'icon-btn icon-btn-lg', 'aria-label': copy.why.prevSituation, onclick: () => setSituation(sit - 1) }, icon('prev')),
-    h('label', { class: 'sit-pick' }, h('span', { class: 'sit-caption' }, copy.why.situation), h('span', { class: 'sit-face' }, sitLabel, icon('chevron')), sitSlide, select),
-    h('button', { class: 'icon-btn icon-btn-lg', 'aria-label': copy.why.nextSituation, onclick: () => setSituation(sit + 1) }, icon('next')));
+  const setSeg = seg(copy.set.caption, SETS.map((n) => (n === null ? { key: 'none', text: copy.set.none, aria: copy.set.none }
+    : { key: String(n), text: String(n), aria: copy.set.to[n] })),
+  (k) => setSituation(gameSituation(k === 'none' ? null : Number(k), k === 'none' ? 'basic' : 'whole')), 'seg-set');
+  const blockSeg = seg(copy.set.block, [{ key: 'whole', text: copy.set.whole }, { key: 'broken', text: copy.set.broken }],
+    (k) => setSituation(gameSituation(GAME[sid].set, k)));
+  const setterSeg = seg(copy.set.setter, [{ key: 'basic', text: copy.set.basic }, { key: 'front', text: copy.set.front }, { key: 'backRow', text: copy.set.backRow }],
+    (k) => setSituation(gameSituation(null, k)));
+  const subBox = h('div', { class: 'sub-box' });
   const rotLabel = h('div', { class: 'rot-label' });
   const rotBar = h('div', { class: 'rot-bar' },
     h('button', { class: 'icon-btn icon-btn-lg', 'aria-label': copy.why.prevRotation, onclick: () => setRotation(rot - 1) }, icon('prev')),
@@ -185,67 +246,167 @@ function whyHere(sitId) {
     h('button', { class: 'icon-btn icon-btn-lg', 'aria-label': copy.why.nextRotation, onclick: () => setRotation(rot + 1) }, icon('next')));
   const verBox = h('div', { class: 'ver-box' });
   let tabs = null;
+  const liberoSw = h('button', { type: 'button', role: 'switch', class: 'switch', 'aria-checked': 'false', onclick: () => setLibero(!team.libero6) },
+    h('span', { class: 'switch-track', 'aria-hidden': 'true' }, h('span', { class: 'switch-knob' })),
+    h('span', { class: 'switch-text' }, copy.libero.label));
+  const teamBox = h('div', { class: 'team-box' },
+    liberoSw,
+    h('p', { class: 'switch-sub' }, copy.libero.sub, ' ', copy.libero.when, ' ', h('span', { class: 'muted' }, `(${copy.libero.src})`)));
+  const playersLink = h('a', { class: 'players-link' }, h('span', {}, h('b', {}, copy.playersLink), h('small', {}, copy.playersLinkSub)), icon('next'));
   const panel = h('section', { class: 'panel', 'aria-live': 'polite' });
   const note = h('div', { class: 'note-box' });
   app.append(h('div', { class: 'place place-why' },
     header({ title: copy.why.title }),
     h('div', { class: 'play' },
       h('div', { class: 'field-col' }, stage, note),
-      h('div', { class: 'side' }, sitBar, rotBar, verBox, panel))));
+      h('div', { class: 'side' }, setSeg.node, subBox, rotBar, verBox, panel, teamBox, playersLink))));
 
+  function remember() { history.replaceState(history.state, '', link(`miksi/${sid}`) + teamQuery(team)); }
+  // one owner for the move: a new move, situation or rotation stops the running one
+  let cancelAnim = () => {};
+  function stopAnim() { cancelAnim(); cancelAnim = () => {}; anim = null; delete stage.dataset.moving; }
+  function resetMoves() {
+    stopAnim(); ghosts = []; movedIds = new Set(); compared = false; predictions = new Map();
+    phase = followsSet(sid) ? 'predict' : 'shown'; revealed = new Set();
+  }
   // a new situation keeps the rotation and the selected player (same role, same row)
-  function setSituation(i) {
-    sit = (i + SITUATION_IDS.length) % SITUATION_IDS.length; ver = 0;
-    history.replaceState(history.state, '', link(`miksi/${sid()}`));
+  function setSituation(id) {
+    if (!id || id === sid) return;
+    sid = id; resetMoves(); remember(); keepSelection(); draw();
+  }
+  // a new rotation keeps the phase: a move already shown is not asked again
+  function setRotation(i) {
+    rot = (i + 6) % 6; stopAnim(); ghosts = []; movedIds = new Set(); predictions = new Map();
+    if (phase === 'predict') revealed = new Set();
     keepSelection(); draw();
   }
-  function setRotation(i) { rot = (i + 6) % 6; keepSelection(); draw(); }
-  function setVersion(i) { ver = i; keepSelection(); draw(); }
-  // the tapped player stays selected across rotations and versions while the same role is in the same row
-  let selectedKey = null;
+  /** Move from the spots drawn now to the new ones: the compare moment (D11). */
+  // Before the move is shown only what is drawn is compared: players still at their base spots
+  // stay there, so a switch never gives the destinations away.
+  function compareMove(change, isVersion) {
+    stopAnim();
+    const old = Object.fromEntries(drawn().map((p) => [p.id, p]));
+    change();
+    const now = drawn();
+    const changed = now.filter((p) => old[p.id] && (old[p.id].x !== p.x || old[p.id].y !== p.y));
+    ghosts = changed.map((p) => ({ x: old[p.id].x, y: old[p.id].y, place: p.defPlace }));
+    movedIds = new Set(changed.map((p) => p.id));
+    compared = isVersion && phase === 'shown';
+    remember(); keepSelection();
+    play(new Map(changed.map((p) => [p.id, old[p.id]])));
+  }
+  function setVersion(i) {
+    const all = vers();
+    if (all[i].id === teamVersion(situations[sid], team).id) return;
+    compareMove(() => { for (const v of all) team.picks.delete(v.id); if (i > 0) team.picks.add(all[i].id); }, true);
+  }
+  function setLibero(on) { compareMove(() => { team.libero6 = on; }, false); }
   function keepSelection() {
     if (!selectedKey) return;
     const p = players().find((q) => `${q.role}/${q.row}` === selectedKey);
     selectedId = p ? p.id : null;
   }
   function select_(p) { selectedId = p && p.id !== selectedId ? p.id : null; selectedKey = selectedId ? `${p.role}/${p.row}` : null; draw(); }
+  /** Animate the players in `from` (id → spot) to where they stand now. */
+  function play(from) {
+    // a move already running ends where it was heading
+    stopAnim();
+    if (!from.size) { draw(); return; }
+    const a = { from, k: 0 };
+    anim = a;
+    stage.dataset.moving = '';
+    cancelAnim = tween(650, (k) => { a.k = k; draw(); }, () => { cancelAnim = () => {}; anim = null; delete stage.dataset.moving; draw(); });
+  }
+  // the move is watched on the court: on a phone the button is below it, so bring the court into view
+  function showCourt() {
+    const r = stage.getBoundingClientRect(), top = app.querySelector('.bar').getBoundingClientRect().bottom;
+    if (r.top < top || r.bottom > innerHeight) stage.scrollIntoView({ block: 'start', behavior: reduce.matches ? 'auto' : 'smooth' });
+  }
+  /** D12: show the move of these players from their base spots. */
+  function revealMove(ids) {
+    const base = baseOf(), from = new Map();
+    // one set of outlines: the base spots of the move (a switch's outlines go)
+    ghosts = ghosts.filter((g) => g.base);
+    for (const id of ids) {
+      if (revealed.has(id)) continue;
+      revealed.add(id);
+      const b = base[id], d = players().find((p) => p.id === id);
+      if (b && d && (b.x !== d.x || b.y !== d.y)) { from.set(id, b); ghosts.push({ x: b.x, y: b.y, place: d.defPlace, base: true }); }
+    }
+    if (revealed.size >= 6) phase = 'shown';
+    play(from);
+  }
+  /** Where each player is drawn: the base spot until revealed, mid-move while animating. */
+  function drawn() {
+    const base = baseOf();
+    return players().map((p) => {
+      let { x, y } = p;
+      if (phase === 'predict' && !revealed.has(p.id) && base[p.id]) ({ x, y } = base[p.id]);
+      if (anim && anim.from.has(p.id)) { const f = anim.from.get(p.id); x = f.x + (x - f.x) * anim.k; y = f.y + (y - f.y) * anim.k; }
+      return { ...p, x, y, moved: movedIds.has(p.id) };
+    });
+  }
 
   function draw() {
-    const v = version(), s = situations[sid()], rid = ROTATION_ORDER[rot], ps = players();
-    document.title = `${copy.why.title} · ${copy.situations[sid()]}`;
-    select.selectedIndex = sit;
-    sitLabel.textContent = copy.situations[sid()];
-    sitSlide.textContent = `dia ${s.source.slide}`;
-    rotLabel.replaceChildren(h('div', { class: 'rot-name' }, h('span', { class: 'rot-big display' }, rid), h('span', { class: 'rot-sub' }, copy.rotationName(rid.slice(1)))), minimap(rid));
-    if (vers().length > 1) {
-      if (!tabs || tabs.sid !== sid()) { tabs = versionTabs(vers(), setVersion); tabs.sid = sid(); verBox.replaceChildren(tabs.node); }
-      tabs.set(ver);
+    const v = version(), s = situations[sid], ps = drawn();
+    document.title = `${copy.why.title} · ${copy.situations[sid]}`;
+    const g = GAME[sid];
+    setSeg.set(g.set === null ? 'none' : String(g.set));
+    const sub = g.set === null ? setterSeg : g.sub ? blockSeg : null;
+    if (sub) { sub.set(g.sub); if (subBox.firstChild !== sub.node) subBox.replaceChildren(sub.node); } else subBox.replaceChildren();
+    rotLabel.replaceChildren(h('div', { class: 'rot-name' }, h('span', { class: 'rot-big display' }, rid()), h('span', { class: 'rot-sub' }, copy.rotationName(rid().slice(1)))), minimap(rid()));
+    const all = vers();
+    if (all.length > 1) {
+      if (!tabs || tabs.sid !== sid) { tabs = versionTabs(all, setVersion); tabs.sid = sid; verBox.replaceChildren(tabs.node); }
+      tabs.set(all.findIndex((x) => x.id === v.id));
     } else { tabs = null; verBox.replaceChildren(); }
-    stage.dataset.situation = sid(); stage.dataset.version = v.id; stage.dataset.rotation = rid;
-    court.render({ players: ps, selectedId, areas: 'all', opponents: opponentsOf(v) });
-    note.replaceChildren(h('p', { class: 'slide-title' }, v.name && v.kind !== 'playbook' && v.kind !== 'C' ? `${s.name}: ${v.name}` : s.name), exampleNote(v));
+    liberoSw.setAttribute('aria-checked', String(team.libero6));
+    playersLink.setAttribute('href', link('missa') + teamQuery(team));
+    Object.assign(stage.dataset, { situation: sid, version: v.id, rotation: rid(), phase, libero: team.libero6 ? '6' : '5' });
+    if (followsSet(sid)) stage.dataset.from = BASE_ID; else delete stage.dataset.from;
+    court.render({ players: ps, selectedId, areas: phase === 'predict' ? 'none' : 'all', opponents: opponentsOf(v), ghosts, predictions: [...predictions.values()] });
+    const when = compared && whenFor(v);
+    note.replaceChildren(h('p', { class: 'slide-title' }, s.name), exampleNote(v),
+      when ? h('p', { class: 'when-line' }, when.text, ' ', h('span', { class: 'muted' }, `(${when.src})`)) : '');
     const p = ps.find((q) => q.id === selectedId);
+    const revealBtn = phase === 'predict' ? h('button', { class: 'btn btn-solid reveal-btn', onclick: () => { showCourt(); revealMove(players().map((q) => q.id)); } }, copy.predict.reveal) : '';
     if (!p) {
-      const lines = SITUATION_LINES[v.kind === 'C' ? v.alternativeTo : v.id];
+      if (phase === 'predict') {
+        panel.replaceChildren(h('p', { class: 'ask-set' }, setLine(s)), h('p', { class: 'hint' }, copy.predict.from), h('p', { class: 'hint hint-strong' }, copy.predict.hint), revealBtn);
+        return;
+      }
+      const lines = SITUATION_LINES[v.id];
       panel.replaceChildren(h('p', { class: 'hint' }, copy.why.hint), ...(lines ? quoteNodes(lines.all.map((t) => ({ text: t, slide: lines.slide }))) : []));
       return;
     }
     const who = copy.rowRole(p.role, p.row);
-    panel.replaceChildren(
-      h('div', { class: 'who' },
-        h('span', { class: `who-plate role-${p.role}` }, copy.roleLetter[p.role], h('small', {}, String(p.defPlace))),
-        h('div', {},
-          h('div', { class: 'who-role' }, shy(cap(who))),
-          h('div', { class: 'who-meta' }, `${copy.why.place(p.defPlace)} · ${p.blocker ? copy.why.blocker : copy.why.defender}`))),
-      ...quoteNodes(reasonsFor(v, p)));
+    const whoNode = h('div', { class: 'who' },
+      h('span', { class: `who-plate role-${p.role}` }, copy.roleLetter[p.role], h('small', {}, String(p.defPlace))),
+      h('div', {},
+        h('div', { class: 'who-role' }, shy(cap(who))),
+        h('div', { class: 'who-meta' }, `${copy.why.place(p.defPlace)} · ${p.blocker ? copy.why.blocker : copy.why.defender}`)));
+    if (phase === 'predict' && !revealed.has(p.id)) {
+      panel.replaceChildren(whoNode, h('p', { class: 'hint hint-strong' }, copy.predict.pickSpot(who)), revealBtn);
+      return;
+    }
+    panel.replaceChildren(whoNode, ...quoteNodes(reasonsFor(v, p)), revealBtn);
   }
-  function minimap(rid) {
-    const at = Object.fromEntries(formations[rid].players.map((p) => [p.place, p]));
+  function minimap(r) {
+    const at = Object.fromEntries(formations[r].players.map((q) => [q.place, q]));
     return h('div', { class: 'minimap', 'aria-hidden': 'true' }, [4, 3, 2, 5, 6, 1].map((pl) => h('span', { class: `mm role-${at[pl].role}` }, h('b', {}, copy.roleLetter[at[pl].role]), h('i', {}, String(pl)))));
   }
   court.svg.addEventListener('pointerdown', (e) => {
-    const p = court.hit(e.clientX, e.clientY, players());
-    if (p) { e.preventDefault(); select_(p); }
+    if (anim) return;
+    const p = court.hit(e.clientX, e.clientY, drawn());
+    if (p) { e.preventDefault(); select_(p); return; }
+    // D12: the coach's prediction for the selected player, then that player's move
+    if (phase === 'predict' && selectedId && !revealed.has(selectedId)) {
+      const pt = court.toCourt(e.clientX, e.clientY);
+      if (pt.x < 0 || pt.x > 9 || pt.y < 0 || pt.y > 9) return;
+      e.preventDefault();
+      predictions.set(selectedId, pt);
+      revealMove([selectedId]);
+    }
   });
   court.svg.addEventListener('keydown', (e) => {
     const ps = players().sort((a, b) => a.defPlace - b.defPlace);
@@ -253,7 +414,10 @@ function whyHere(sitId) {
     const d = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
     if (d) { e.preventDefault(); select_(ps[(i + d + ps.length) % ps.length]); }
     if (e.key === 'Escape' && selectedId) { e.preventDefault(); select_(null); }
+    // keyboard: the selected player's move (a prediction needs a pointer; the move can still be shown)
+    if ((e.key === 'Enter' || e.key === ' ') && phase === 'predict' && selectedId && !revealed.has(selectedId) && !anim) { e.preventDefault(); revealMove([selectedId]); }
   });
+  resetMoves();
   draw();
 }
 
@@ -265,33 +429,38 @@ function standPick() {
     h('main', { class: 'pick' },
       h('h2', { class: 'pick-title display' }, copy.stand.pickRole),
       h('p', { class: 'pick-sub' }, copy.stand.pickRoleSub),
-      h('div', { class: 'roles' }, ROLES.map((r) => h('a', { class: 'role-tile', href: link(`missa/${r}`) },
+      h('div', { class: 'roles' }, ROLES.map((r) => h('a', { class: 'role-tile', href: link(`missa/${r}`) + location.search },
         h('span', { class: `role-plate role-${r}` }, copy.roleLetter[r]), h('span', { class: 'role-name' }, shy(copy.roles[r])), icon('next')))))));
 }
 
-/** Six questions for a role: random situation, version (D10) and rotation, no two the same. */
-function questions(role) {
+/**
+ * Six questions for a role: random situation and rotation, no two the same. The version is the
+ * team's (D11: from the coach's link, else the playbook), judged against it alone (D10). After a
+ * set, the question starts from the base spots (D12).
+ */
+function questions(role, team) {
   const out = [], seen = new Set();
   for (let guard = 0; out.length < RUN_LENGTH && guard < 500; guard++) {
     const s = situations[pick(SITUATION_IDS)];
-    // D9 A and B are derived, not from the playbook: out of the run until the owner confirms them
-    const v = pick(versionsOf(s).filter((x) => !x.derived));
+    const v = withTeam(teamVersion(s, team), team);
     const rid = pick(ROTATION_ORDER);
     const lineup = lineupIn(v, rid);
     const cands = lineup.filter((p) => p.role === role);
     if (!cands.length) continue;
     const you = pick(cands);
-    const key = `${s.id}/${v.id}/${rid}/${you.row}`;
+    const key = `${s.id}/${rid}/${you.row}`;
     if (seen.has(key)) continue;
     seen.add(key);
-    out.push({ s, v, rid, lineup, you });
+    const from = followsSet(s.id) ? lineupIn(withTeam(versionsOf(situations[BASE_ID])[0], team), rid) : null;
+    out.push({ s, v, rid, lineup, you, from });
   }
   return out;
 }
 
 function standRun(role) {
   document.title = `${copy.stand.title} · ${copy.roles[role]}`;
-  const queue = questions(role);
+  const team = teamFrom(location.search);
+  const queue = questions(role, team);
   const results = [];
   let i = 0, q = null, answered = false;
   const CROSSHAIR = { x: 4.5, y: 5 };
@@ -314,24 +483,32 @@ function standRun(role) {
     pips.setAttribute('aria-label', copy.stand.question(Math.min(i + 1, RUN_LENGTH), RUN_LENGTH));
   }
   const base = () => ({ players: q.lineup, hiddenId: q.you.id, areas: 'none', opponents: opponentsOf(q.v) });
+  // before the answer: after a set, all six at the base spots, you marked (D12)
+  const asking = () => (q.from ? { players: q.from.map((p) => ({ ...p, isYou: p.id === q.you.id })), areas: 'none', opponents: opponentsOf(q.v) } : base());
+  // the version's label, only when the team does not play the playbook's (D11)
+  const label = () => [q.v.kind !== 'playbook' ? versionLabel(q.v) : '', team.libero6 ? copy.libero.label : ''].filter(Boolean).join(' · ');
   // keyboard answering: arrows move a crosshair, Enter answers there; drawn while the court has
   // keyboard focus, back in the middle for every question
   const drawCrosshair = () => {
-    court.render(base());
+    court.render(asking());
     svgEl('circle', { cx: crosshair.x, cy: crosshair.y, r: 0.3, class: 'crosshair', 'data-crosshair': '' }, court.svg.querySelector('.c-marks'));
   };
   const keyboardOn = () => court.svg.matches(':focus-visible');
+  let cancelMove = () => {};
   function ask(focus) {
+    cancelMove(); cancelMove = () => {};
     q = queue[i]; answered = false; crosshair = { ...CROSSHAIR };
     delete stage.dataset.answered;
-    Object.assign(stage.dataset, { situation: q.s.id, version: q.v.id, rotation: q.rid, role, row: q.you.row });
-    court.render(base());
+    Object.assign(stage.dataset, { situation: q.s.id, version: q.v.id, rotation: q.rid, role, row: q.you.row, libero: team.libero6 ? '6' : '5' });
+    if (q.from) stage.dataset.from = BASE_ID; else delete stage.dataset.from;
+    court.render(asking());
     note.replaceChildren(h('p', { class: 'slide-title' }, q.s.name), exampleNote(q.v));
     prompt.replaceChildren(
       h('div', { class: 'ask' },
         h('div', { class: 'ask-rot' }, h('span', { class: 'ask-sit' }, shy(copy.situations[q.s.id])), h('span', { class: 'rot-sub' }, `${q.rid} · ${copy.rotationName(q.rid.slice(1))}`))),
-      h('p', { class: 'ask-version' }, h('span', { class: 'muted' }, `${copy.stand.playing}: `), h('b', { 'data-version-name': '' }, versionLabel(q.v))),
-      h('h2', { class: 'ask-q display' }, copy.stand.prompt),
+      label() ? h('p', { class: 'ask-version' }, h('span', { class: 'muted' }, `${copy.stand.playing}: `), h('b', { 'data-version-name': '' }, label())) : '',
+      q.from ? h('p', { class: 'ask-set' }, setLine(q.s)) : '',
+      h('h2', { class: 'ask-q display' }, q.from ? copy.stand.movePrompt : copy.stand.prompt),
       h('p', { class: 'ask-you' }, h('span', { class: `you-plate role-${role}` }, copy.roleLetter[role]), copy.stand.you(shy(copy.rowRole(role, q.you.row)))),
       h('p', { class: 'ask-hint' }, copy.stand.tapHint));
     drawPips();
@@ -347,7 +524,15 @@ function standRun(role) {
     results.push({ sit: q.s.id, verdict: ok ? 'legal' : 'illegal' });
     stage.classList.remove('is-asking');
     stage.dataset.answered = '';
-    court.render({ ...base(), example: { x: r.example.x, y: r.example.y, area: r.example.area }, you: { x: tap.x, y: tap.y, role, verdict: ok ? 'legal' : 'illegal' } });
+    const after = { ...base(), example: { x: r.example.x, y: r.example.y, area: r.example.area }, you: { x: tap.x, y: tap.y, role, verdict: ok ? 'legal' : 'illegal' } };
+    if (q.from) {
+      // D12: the others move from their base spots to the version's, base spots as faint outlines
+      const from = Object.fromEntries(q.from.map((p) => [p.id, p]));
+      const movers = q.lineup.filter((p) => p.id !== q.you.id && (from[p.id].x !== p.x || from[p.id].y !== p.y));
+      after.ghosts = movers.map((p) => ({ x: from[p.id].x, y: from[p.id].y, place: p.defPlace }));
+      cancelMove = tween(650, (k) => court.render({ ...after, players: q.lineup.map((p) => ({ ...p, x: from[p.id].x + (p.x - from[p.id].x) * k, y: from[p.id].y + (p.y - from[p.id].y) * k })) }),
+        () => court.render(after));
+    } else court.render(after);
     if (ok) buzz(10); else { shake(stage); buzz([25, 40, 25]); }
     // verdict 1: the place by role (for a blocker, at the net); verdict 2: the area (M18)
     const placeV = r.first === 'right' ? 'legal' : 'illegal';
@@ -368,7 +553,7 @@ function standRun(role) {
     const verdicts = h('div', { class: 'verdicts' }, row('place', placeV, placeHead, placeLine), row('area', areaV, areaHead, areaLine));
     prompt.replaceChildren(
       verdicts,
-      h('p', { class: 'verdict-example' }, h('span', { class: 'ex-key', 'aria-hidden': 'true' }), copy.stand.exampleLine(q.v.source.slide)),
+      h('p', { class: 'verdict-example' }, h('span', { class: 'ex-key', 'aria-hidden': 'true' }), q.v.derived && copy.derived[q.v.id] ? copy.stand.exampleLineDerived(copy.derived[q.v.id]) : copy.stand.exampleLine(q.v.source.slide)),
       nextBtn);
     drawPips();
     // both verdicts in view (below the sticky header), then the next button focused
@@ -396,7 +581,7 @@ function standRun(role) {
     if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); answer({ ...crosshair }); }
   });
   court.svg.addEventListener('focus', () => { if (!answered && keyboardOn()) drawCrosshair(); });
-  court.svg.addEventListener('blur', () => { if (!answered) court.render(base()); });
+  court.svg.addEventListener('blur', () => { if (!answered) court.render(asking()); });
   function done() {
     const n = results.filter((r) => r.verdict === 'legal').length;
     app.replaceChildren(h('div', { class: 'place place-done' },
