@@ -203,7 +203,8 @@ test('M14 M1 a tap anywhere on a blocker\'s disc drawn at the net is at the net;
       assert.equal(edge.first, 'right', `${v.id} ${p.place} lower edge of the disc`);
       assert.equal(edge.atNet, true);
       const below = judgeDefence(v, who, { x: p.x, y: Math.max(BLOCKER_MAX_Y, p.y + R) + 0.1 }, { ...opts, strict: true });
-      assert.equal(below.why, 'net', `${v.id} ${p.place} below`);
+      // below the disc is never at the net; it may fall in a defender's area (wrong place) instead
+      assert.equal(below.first, 'wrong', `${v.id} ${p.place} below`);
       // D17: the disc touches the net, so the whole disc is inside the band
       if (p.y + R <= BLOCKER_MAX_Y) deep += 1;
     }

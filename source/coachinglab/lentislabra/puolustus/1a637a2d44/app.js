@@ -103,7 +103,9 @@ const ease = (k) => 1 - (1 - k) ** 3;
 // slide 18 (the base) draws no opponents: their setter is where slides 19–20 draw them, at x 3.3
 const SETTER = situations['lukeva-takapassari'].opponents.find((o) => o.setter);
 const attackPoint = (v) => (v.attackPoint ? { x: v.attackPoint.x, y: v.attackPoint.y } : null);
-const handsOf = (o) => ({ x: Math.round((o.x + 0.21) * 100) / 100, y: Math.round((Math.max(-1.75, o.y) - 0.21) * 100) / 100 });
+// the set starts about 1.5 m off the net, the setter's target (Lajilinjaukset 2025; defence-tool-audit.md row 51)
+const SET_START_Y = -1.5;
+const handsOf = (o) => ({ x: Math.round((o.x + 0.21) * 100) / 100, y: SET_START_Y });
 const isFast = (id) => ['fast', 'slide'].includes(GAME[id].pass);
 /** The set's flight: its time and how high it goes. */
 const flightOf = (id) => (isFast(id) ? { kind: 'fast', ms: 520, peak: 0.9 } : { kind: 'high', ms: 1150, peak: 3.2 });
@@ -168,7 +170,11 @@ function reasonsFor(v, p) {
   const swapped = v.table !== DEFENCE_PLACE_BY_ROLE && p.row === 'back' && p.defPlace !== DEFENCE_PLACE_BY_ROLE.backRow[p.role];
   if (p.row === 'front') out.push({ text: copy.why.frontRole(p.role, p.defPlace, p.blocker) });
   else if (swapped) out.push({ text: copy.why.swapped(p.role, p.defPlace) });
-  else for (const t of ROLE_LINES.back[p.role] || []) out.push({ text: t, slide: ROLE_LINES.slide });
+  else {
+    // slide 17's own caveat goes beside every "aina" line (defence-tool-audit.md row 5)
+    for (const t of ROLE_LINES.back[p.role] || []) out.push({ text: t, slide: ROLE_LINES.slide });
+    if ((ROLE_LINES.back[p.role] || []).some((t) => /\baina\b/.test(t))) out.push({ text: ROLE_LINES.variation, slide: ROLE_LINES.slide });
+  }
   // the lines of the place: the version's own slide; version C keeps the playbook's spots (and lines);
   // A and B are derived (D9) and have no slide text of their own
   const lines = SITUATION_LINES[v.kind === 'C' ? v.alternativeTo : v.id];
@@ -290,7 +296,9 @@ function whyHere(sitId) {
   court.svg.setAttribute('tabindex', '0');
   const setSeg = seg(copy.set.caption, SETS.map((n) => (n === null ? { key: 'none', text: copy.set.none, aria: copy.set.none }
     : { key: String(n), text: String(n), aria: copy.set.to[n] })),
-  (k) => setSituation(gameSituation(k === 'none' ? null : Number(k), k === 'none' ? 'basic' : 'whole')), 'seg-set');
+  // the back-row block follows the set's tempo, as on 4 (defence-tool-audit.md row 44): a high set to
+  // their 1 meets the whole block, the fast pipe from their 6 one blocker (Yoshida et al. 2017)
+  (k) => setSituation(gameSituation(k === 'none' ? null : Number(k), k === 'none' ? 'basic' : k === '6' ? 'broken' : 'whole')), 'seg-set');
   const blockSeg = seg(copy.set.block, [{ key: 'whole', text: copy.set.whole }, { key: 'broken', text: copy.set.broken }],
     (k) => setSituation(gameSituation(GAME[sid].set, k)));
   const passSegs = {

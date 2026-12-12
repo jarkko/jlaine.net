@@ -98,7 +98,8 @@ test('D7 slide 17: defensive place by role; front row confirmed by the owner', (
   assert.deepEqual(DEFENCE_PLACE_BY_ROLE.backRow, { libero: 5, keskipelaaja: 5, yleispelaaja: 6, hakkuri: 1, passari: 1 });
   assert.deepEqual(DEFENCE_PLACE_BY_ROLE.frontRow, { yleispelaaja: 4, keskipelaaja: 3, hakkuri: 2, passari: 2 });
   assert.equal('derived' in DEFENCE_PLACE_BY_ROLE, false);
-  assert.deepEqual(DEFENCE_PLACE_BY_ROLE.source, { backRow: { slide: 17 }, frontRow: 'omistaja 2026-11-28' });
+  assert.deepEqual(DEFENCE_PLACE_BY_ROLE.source, { backRow: { slide: 17 }, frontRow: 'Pohjois-Suomi, 6v6 pelisysteemit (2025), s. 16; omistaja 2026-11-28' });
+  // the front-row switch rests on federation material (defence-tool-audit.md row 4)
   for (const role of Object.keys(DEFENCE_PLACE_BY_ROLE.backRow)) assert.ok(ROLES.includes(role), role);
   assert.throws(() => defencePlace('libero', 'front'), RangeError);
   assert.throws(() => defencePlace('passari', 'middle'), RangeError);
@@ -172,9 +173,10 @@ test('D7 slide 23: red is the main set, green the alternative set (owner)', () =
     const [a, b] = [main.places[place], green.places[place]];
     assert.notDeepEqual([a.x, a.y], [b.x, b.y], `green ${place} is its own spot`);
   }
-  for (const place of [3, 6]) {
-    assert.deepEqual([green.places[place].x, green.places[place].y], [main.places[place].x, main.places[place].y]);
-  }
+  assert.deepEqual([green.places[3].x, green.places[3].y], [main.places[3].x, main.places[3].y]);
+  // 6: the red example spot moved forward to 6.5 m (defence-tool-audit.md row 35); same area
+  assert.equal(main.places[6].y, 6.5);
+  assert.deepEqual(green.places[6].area, main.places[6].area);
   // Green 4 and 2 are off the net, green 5 and 1 deeper than red.
   for (const place of [4, 2, 5, 1]) assert.ok(green.places[place].y > main.places[place].y, `green ${place} deeper`);
 });
@@ -208,7 +210,9 @@ test('D13 satanen and the fast set to their 4 are derived from slide 24 (but for
     for (const pl of PLACES) {
       if (pl === 3) { assert.match(s.places[3].note, /stays at the net/, id); continue; }
       // D17: blockers are lined up on their own attacker; compare the slide sketch
-      const [ps, pb] = s.places[pl].blocker ? [s.places[pl].sketch, b.places[pl].sketch] : [s.places[pl], b.places[pl]];
+      // the free front player on the fast set to 4 stands 1.7 m off the net (audit row 40); compare its sketch
+      const moved = s.places[pl].blocker || s.places[pl].derived;
+      const [ps, pb] = moved ? [s.places[pl].sketch, s.places[pl].blocker ? b.places[pl].sketch : b.places[pl]] : [s.places[pl], b.places[pl]];
       assert.deepEqual([ps.x, ps.y, s.places[pl].area], [pb.x, pb.y, b.places[pl].area], `${id} ${pl}`);
       assert.match(s.places[pl].note, /^Derived: slide 24/, `${id} ${pl}`);
     }
@@ -229,7 +233,10 @@ test('D16 a back-row attack: Rikkonainen is one blocker (their 6: 3; their 1: ou
     assert.deepEqual(b.block, [], b.id);
     assert.equal(s.places[lone].area, null);
     assert.equal(s.places[lone].x, s.attackPoint.x, `${s.id}: the lone blocker on the ball`);
-    for (const pl of [2, 5, 6, 1]) assert.deepEqual([s.places[pl].x, s.places[pl].y, s.places[pl].area], [b.places[pl].x, b.places[pl].y, b.places[pl].area], `${s.id} ${pl}`);
+    for (const pl of [5, 6, 1]) assert.deepEqual([s.places[pl].x, s.places[pl].y, s.places[pl].area], [b.places[pl].x, b.places[pl].y, b.places[pl].area], `${s.id} ${pl}`);
+    // 2 takes the short balls 1.5 m off the net, in slide 24's area (audit row 47)
+    assert.deepEqual([s.places[2].sketch.x, s.places[2].sketch.y, s.places[2].area], [b.places[2].x, b.places[2].y, b.places[2].area], `${s.id} 2`);
+    assert.equal(s.places[2].y, 1.5);
     // the helper who did not make it plays off the net for short balls
     for (const pl of [off, 2]) assert.ok(s.places[pl].y > BLOCKER_MAX_Y && s.places[pl].area, `${s.id} ${pl} off the net`);
   }
@@ -238,7 +245,7 @@ test('D16 a back-row attack: Rikkonainen is one blocker (their 6: 3; their 1: ou
   assert.equal(situations['takakentta-1'].places[3].cantMakeIt, true);
   // the whole block against their 1: our 4 on the ball, 3 inside
   const w = situations['takakentta-1-ehja'];
-  assert.equal(w.places[4].x, w.attackPoint.x);
+  assert.ok(Math.abs(w.places[4].x - Math.max(w.attackPoint.x - PLAYER_SIZE / 2, PLAYER_SIZE / 2)) < 0.001);
   assert.ok(w.places[3].blocker && w.places[3].x > w.places[4].x);
 });
 
@@ -249,7 +256,10 @@ test('D16 a back-row attack: Ehjä is 3 and 4 blocking together', () => {
     assert.match(s.pending, /owner check/, s.id);
     assert.deepEqual(s.block, [4, 3], s.id);
     for (const pl of [4, 3]) assert.equal(s.places[pl].area, null, `${s.id} ${pl}`);
-    for (const pl of [2, 5, 6, 1]) assert.deepEqual([s.places[pl].x, s.places[pl].y, s.places[pl].area], [b.places[pl].x, b.places[pl].y, b.places[pl].area], `${s.id} ${pl}`);
+    for (const pl of [5, 6, 1]) assert.deepEqual([s.places[pl].x, s.places[pl].y, s.places[pl].area], [b.places[pl].x, b.places[pl].y, b.places[pl].area], `${s.id} ${pl}`);
+    // 2 takes the short balls 1.5 m off the net, in slide 24's area (audit row 47)
+    assert.deepEqual([s.places[2].sketch.x, s.places[2].sketch.y, s.places[2].area], [b.places[2].x, b.places[2].y, b.places[2].area], `${s.id} 2`);
+    assert.equal(s.places[2].y, 1.5);
   }
 });
 
@@ -292,18 +302,19 @@ test('D17 a block is set in front of the attacker: its span covers the attacker\
   }
 });
 
-test('D17 the block call decides the line-up: line closed puts the outside blocker on the ball, line open inside it', () => {
+test('D17 the block call decides the line-up: line closed puts the outside blocker one radius outside the ball, line open one radius inside it', () => {
   const R = PLAYER_SIZE / 2;
   const att = (v) => v.opponents.find((o) => o.attacker).x;
   const s = situations;
   const open = s['hyokkays-4'].alternatives.find((a) => a.id === 'hyokkays-4-raja-auki');
   const closed2 = s['hyokkays-2'].alternatives.find((a) => a.id === 'hyokkays-2-raja-kiinni');
-  // their 4 (our right): slide 21 line closed, 2 on the ball; A line open, 2 inside the ball
-  assert.ok(Math.abs(s['hyokkays-4'].places[2].x - Math.min(att(s['hyokkays-4']), 9 - R)) < 0.001);
+  // their 4 (our right): slide 21 line closed, 2 one radius outside the ball (inside hand on it,
+  // defence-tool-audit.md row 17); A line open, 2 one radius inside
+  assert.ok(Math.abs(s['hyokkays-4'].places[2].x - Math.min(att(s['hyokkays-4']) + R, 9 - R)) < 0.001);
   assert.ok(Math.abs(open.places[2].x - (att(open) - R)) < 0.001);
   // their 2 (our left): slide 22 line open, 4 inside the ball; A line closed, 4 on the ball
   assert.ok(Math.abs(s['hyokkays-2'].places[4].x - (att(s['hyokkays-2']) + R)) < 0.001);
-  assert.ok(Math.abs(closed2.places[4].x - Math.max(att(closed2), R)) < 0.001);
+  assert.ok(Math.abs(closed2.places[4].x - Math.max(att(closed2) - R, R)) < 0.001);
   // the middle closes inside the outside blocker
   assert.ok(s['hyokkays-4'].places[3].x < s['hyokkays-4'].places[2].x);
   assert.ok(s['hyokkays-2'].places[3].x > s['hyokkays-2'].places[4].x);
@@ -355,9 +366,26 @@ test('D19 the middle blocks if they can: 3 is a blocker in every situation\'s de
   assert.deepEqual(Object.values(situations).filter((s) => s.places[3].cantMakeIt === true).map((s) => s.id).sort(), ['rikkonainen-2', 'rikkonainen-4', 'takakentta-1']);
   // the fast sets keep slide 24's drop-off spot as data only
   for (const id of ['nopea-4', 'satanen']) assert.ok(situations[id].places[3].cantMakeIt.area, id);
-  // satanen: our 4 on the ball, 3 inside (Afonso et al. 2008; Team Alberta)
+  // satanen: our 4 on the ball (line closed: one radius outside it), 3 inside (Afonso et al. 2008;
+  // Team Alberta); the slide is hit about 1 m from the sideline (audit row 41)
   const sat = situations.satanen;
-  assert.equal(sat.places[4].x, sat.attackPoint.x);
+  assert.equal(sat.attackPoint.x, 1);
+  assert.ok(Math.abs(sat.places[4].x - (sat.attackPoint.x - PLAYER_SIZE / 2)) < 0.001);
   assert.ok(sat.places[3].x > sat.places[4].x);
 });
 
+
+test('audit 12 Dec: the free front player stands 1–1.7 m off the net on the fast set to 4 and against a back-row attack; 6 at 6.5 m against the quick; every moved example spot is in its own area (defence-tool-audit.md rows 35, 40, 47)', async () => {
+  const { inArea } = await import('../src/defence.js');
+  const moved = [];
+  for (const s of Object.values(situations)) for (const p of Object.values(s.places)) if (p.derived && /defence-tool-audit/.test(p.derived)) moved.push([s.id, p]);
+  assert.deepEqual([...new Set(moved.map(([id]) => id))].sort(), ['nopea-4', 'takakentta-1', 'takakentta-1-ehja', 'takakentta-6', 'takakentta-6-ehja']);
+  for (const [id, p] of moved) {
+    assert.ok(p.y >= 1 && p.y <= 1.7, `${id} ${p.place} at ${p.y}`);
+    assert.ok(p.area && inArea(p, p.area), `${id} ${p.place} inside its area`);
+    assert.ok(p.sketch, `${id} ${p.place} keeps the slide spot`);
+  }
+  const six = situations['hyokkays-3'].places[6];
+  assert.equal(six.y, 6.5);
+  assert.ok(inArea(six, six.area));
+});

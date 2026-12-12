@@ -375,7 +375,9 @@ function outsidePoint(v, place) {
   if (!a) return null;
   for (let y = 0.2; y < 8.9; y += 0.1) for (let x = 0.2; x < 8.9; x += 0.1) {
     const pt = { x, y };
-    if (tappedPlace(v.places, pt, [place]) === place && !inArea(pt, a)) return pt;
+    // clear of any boundary: a pixel's rounding on the court must not change the place or the area
+    const near = [[0, 0], [0.15, 0], [-0.15, 0], [0, 0.15], [0, -0.15]].map(([dx, dy]) => ({ x: x + dx, y: y + dy }));
+    if (near.every((q) => tappedPlace(v.places, q, [place]) === place && !inArea(q, a))) return pt;
   }
   return null;
 }
@@ -779,7 +781,8 @@ test('D13 D12 why here: satanen and the fast set to their 4 are chosen by how th
     assert.match(note, /Yoshida/, id);
     assert.equal((await stageData(page)).situation, id);
     // D17: the blockers are lined up on this situation's own attack point; everyone else but 3 as the base
-    const rest = (sid) => Object.values(situations[sid].places).filter((p) => !p.blocker && p.place !== 3).map((p) => [p.x, p.y]);
+    // the free front player on the fast set to 4 stands 1.7 m off the net (audit row 40): compare its slide spot
+    const rest = (sid) => Object.values(situations[sid].places).filter((p) => !p.blocker && p.place !== 3).map((p) => (p.derived && p.sketch ? [p.sketch.x, p.sketch.y] : [p.x, p.y]));
     assert.deepEqual(rest(id), rest(base));
     // D19: on both fast sets the middle blocks
     assert.equal(situations[id].places[3].blocker, true, `${id}: the middle`);
@@ -839,12 +842,17 @@ test('D14 M14 M18 where do I stand: a blocker\'s question and feedback are about
 
 // ---------- D15: a set to their 6 or 1 is blocked when the block is whole (owner, 12 Dec) ----------
 
-test('D15 W3 a set to their 6 or 1 defaults to a whole block with 3 blocking; Rikkonainen gives slide 24', async () => {
+test('D15 W3 the back-row block follows the set\'s tempo: their 1 (high) defaults to the whole block, their 6 (the fast pipe) to one blocker; both choices stay (defence-tool-audit.md row 44)', async () => {
   const page = await open('miksi/');
   for (const n of [6, 1]) {
     await page.getByRole('group', { name: 'Mihin vastustaja passaa?' }).getByRole('button', { name: SET[n], exact: true }).click();
-    await page.waitForFunction((v) => document.querySelector('.stage').dataset.situation === v, `takakentta-${n}-ehja`);
-    assert.equal(await page.getByRole('group', { name: 'Torjunta' }).getByRole('button', { name: 'Ehjä', exact: true }).getAttribute('aria-pressed'), 'true');
+    const def = n === 6 ? ['takakentta-6', 'Rikkonainen'] : ['takakentta-1-ehja', 'Ehjä'];
+    await page.waitForFunction((v) => document.querySelector('.stage').dataset.situation === v, def[0]);
+    assert.equal(await page.getByRole('group', { name: 'Torjunta' }).getByRole('button', { name: def[1], exact: true }).getAttribute('aria-pressed'), 'true');
+    if (n === 6) {
+      await page.getByRole('group', { name: 'Torjunta' }).getByRole('button', { name: 'Ehjä', exact: true }).click();
+      await page.waitForFunction((v) => document.querySelector('.stage').dataset.situation === v, 'takakentta-6-ehja');
+    }
     await reveal(page);
     const three = situations[`takakentta-${n}-ehja`].places[3];
     await tapCourt(page, three);
@@ -1081,6 +1089,20 @@ test('owner 12 Dec: the quiz names the moment before the tap; the base position 
     assert.deepEqual(v.map((x) => x.kind), hasArea ? ['place', 'area'] : ['place'], `${q.situation}`);
     await next(page);
   }
+  assert.deepEqual(page.errors, []);
+  await page.close();
+});
+
+test('audit 12 Dec: an "aina" role line comes with slide 17\'s own caveat beside it; the set starts 1.5 m off the net (defence-tool-audit.md rows 5, 51)', async () => {
+  const page = await open('miksi/');
+  await tapCourt(page, situations['lukeva-perus'].places[5]);
+  await page.waitForSelector('.panel .who-role');
+  const card = text(await page.locator('.panel').innerText());
+  assert.match(card, /puolustaa aina vitospaikalla/);
+  assert.match(card, /tilanteen mukaan tietysti vaihtelua/);
+  await page.getByRole('group', { name: 'Mihin vastustaja passaa?' }).getByRole('button', { name: SET[4], exact: true }).click();
+  const b = await ballAt(page);
+  assert.deepEqual([b.at, b.y], ['setter', -1.5]);
   assert.deepEqual(page.errors, []);
   await page.close();
 });
