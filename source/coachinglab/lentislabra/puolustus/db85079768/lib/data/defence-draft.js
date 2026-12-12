@@ -62,6 +62,11 @@ export const STATUS = 'draft: estimated from the slide images, not measured; all
 
 /** A blocker's spot is at most this far from the net (metres); see the header. */
 export const BLOCKER_MAX_Y = 1.3;
+// D17 (owner 12 Dec: "this still doesn't look like a good block to me"): a blocker is drawn
+// with the disc touching the net line, its centre one disc radius from the net
+// (PLAYER_SIZE / 2, src/geometry.js). The slide sketches overstate the gap (see above); the
+// sketch spot is kept in `sketch`.
+export const BLOCK_Y = 0.34;
 
 // ---------------------------------------------------------------------------
 // Layer 1: defensive place by role (slide 17).
@@ -606,33 +611,54 @@ function fastFrom(id, base, name, opponents) {
 fastFrom('satanen', 'rikkonainen-2', 'Puolustuspaikat: satanen', [{ place: 3, x: 1.6, y: -1.2, attacker: true }]);
 fastFrom('nopea-4', 'rikkonainen-4', 'Puolustuspaikat: nopea passi vastustajan nelospaikalle', [{ place: 4, x: 7.9, y: -1.3, attacker: true }]);
 
-// D15: a back-row attack from their 6 or 1 with a whole block. PENDING OWNER CHECK.
-// Slide 24's bottom diagrams are the broken block (owner 2026-11-28: "the whole theme of
-// this slide is a broken block"); slides 19–20 block the back-row attack when they can
-// ("3-paikan pelaaja vastaa keskihyökkäyksestä ja 6-paikan hyökkäyksestä"; "4-paikan pelaaja
-// on valmiina … mahdollisessa kolmen metrin hyökkäyksessä 6- ja 1-paikoilta"). No slide
-// draws it, so it is derived from the jobs: 3 blocks (no area); everyone else keeps slide
-// 24's job and spot (the front players take the short balls, the back row in line).
-// Against their 6, 3 blocks where slide 24 draws them, at the net in the centre. Against
-// their 1 (our left), 3 blocks shifted toward our left, at slide 22's 3 (beside 4).
-// Owner 12 Dec: "middle blocker not blocking at all here?"
-const PENDING_BACK = 'pending owner check (D15): derived from slide 24 and slides 19–20, not drawn on a slide';
+// D15, D16: a back-row attack from their 6 or 1. PENDING OWNER CHECK. The middle always
+// blocks it: it is a high set from behind 3 m (owner 12 Dec: "How would middle block ever
+// drop to defend in a pipe attack like this?"). Slides 19–20 block it: "3-paikan pelaaja
+// vastaa keskihyökkäyksestä ja 6-paikan hyökkäyksestä" (dia 20), 4 "auttamaan …
+// mahdollisessa kolmen metrin hyökkäyksessä 6- ja 1-paikoilta" (dia 19), "4-paikan pelaaja …
+// avustaa … 6-paikan hyökkäyksessä" (dia 20). A broken block is one blocker instead of two,
+// as on slide 24's top diagrams (owner 12 Dec: "rikkonainen torjunta doesn't mean
+// non-existent"). Slide 24's bottom diagrams (nobody blocks) are kept as data, the base of
+// the spots below, and are never a playable situation; their ids now name the broken block,
+// so shared links open it.
+//   Rikkonainen: 3 blocks alone; the helper plays off the net for short balls.
+//   Ehjä: 3 and 4 block together, as slide 22's two-player block (4 beside 3).
+// Everyone else keeps slide 24's spot, area and job (front players take the short balls,
+// the back row in line).
+export const SLIDE_24_BACK_ROW = { 'takakentta-1': situations['takakentta-1'], 'takakentta-6': situations['takakentta-6'] };
+const PENDING_BACK = 'pending owner check (D15, D16): derived from slides 19–20, 22 and 24, not drawn on a slide';
 const SLIDES_19_20 = 'Slides 19–20: "3-paikan pelaaja vastaa keskihyökkäyksestä ja 6-paikan hyökkäyksestä"; "on valmiina kolmen metrin hyökkäykseen".';
-function backBlocked(from, three) {
-  const b = situations[`takakentta-${from}`];
-  const id = `takakentta-${from}-ehja`;
+function backRow(id, from, block, own) {
+  const b = SLIDE_24_BACK_ROW[`takakentta-${from}`];
   situations[id] = situation({
-    id, name: `Puolustuspaikat: hyökkäys vastustajan ${from}-paikalta`, source: { ...b.source }, derived: true, pending: PENDING_BACK,
-    attack: { ...b.attack }, block: [3], notes: [], opponents: b.opponents.map((o) => ({ ...o })),
-    places: [1, 2, 3, 4, 5, 6].map((pl) => (pl === 3 ? three : copiedFrom(`takakentta-${from}`, pl))),
+    id, name: `Puolustuspaikat: hyökkäys vastustajan ${from}-paikalta${block.length > 1 ? '' : ', rikkonainen torjunta'}`,
+    source: { ...b.source }, derived: true, pending: PENDING_BACK,
+    attack: { ...b.attack }, block, notes: [], opponents: b.opponents.map((o) => ({ ...o })),
+    places: [1, 2, 3, 4, 5, 6].map((pl) => own[pl] || copiedFrom(`takakentta-${from}`, pl)),
   });
 }
 {
-  const s24 = situations['takakentta-6'].places[3], s22 = situations['hyokkays-2'].places[3], s23 = situations['hyokkays-3'].places[3];
-  backBlocked(1, at(3, s22.x, s22.y, null, `Derived: blocks shifted toward our left, at slide 22's 3 (beside 4). ${SLIDES_19_20}`));
-  // slide 24 draws 3 off the net (y 1.2: owner 12 Dec, "quite far from the net here, so it doesn't look like
-  // blocking to me"); the block is at slide 23's block distance from the net, centred where slide 24 draws 3
-  backBlocked(6, at(3, s24.x, s23.y, null, `Derived: blocks at the net in the centre: x from slide 24, net distance from slide 23's block. ${SLIDES_19_20}`));
+  const s22 = situations['hyokkays-2'].places, s23 = situations['hyokkays-3'].places;
+  const s24six = SLIDE_24_BACK_ROW['takakentta-6'].places[3];
+  const free4 = situations['rikkonainen-4'].places[4];
+  // slide 24 draws 3 off the net against their 6 (owner 12 Dec: "quite far from the net here, so it
+  // doesn't look like blocking to me"): centred where slide 24 draws 3, at slide 23's block distance
+  const three6 = at(3, s24six.x, s23[3].y, null, `Derived: blocks at the net in the centre: x from slide 24, net distance from slide 23's block. ${SLIDES_19_20}`);
+  const three1 = at(3, s22[3].x, s22[3].y, null, `Derived: blocks shifted toward our left, at slide 22's 3. ${SLIDES_19_20}`);
+  const gap = s22[3].x - s22[4].x;
+  backRow('takakentta-1', 1, [3], {
+    3: three1,
+    4: at(4, free4.x, free4.y, free4.area, 'Derived: did not make the block; off the net for short balls, as the free front player on slide 24 ("Vapaa verkkopelaaja aina irti puolustamaan").'),
+  });
+  backRow('takakentta-6', 6, [3], { 3: three6 });
+  backRow('takakentta-1-ehja', 1, [4, 3], {
+    3: three1,
+    4: at(4, s22[4].x, s22[4].y, null, 'Derived: blocks beside 3, as slide 22\'s two-player block. Slide 19: 4 "auttamaan … mahdollisessa kolmen metrin hyökkäyksessä 6- ja 1-paikoilta".'),
+  });
+  backRow('takakentta-6-ehja', 6, [4, 3], {
+    3: three6,
+    4: at(4, three6.x - gap, s22[4].y, null, 'Derived: blocks beside 3 at slide 22\'s two-player spacing. Slides 19–20: 4 helps on the attack from 6 ("avustaa … 6-paikan hyökkäyksessä").'),
+  });
 }
 
 // D9 alternative C: the libero at 6 and the outside hitter at 5 (back row only).
@@ -659,3 +685,41 @@ export function versionsOf(s) {
     { ...s, id: `${s.id}-libero-6`, kind: 'C', alternativeTo: s.id, table: DEFENCE_PLACE_BY_ROLE_LIBERO_6, pending: DEFENCE_PLACE_BY_ROLE_LIBERO_6.pending },
   ];
 }
+
+// ---------------------------------------------------------------------------
+// D17: every block is set in front of the attacker (owner, 12 Dec). PENDING OWNER CHECK
+// for the lateral moves from the sketches (each blocker keeps its sketch spot in `sketch`).
+// One blocker: on the attacker's x ("laitatorjuja ottaa pallon kohdan", slide 24).
+// Two blockers, by the block call: line closed puts the outside blocker on the ball, line
+// open puts them one disc inside the ball; the second blocker closes inside, shoulder to
+// shoulder. Against their 6 the pair is centred on the attacker. No attacker (slides
+// 18–20, before the set): only the net distance changes.
+const BLOCK_CALL = {
+  'hyokkays-4': 'closed', 'hyokkays-4-perimetri': 'closed', 'hyokkays-4-raja-auki': 'open',
+  'hyokkays-2': 'open', 'hyokkays-2-raja-kiinni': 'closed',
+  'takakentta-1-ehja': 'closed', 'takakentta-6-ehja': 'centre',
+};
+const RADIUS = BLOCK_Y;
+const clampX = (x) => Math.min(9 - RADIUS, Math.max(RADIUS, x));
+function lineUp(v) {
+  const bl = Object.values(v.places).filter((p) => p.blocker);
+  if (!bl.length) return;
+  for (const p of bl) if (!p.sketch) p.sketch = { x: p.x, y: p.y };
+  const att = (v.opponents || []).find((o) => o.attacker);
+  const xs = new Map();
+  if (att && bl.length === 1) xs.set(bl[0], clampX(att.x));
+  else if (att && bl.length === 2) {
+    const call = BLOCK_CALL[v.id];
+    if (!call) throw new Error(`${v.id}: a two-player block needs its block call`);
+    const [left, right] = [...bl].sort((a, b) => a.x - b.x);
+    if (call === 'centre') { xs.set(left, att.x - RADIUS); xs.set(right, att.x + RADIUS); } else {
+      const inward = att.x < 4.5 ? 1 : -1;
+      const [outside, inside] = inward > 0 ? [left, right] : [right, left];
+      const out = clampX(call === 'closed' ? att.x : att.x + inward * RADIUS);
+      xs.set(outside, out);
+      xs.set(inside, out + inward * 2 * RADIUS);
+    }
+  }
+  for (const p of bl) { if (xs.has(p)) p.x = xs.get(p); p.y = BLOCK_Y; }
+}
+for (const s of Object.values(situations)) for (const v of [s, ...s.alternatives]) lineUp(v);

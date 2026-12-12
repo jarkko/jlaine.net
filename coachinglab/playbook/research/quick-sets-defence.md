@@ -61,20 +61,49 @@ valmiina kolmen metrin hyökkäykseen" (dia 19); 4 "auttamaan … mahdollisessa
 kolmen metrin hyökkäyksessä 6- ja 1-paikoilta" (dia 19). Neither slide draws the
 block itself.
 
-What the tool does: for a set to 6 or 1 the "Torjunta" choice is Ehjä
-(default) or Rikkonainen (slide 24 as drawn). Ehjä is derived from the jobs:
+Superseded by D16 and D17 (owner, 12 Dec): "How would middle block ever drop to
+defend in a pipe attack like this?", "rikkonainen torjunta doesn't mean
+non-existent", and on the block line-up "this still doesn't look like a good
+block to me".
 
-- their 6: 3 blocks at the net in the centre: x where slide 24 draws 3,
-  net distance from slide 23's block (slide 24's 3 is off the net);
-- their 1 (our left): 3 blocks shifted toward our left, at slide 22's 3 spot,
-  beside 4;
-- everyone else keeps slide 24's spot, area and job (front players take the
+What the tool does (D16, D17, all derived): for a set to 6 or 1 the "Torjunta"
+choice is Ehjä (default) or Rikkonainen; 3 blocks in both, with the disc
+touching the net and the block in front of the attacker.
+
+- Ehjä: 3 and 4 block together, shoulder to shoulder. Their 1 (our far left):
+  4 on the line, on the attacker; 3 closes inside. Their 6: the pair centred on
+  the attacker. 4 is the helper in both, because slide 19 names 4 for "kolmen
+  metrin hyökkäyksessä 6- ja 1-paikoilta" and slide 20 has 4 helping on the
+  attack from 6 (2 also helps on slide 20).
+- Rikkonainen: 3 blocks alone on the attacker; the helper did not make it.
+  Their 6: 4 and 2 stay off the net as on slide 24. Their 1: 4 drops off the net
+  to the free front player's spot and area on slide 24 top-left ("Vapaa
+  verkkopelaaja aina irti puolustamaan").
+- Everyone else keeps slide 24's spot, area and job (front players take the
   short balls, the back row in line).
+- Old links miksi/takakentta-6/ and -1/ open Rikkonainen.
 
 For the owner's check:
 
-- Is a single block by 3 right, or do 4 / 2 join ("avustaa 6-paikan
-  hyökkäyksessä", dia 20)? A double block would change 4's or 2's job and area.
-- Their 1: is slide 22's 3 spot the right shift, and should 4 stay at the net
-  on the left or drop off?
-- With 3 blocking, nobody takes slide 24's short-ball area of 3; is that right?
+- Their 6: is 4 the helper, or 2 (both "avustaa" on slide 20)?
+- Their 1: is 4 the right helper on the line, and in Rikkonainen is 4's
+  off-the-net spot right?
+- With 3 (and 4) blocking, nobody takes slide 24's short-ball area of 3; is
+  that right?
+
+## Block line-up (D17, pending the owner's check)
+
+Every blocker in every situation is drawn with the disc touching the net (centre
+0.34 m from the net) and the block in front of the attacker. One blocker stands
+on the attacker's x. Two blockers stand shoulder to shoulder: line closed puts
+the outside blocker on the ball, line open one disc inside it, and the middle
+closes inside. The slide sketch spot of every blocker is kept in the data
+(`sketch`). Moves from the sketches, for the owner's check:
+
+- Slide 21 (their 4, line closed): 2 from x 8.5 to 8.66, 3 from 7.2 to 7.98.
+- Slide 22 (their 2, line open): 4 from 1.3 to 0.74, 3 from 2.3 to 1.42.
+- Slide 24 top: the lone blocker was already on the attacker.
+- Satanen: 4 from 0.9 to 1.6 (on their middle); the fast set to 4: 2 from 8.1
+  to 7.9.
+- The sketches drew every block 0.8–1.2 m from the net because a marker is
+  about 1.5 m wide on the slide scale.

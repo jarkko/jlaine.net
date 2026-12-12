@@ -98,9 +98,11 @@ export const copy = {
     // D13: the fast sets, derived from slide 24 (playbook/research/quick-sets-defence.md)
     satanen: { how: 'Pelikirjassa ei ole tätä tilannetta. Paikat ja alueet ovat dian 24 tilanteesta, jossa keskitorjuja ei ehdi torjumaan.', slides: 'dia 24', research: 'Yoshida ym. (2017)' },
     'nopea-4': { how: 'Pelikirjassa ei ole tätä tilannetta. Paikat ja alueet ovat dian 24 tilanteesta, jossa keskitorjuja ei ehdi torjumaan.', slides: 'dia 24', research: 'Yoshida ym. (2017)' },
-    // D15: a back-row attack with a whole block, derived from the jobs (slides 19–20) and slide 24
-    'takakentta-1-ehja': { how: 'Pelikirjassa ei ole tätä tilannetta. Keskipelaaja torjuu vasemmalla puolella. Muut pelaavat samoin kuin silloin, kun keskitorjuja ei ehdi torjumaan.', slides: 'diat 19–20, 22 ja 24' },
-    'takakentta-6-ehja': { how: 'Pelikirjassa ei ole tätä tilannetta. Keskipelaaja torjuu keskellä. Muut pelaavat samoin kuin silloin, kun keskitorjuja ei ehdi torjumaan.', slides: 'diat 19–20 ja 24' },
+    // D15, D16: a back-row attack, derived from the jobs (slides 19–20), slide 22's block and slide 24
+    'takakentta-1': { how: 'Pelikirjassa ei ole tätä tilannetta. Keskipelaaja torjuu yksin vasemmalla puolella. Nelospaikan pelaaja ei ehdi torjumaan, joten hän puolustaa irti verkosta.', slides: 'diat 19–20, 22 ja 24' },
+    'takakentta-6': { how: 'Pelikirjassa ei ole tätä tilannetta. Keskipelaaja torjuu yksin keskellä.', slides: 'diat 19–20 ja 24' },
+    'takakentta-1-ehja': { how: 'Pelikirjassa ei ole tätä tilannetta. Keskipelaaja ja nelospaikan pelaaja torjuvat vasemmalla puolella.', slides: 'diat 19–20, 22 ja 24' },
+    'takakentta-6-ehja': { how: 'Pelikirjassa ei ole tätä tilannetta. Keskipelaaja ja nelospaikan pelaaja torjuvat keskellä.', slides: 'diat 19–20, 22 ja 24' },
     'hyokkays-4-perimetri': { how: 'Pelikirjassa ei ole tätä puolustusta. Paikat ja alueet on koottu dian 21 tilanteesta ja dian 22 peilikuvasta.', slides: 'diat 21–22', research: 'J. Forman, coachingvb; B. Gibboney, AVCA (2014)' },
   },
   derivedSource: (d) => `Pohja: ${SOURCE}, ${d.slides}.${d.research ? ` Lähde: ${d.research}.` : ''}`,
@@ -162,6 +164,8 @@ export const copy = {
     setTo: (n) => `Passi menee vastustajan ${PLACE_STEM[n]}paikalle.`,
     backAttack: (n) => `Vastustaja hyökkää takakentältä ${placeWord.ela(n)}.`,
     broken: 'Keskitorjuja ei ehdi torjumaan.',
+    // D16: against a back-row attack the middle always blocks; the broken block is the helper missing
+    brokenBack: 'Vain keskipelaaja ehtii torjumaan.',
     slideLine: 'Vastustajan keskipelaaja lyö satasen passarin takaa.',
     fastTo: 'Passi menee nopeana vastustajan nelospaikalle.',
     you: (who) => `Sinä: ${who}`,

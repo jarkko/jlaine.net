@@ -116,6 +116,4 @@ export const SITUATION_LINES = {
   },
   'rikkonainen-4': { slide: 24, all: [RIKKI], places: { 2: [RIKKI], 3: [PIENET], 4: [VAPAA] } },
   'rikkonainen-2': { slide: 24, all: [RIKKI], places: { 4: [RIKKI], 3: [PIENET], 2: [VAPAA] } },
-  'takakentta-1': { slide: 24, all: ['Hyökkäys 1- ja 6-paikoilta'], places: { 4: [ETU], 3: [ETU], 2: [ETU], 5: [TAKA], 6: [TAKA], 1: [TAKA] } },
-  'takakentta-6': { slide: 24, all: ['Hyökkäys 1- ja 6-paikoilta'], places: { 4: [ETU], 3: [ETU], 2: [ETU], 5: [TAKA], 6: [TAKA], 1: [TAKA] } },
 };

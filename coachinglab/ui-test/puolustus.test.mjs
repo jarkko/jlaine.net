@@ -307,7 +307,7 @@ test('W3 why here, defence: reading block, six reasons; the set to their 4; to t
   await verButton(page, 'Mukaan torjumaan').click();
   assert.deepEqual(await discs(page), base);
   await pickSituation(page, 'takakentta-6');
-  assert.match(await page.locator('.example-note').innerText(), /dia 24/);
+  assert.match(await page.locator('.example-note').innerText(), /diat 19–20 ja 24/);
   assert.deepEqual(page.errors, []);
   await page.close();
 });
@@ -775,7 +775,8 @@ test('D13 D12 why here: satanen and the fast set to their 4 are chosen by how th
     assert.match(note, /dia 24/, id);
     assert.match(note, /Yoshida/, id);
     assert.equal((await stageData(page)).situation, id);
-    assert.deepEqual(Object.values(situations[id].places).map((p) => [p.x, p.y]), Object.values(situations[base].places).map((p) => [p.x, p.y]));
+    // D17: the blocker is lined up on this situation's own attacker; everyone else as the base
+    assert.deepEqual(Object.values(situations[id].places).filter((p) => !p.blocker).map((p) => [p.x, p.y]), Object.values(situations[base].places).filter((p) => !p.blocker).map((p) => [p.x, p.y]));
   }
   // back to a high set: the block choice is there again
   await page.getByRole('group', { name: 'Passi' }).getByRole('button', { name: 'Korkea', exact: true }).click();
@@ -850,8 +851,29 @@ test('D15 W3 a set to their 6 or 1 defaults to a whole block with 3 blocking; Ri
     await page.getByRole('group', { name: 'Torjunta' }).getByRole('button', { name: 'Rikkonainen', exact: true }).click();
     await page.waitForFunction((v) => document.querySelector('.stage').dataset.situation === v, `takakentta-${n}`);
     await reveal(page);
-    assert.match(await page.locator('.example-note').innerText(), /dia 24/);
+    // D16: the broken block against a back-row attack is 3 blocking alone, never nobody at the net
+    assert.match(await page.locator('.example-note').innerText(), /Keskipelaaja torjuu yksin/);
+    await tapCourt(page, situations[`takakentta-${n}`].places[3]);
+    await page.waitForSelector('.panel .who-role');
+    assert.match(text(await page.locator('.panel .who').innerText()), /torjuu/);
+    await tapCourt(page, situations[`takakentta-${n}`].places[3]);
   }
   assert.deepEqual(page.errors, []);
   await page.close();
+});
+
+test('D16 old links to the slide 24 back-row pictures open the broken block with 3 at the net, never the no-block picture', async () => {
+  for (const n of [6, 1]) {
+    const page = await open(`miksi/takakentta-${n}/`);
+    assert.equal(await page.locator('.stage').getAttribute('data-situation'), `takakentta-${n}`);
+    assert.equal(await page.getByRole('group', { name: 'Torjunta' }).getByRole('button', { name: 'Rikkonainen', exact: true }).getAttribute('aria-pressed'), 'true');
+    await reveal(page);
+    assert.match(await page.locator('.example-note').innerText(), /Keskipelaaja torjuu yksin/);
+    assert.deepEqual(page.errors, []);
+    await page.close();
+  }
+});
+
+test('D16 where do I stand: a broken block against a back-row attack says only the middle makes it', async () => {
+  assert.match(readFileSync(join(TOOL, readdirSync(TOOL).find((d) => existsSync(join(TOOL, d, 'app.js'))), 'app.js'), 'utf8'), /s\.attack\.backRow \? copy\.stand\.brokenBack : copy\.stand\.broken/);
 });
