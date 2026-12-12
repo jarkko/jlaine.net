@@ -31,10 +31,10 @@ export const copy = {
   start: {
     lede: 'Kun vastustaja hyökkää, jokaisella pelaajalla on oma puolustuspaikkansa. Opi, mikä paikka kuuluu kenellekin ja miksi.',
     coachDoor: 'Miksi tässä?',
-    coachDoorSub: `Puolustuspaikat ja perustelut: ${SOURCE}. Napauta pelaajaa, niin näet, miksi hän puolustaa siinä.`,
+    coachDoorSub: `Puolustuspaikat ja perustelut: ${SOURCE}. Napauta pelaajaa, niin näet, miksi hän on siinä.`,
     coachDoorCta: 'Avaa',
     playerDoor: 'Missä puolustan?',
-    playerDoorSub: 'Napauta kohtaa, jossa puolustat. Näet heti, onko paikka oikea ja oletko sen alueella.',
+    playerDoorSub: 'Napauta kohtaa, jossa pelaat. Näet heti, onko paikka oikea ja oletko sen alueella.',
     playerDoorCta: 'Pelaa',
   },
   roles: { passari: 'Passari', hakkuri: 'Hakkuri', keskipelaaja: 'Keskipelaaja', yleispelaaja: 'Yleispelaaja', libero: 'Libero' },
@@ -129,7 +129,7 @@ export const copy = {
   },
   why: {
     title: 'Miksi tässä?',
-    hint: 'Napauta pelaajaa, niin näet, miksi hän puolustaa siinä.',
+    hint: 'Napauta pelaajaa, niin näet, miksi hän on siinä.',
     situation: 'Tilanne',
     prevSituation: 'Edellinen tilanne',
     nextSituation: 'Seuraava tilanne',
@@ -139,16 +139,19 @@ export const copy = {
     place: (n) => `Paikka ${n}`,
     blocker: 'torjuu',
     defender: 'puolustaa',
-    // the front row by role is the owner's rule (2026-11-28), not a slide line
-    frontRole: (role, place) => `${cap(role)} puolustaa etukentällä ${placeWord.ade(place)}.`,
-    // version C (D9): the swapped back-row roles
+    // the front row by role is the owner's rule (2026-11-28), not a slide line. D14: the verb is
+    // the player's job in this situation: a blocker torjuu, a defender puolustaa (owner, 12 Dec)
+    frontRole: (role, place, blocker) => (blocker
+      ? `${cap(role)} torjuu ${placeWord.ade(place)}.`
+      : `${cap(role)} puolustaa etukentällä ${placeWord.ade(place)}.`),
+    // version C (D9): the swapped back-row roles (back row: always a defender)
     swapped: (role, place) => `Tässä puolustuksessa ${role} puolustaa ${placeWord.ade(place)}.`,
   },
   stand: {
     title: 'Missä puolustan?',
     pickRole: 'Valitse roolisi',
     pickRoleSub: 'Kuusi kysymystä eri tilanteista ja rotaatioista.',
-    prompt: 'Missä puolustat?',
+    prompt: 'Missä pelaat?',
     movePrompt: 'Mihin liikut?',
     // D12: the set, said as the game says it (slide 24: "Jos keskitorjuja ei ehdi torjumaan")
     setTo: (n) => `Passi menee vastustajan ${PLACE_STEM[n]}paikalle.`,
@@ -158,7 +161,7 @@ export const copy = {
     fastTo: 'Passi menee nopeana vastustajan nelospaikalle.',
     you: (who) => `Sinä: ${who}`,
     playing: 'Joukkueen puolustus',
-    tapHint: 'Napauta kohtaa, jossa puolustat.',
+    tapHint: 'Napauta kohtaa, jossa pelaat.',
     place: { right: 'Oikea paikka', wrong: 'Väärä paikka', net: 'Liian kaukana verkosta' },
     rightPlaceIs: (n) => `Paikkasi on ${placeWord.nom(n)}.`,
     atNet: 'Olet verkolla torjumassa.',

@@ -780,3 +780,50 @@ test('D13 D12 why here: satanen and the fast set to their 4 are chosen by how th
   await page.waitForFunction(() => document.querySelector('.stage').dataset.situation === 'hyokkays-4');
   assert.equal(await page.getByRole('group', { name: 'Torjunta' }).count(), 1);
 });
+
+// ---------- D14: blocking is not defending (owner, 12 Dec) ----------
+
+test('D14 M14 why here: a blocker\'s card says what they do, torjuu, and never puolust*; a front-row defender puolustaa', async () => {
+  const page = await open('miksi/');
+  for (const id of ['hyokkays-4', 'hyokkays-2', 'hyokkays-3', 'rikkonainen-4', 'satanen', 'takakentta-1']) {
+    await pickSituation(page, id);
+    const s = situations[id];
+    for (const p of Object.values(s.places)) {
+      await tapCourt(page, p);
+      await page.waitForSelector('.panel .who-role');
+      // the tool's own words (slide quotes are verbatim and about the team, M16)
+      const card = text((await page.locator('.panel .who, .panel .reason-rule').allInnerTexts()).join(' '));
+      if (p.blocker) {
+        assert.doesNotMatch(card, /puolust/i, `${id} ${p.place}: ${card}`);
+        assert.match(card, /torjuu/, `${id} ${p.place}`);
+      } else if (p.place >= 2 && p.place <= 4) {
+        assert.match(card, /puolustaa etukentällä/, `${id} ${p.place}: ${card}`);
+      }
+      await tapCourt(page, p);
+    }
+  }
+  await page.close();
+});
+
+test('D14 M14 M18 where do I stand: a blocker\'s question and feedback are about where they block, never puolust*', async () => {
+  let blockers = 0;
+  for (const seed of [12, 13, 14]) {
+    const page = await open('missa/keskipelaaja/', { seed });
+    for (let n = 0; n < 6; n++) {
+      const q = await question(page);
+      const pl = q.v.places[q.expected];
+      const ask = text(await page.locator('.panel-stand').innerText());
+      assert.doesNotMatch(ask, /puolust/i, ask);
+      await tapCourt(page, pl);
+      if (pl.blocker) {
+        blockers += 1;
+        const fb = text(await page.locator('.panel-stand').innerText());
+        assert.doesNotMatch(fb, /puolust/i, fb);
+        assert.match(fb, /torju/i, fb);
+      }
+      if (n < 5) await next(page);
+    }
+    await page.close();
+  }
+  assert.ok(blockers > 0, 'the runs ask a blocker');
+});

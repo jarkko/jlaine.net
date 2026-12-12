@@ -110,7 +110,7 @@ function seg(label, items, onPick, cls = '') {
 function reasonsFor(v, p) {
   const out = [];
   const swapped = v.table !== DEFENCE_PLACE_BY_ROLE && p.row === 'back' && p.defPlace !== DEFENCE_PLACE_BY_ROLE.backRow[p.role];
-  if (p.row === 'front') out.push({ text: copy.why.frontRole(p.role, p.defPlace) });
+  if (p.row === 'front') out.push({ text: copy.why.frontRole(p.role, p.defPlace, p.blocker) });
   else if (swapped) out.push({ text: copy.why.swapped(p.role, p.defPlace) });
   else for (const t of ROLE_LINES.back[p.role] || []) out.push({ text: t, slide: ROLE_LINES.slide });
   // the lines of the place: the version's own slide; version C keeps the playbook's spots (and lines);
