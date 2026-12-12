@@ -348,7 +348,6 @@ p.rule-cite { margin-top: 2px; padding-left: 14px; font-size: var(--text-xs, 13p
 .c-opp { fill: var(--color-court-floor); opacity: 0.55; }
 .opp-bg { fill: none; stroke: var(--color-court-line); stroke-width: 0.05; stroke-dasharray: 0.1 0.07; opacity: 0.8; }
 .c-ball { pointer-events: none; }
-.is-waiting { visibility: hidden; }
 .ball-shadow { fill: #000; }
 
 /* the areas a slide draws (M15): quiet washes under the discs; the tapped player's area stands out */

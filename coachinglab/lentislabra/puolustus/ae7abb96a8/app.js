@@ -91,45 +91,56 @@ const gameSituation = (set, sub, pass = 'high') => SITUATION_IDS.find((id) => GA
 const setLine = (s) => (s.id === 'satanen' ? copy.stand.slideLine : s.id === 'nopea-4' ? copy.stand.fastTo : `${s.attack.backRow ? copy.stand.backAttack(s.attack.from) : copy.stand.setTo(s.attack.from)}${GAME[s.id].sub === 'broken' ? ` ${s.attack.backRow ? copy.stand.brokenBack : copy.stand.broken}` : ''}`);
 const ease = (k) => 1 - (1 - k) ** 3;
 
-// ---------- D18: the set is the cue: the ball flies from their setter to the attack point ----------
-// The attack point is the attacker's x, where the block lines up (D17), above the net, or near the
-// 3 m line for a back-row attack (drawn at the top of the opponent strip). A fast set (the fast set
-// to 4, satanen) flies flatter and quicker than a high one.
+// ---------- D18: the set is the cue; the set and the defence are one motion ----------
+// The attack point lives in the data (v.attackPoint, derived): where their attacker hits the
+// ball, the point the block lines up on (D17). Before the move is shown the ball waits in their
+// setter's hands; showing it plays the set and the defenders' moves as one motion: the same
+// first frame, the same duration (the set's flight time) and the same last frame, so the block
+// closes in front of the attack point as the ball arrives. A fast set (the fast set to 4,
+// satanen) is flatter and quicker than a high one.
 // slide 18 (the base) draws no opponents: their setter is where slides 19–20 draw them, at x 3.3
 const SETTER = situations['lukeva-takapassari'].opponents.find((o) => o.setter);
-const ATTACK_Y = { front: -0.55, back: -1.55 };
-const attackPoint = (v) => {
-  const a = (v.opponents || []).find((o) => o.attacker);
-  return a ? { x: a.x, y: v.attack && v.attack.backRow ? ATTACK_Y.back : ATTACK_Y.front } : null;
-};
+const attackPoint = (v) => (v.attackPoint ? { x: v.attackPoint.x, y: v.attackPoint.y } : null);
 const handsOf = (o) => ({ x: Math.round((o.x + 0.21) * 100) / 100, y: Math.round((Math.max(-1.75, o.y) - 0.21) * 100) / 100 });
 const isFast = (id) => ['fast', 'slide'].includes(GAME[id].pass);
-/** The ball at rest: at the attack point after a set, else in their setter's hands. */
-function placeBall(court, v) {
+/** The set's flight: its time and how high it goes. */
+const flightOf = (id) => (isFast(id) ? { kind: 'fast', ms: 520, peak: 0.9 } : { kind: 'high', ms: 1150, peak: 3.2 });
+/** The ball at rest: at the attack point once the set is played (`out`), else in their setter's hands. */
+function placeBall(court, v, out) {
   const to = attackPoint(v);
-  if (to) court.ball(to, { at: 'attack', x: to.x, y: to.y });
+  if (to && out) court.ball(to, { at: 'attack', x: to.x, y: to.y });
   else { const at = handsOf((v.opponents || []).find((o) => o.setter) || SETTER); court.ball(at, { at: 'setter', x: at.x, y: at.y }); }
 }
-/** The set: from their setter (the base, D12) to the attack point. Reduced motion: it is there at once. Returns a cancel. */
-function flyBall(court, stage, v, id, done = () => {}) {
-  const to = attackPoint(v);
-  if (!to) { placeBall(court, v); done(); return () => {}; }
-  const fast = isFast(id), ms = fast ? 520 : 1150, peak = fast ? 0.9 : 3.2;
-  const data = { at: 'attack', x: to.x, y: to.y, ms };
-  if (reduce.matches) { delete stage.dataset.flight; court.ball(to, data); done(); return () => {}; }
+// the players' part: they read the set and start as it leaves the hands, and settle as it arrives
+const easeInOut = (k) => (1 - Math.cos(Math.PI * k)) / 2;
+/**
+ * One rally moment: the set flies from their setter to the attack point while `frame(k)` moves
+ * the players (k 0 → 1, eased), on one timeline. With reduced motion both jump to the end at once.
+ * Marks the stage (data-moving, data-flight) while it runs. Returns a cancel that stops it without `done`.
+ */
+function setMoment(court, stage, v, id, frame, done) {
+  const to = attackPoint(v), f = flightOf(id);
+  const data = to ? { at: 'attack', x: to.x, y: to.y, ms: f.ms } : null;
+  const end = () => { frame(1); if (to) court.ball(to, data); };
+  if (reduce.matches) { end(); done(); return () => {}; }
   const from = handsOf(SETTER);
-  stage.dataset.flight = fast ? 'fast' : 'high';
+  Object.assign(stage.dataset, { moving: '', flight: f.kind });
+  const clear = () => { delete stage.dataset.moving; delete stage.dataset.flight; };
   let live = true;
   const t0 = performance.now();
+  const at = (k) => {
+    frame(easeInOut(k));
+    if (to) court.ball({ x: from.x + (to.x - from.x) * k, y: from.y + (to.y - from.y) * k, h: 4 * f.peak * k * (1 - k) }, data);
+  };
   const step = (now) => {
     if (!live) return;
-    const k = Math.min(1, (now - t0) / ms);
-    if (k < 1) { court.ball({ x: from.x + (to.x - from.x) * k, y: from.y + (to.y - from.y) * k, h: 4 * peak * k * (1 - k) }, data); requestAnimationFrame(step); return; }
-    live = false; court.ball(to, data); delete stage.dataset.flight; done();
+    const k = Math.min(1, (now - t0) / f.ms);
+    if (k < 1) { at(k); requestAnimationFrame(step); return; }
+    live = false; clear(); end(); done();
   };
-  court.ball(from, data);
+  at(0);
   requestAnimationFrame(step);
-  return () => { if (live) { live = false; delete stage.dataset.flight; } };
+  return () => { if (live) { live = false; clear(); } };
 }
 /** A short tween (D11, D12); with reduced motion it jumps. Returns a cancel that stops it without `done`. */
 function tween(ms, frame, done) {
@@ -312,20 +323,17 @@ function whyHere(sitId) {
   function remember() { history.replaceState(history.state, '', link(`miksi/${sid}`) + teamQuery(team)); }
   // one owner for the move: a new move, situation or rotation stops the running one
   let cancelAnim = () => {};
-  function stopAnim() { cancelAnim(); cancelAnim = () => {}; anim = null; delete stage.dataset.moving; }
+  function stopAnim() { cancelAnim(); cancelAnim = () => {}; anim = null; delete stage.dataset.moving; delete stage.dataset.flight; }
+  // D18: the set is played once the move is shown (all of it, or a player's); before, the ball waits in their setter's hands
+  const setPlayed = () => followsSet(sid) && (phase === 'shown' || revealed.size > 0);
   function resetMoves() {
     stopAnim(); ghosts = []; movedIds = new Set(); compared = false; predictions = new Map();
     phase = followsSet(sid) ? 'predict' : 'shown'; revealed = new Set();
   }
   // a new situation keeps the rotation and the selected player (same role, same row)
-  let cancelFlight = () => {};
-  const flying = () => 'flight' in stage.dataset;
   function setSituation(id) {
     if (!id || id === sid) return;
-    cancelFlight(); cancelFlight = () => {};
     sid = id; resetMoves(); remember(); keepSelection(); draw();
-    // D18: the set comes first; the prediction waits for the ball to land
-    if (followsSet(sid)) cancelFlight = flyBall(court, stage, version(), sid);
   }
   // a new rotation keeps the phase: a move already shown is not asked again
   function setRotation(i) {
@@ -346,7 +354,8 @@ function whyHere(sitId) {
     movedIds = new Set(changed.map((p) => p.id));
     compared = isVersion && phase === 'shown';
     remember(); keepSelection();
-    play(new Map(changed.map((p) => [p.id, old[p.id]])));
+    // D18: after the set, a switch replays the set with the changed players' moves
+    play(new Map(changed.map((p) => [p.id, old[p.id]])), setPlayed() && changed.length > 0);
   }
   function setVersion(i) {
     const all = vers();
@@ -360,35 +369,41 @@ function whyHere(sitId) {
     selectedId = p ? p.id : null;
   }
   function select_(p) { selectedId = p && p.id !== selectedId ? p.id : null; selectedKey = selectedId ? `${p.role}/${p.row}` : null; draw(); }
-  /** Animate the players in `from` (id → spot) to where they stand now. */
-  function play(from) {
+  /** Animate the players in `from` (id → spot) to where they stand now; with `withSet`, as one motion with the set (D18). */
+  function play(from, withSet) {
     // a move already running ends where it was heading
     stopAnim();
-    if (!from.size) { draw(); return; }
+    if (!from.size && !withSet) { draw(); return; }
     const a = { from, k: 0 };
     anim = a;
+    const finish = () => { cancelAnim = () => {}; anim = null; draw(); };
+    if (withSet) { cancelAnim = setMoment(court, stage, version(), sid, (k) => { a.k = k; draw(); }, finish); return; }
     stage.dataset.moving = '';
-    cancelAnim = tween(650, (k) => { a.k = k; draw(); }, () => { cancelAnim = () => {}; anim = null; delete stage.dataset.moving; draw(); });
+    cancelAnim = tween(650, (k) => { a.k = k; draw(); }, () => { delete stage.dataset.moving; finish(); });
   }
   // the move is watched on the court: on a phone the button is below it, so bring the court into view
   function showCourt() {
     const r = stage.getBoundingClientRect(), top = app.querySelector('.bar').getBoundingClientRect().bottom;
     if (r.top < top || r.bottom > innerHeight) stage.scrollIntoView({ block: 'start', behavior: reduce.matches ? 'auto' : 'smooth' });
   }
-  /** D12: show the move of these players from their base spots. */
+  /**
+   * D12, D18: show the move of these players from their base spots. It is one rally moment: the
+   * set flies and every player shown so far moves from the base with it, so nobody is at their
+   * spot before the ball leaves the setter's hands.
+   */
   function revealMove(ids) {
-    if (flying()) return;
+    if (anim) return;
+    for (const id of ids) revealed.add(id);
+    if (revealed.size >= 6) phase = 'shown';
     const base = baseOf(), from = new Map();
     // one set of outlines: the base spots of the move (a switch's outlines go)
-    ghosts = ghosts.filter((g) => g.base);
-    for (const id of ids) {
-      if (revealed.has(id)) continue;
-      revealed.add(id);
-      const b = base[id], d = players().find((p) => p.id === id);
-      if (b && d && (b.x !== d.x || b.y !== d.y)) { from.set(id, b); ghosts.push({ x: b.x, y: b.y, place: d.defPlace, base: true }); }
+    ghosts = [];
+    for (const d of players()) {
+      const b = base[d.id];
+      if (!revealed.has(d.id) || !b || (b.x === d.x && b.y === d.y)) continue;
+      from.set(d.id, b); ghosts.push({ x: b.x, y: b.y, place: d.defPlace, base: true });
     }
-    if (revealed.size >= 6) phase = 'shown';
-    play(from);
+    play(from, followsSet(sid));
   }
   /** Where each player is drawn: the base spot until revealed, mid-move while animating. */
   function drawn() {
@@ -396,7 +411,7 @@ function whyHere(sitId) {
     return players().map((p) => {
       let { x, y } = p;
       if (phase === 'predict' && !revealed.has(p.id) && base[p.id]) ({ x, y } = base[p.id]);
-      if (anim && anim.from.has(p.id)) { const f = anim.from.get(p.id); x = f.x + (x - f.x) * anim.k; y = f.y + (y - f.y) * anim.k; }
+      if (anim && anim.from.has(p.id) && anim.k < 1) { const f = anim.from.get(p.id); x = f.x + (x - f.x) * anim.k; y = f.y + (y - f.y) * anim.k; }
       return { ...p, x, y, moved: movedIds.has(p.id) };
     });
   }
@@ -421,7 +436,7 @@ function whyHere(sitId) {
     Object.assign(stage.dataset, { situation: sid, version: v.id, rotation: rid(), phase, libero: team.libero6 ? '6' : '5' });
     if (followsSet(sid)) stage.dataset.from = BASE_ID; else delete stage.dataset.from;
     court.render({ players: ps, selectedId, areas: phase === 'predict' ? 'none' : 'all', opponents: opponentsOf(v), ghosts, predictions: [...predictions.values()] });
-    if (!flying()) placeBall(court, v);
+    if (!anim) placeBall(court, v, setPlayed());
     const when = compared && whenFor(v);
     note.replaceChildren(h('p', { class: 'slide-title' }, s.name), exampleNote(v),
       when ? h('p', { class: 'when-line' }, when.text, ' ', h('span', { class: 'muted' }, `(${when.src})`)) : '');
@@ -453,7 +468,7 @@ function whyHere(sitId) {
     return h('div', { class: 'minimap', 'aria-hidden': 'true' }, [4, 3, 2, 5, 6, 1].map((pl) => h('span', { class: `mm role-${at[pl].role}` }, h('b', {}, copy.roleLetter[at[pl].role]), h('i', {}, String(pl)))));
   }
   court.svg.addEventListener('pointerdown', (e) => {
-    if (anim || flying()) return;
+    if (anim) return;
     const p = court.hit(e.clientX, e.clientY, drawn());
     if (p) { e.preventDefault(); select_(p); return; }
     // D12: the coach's prediction for the selected player, then that player's move
@@ -476,7 +491,6 @@ function whyHere(sitId) {
   });
   resetMoves();
   draw();
-  if (followsSet(sid)) cancelFlight = flyBall(court, stage, version(), sid);
 }
 
 // ---------- Where do I defend (player) ----------
@@ -553,24 +567,18 @@ function standRun(role) {
   };
   const keyboardOn = () => court.svg.matches(':focus-visible');
   let cancelMove = () => {};
-  let cancelFlight = () => {};
-  const flying = () => 'flight' in stage.dataset;
   function ask(focus) {
-    cancelMove(); cancelMove = () => {}; cancelFlight(); cancelFlight = () => {};
+    cancelMove(); cancelMove = () => {};
     q = queue[i]; answered = false; crosshair = { ...CROSSHAIR };
     delete stage.dataset.answered;
     Object.assign(stage.dataset, { situation: q.s.id, version: q.v.id, rotation: q.rid, role, row: q.you.row, libero: team.libero6 ? '6' : '5' });
     if (q.from) stage.dataset.from = BASE_ID; else delete stage.dataset.from;
     court.render(asking());
     note.replaceChildren(h('p', { class: 'slide-title' }, q.s.name), exampleNote(q.v));
-    // D18: after a set, the ball lands first; then the question asks the move
+    // D18: the set is named and the ball waits in their setter's hands; the answer plays the set
     const askQ = h('h2', { class: 'ask-q display' }, q.from ? copy.stand.movePrompt : copy.stand.prompt);
     const askHint = h('p', { class: 'ask-hint' }, copy.stand.tapHint);
-    if (q.from) {
-      // the space is kept, so nothing below jumps when the question appears
-      askQ.classList.add('is-waiting'); askHint.classList.add('is-waiting');
-      cancelFlight = flyBall(court, stage, q.v, q.s.id, () => { askQ.classList.remove('is-waiting'); askHint.classList.remove('is-waiting'); });
-    } else placeBall(court, q.v);
+    placeBall(court, q.v, false);
     prompt.replaceChildren(
       h('div', { class: 'ask' },
         h('div', { class: 'ask-rot' }, h('span', { class: 'ask-sit' }, shy(copy.situations[q.s.id])), h('span', { class: 'rot-sub' }, `${q.rid} · ${copy.rotationName(q.rid.slice(1))}`))),
@@ -585,7 +593,7 @@ function standRun(role) {
     if (focus) { court.svg.focus({ preventScroll: true }); stage.scrollIntoView({ block: 'nearest' }); if (keyboardOn()) drawCrosshair(); }
   }
   function answer(tap) {
-    if (answered || flying()) return;
+    if (answered) return;
     answered = true;
     const r = judgeDefence(q.v, { role, row: q.you.row }, tap, { blockerMaxY: BLOCKER_MAX_Y, strict: true });
     const ok = r.first === 'right' && r.area !== 'outside';
@@ -598,8 +606,10 @@ function standRun(role) {
       const from = Object.fromEntries(q.from.map((p) => [p.id, p]));
       const movers = q.lineup.filter((p) => p.id !== q.you.id && (from[p.id].x !== p.x || from[p.id].y !== p.y));
       after.ghosts = movers.map((p) => ({ x: from[p.id].x, y: from[p.id].y, place: p.defPlace }));
-      cancelMove = tween(650, (k) => court.render({ ...after, players: q.lineup.map((p) => ({ ...p, x: from[p.id].x + (p.x - from[p.id].x) * k, y: from[p.id].y + (p.y - from[p.id].y) * k })) }),
-        () => court.render(after));
+      // D18: one motion with the set, which flies as they move
+      cancelMove = setMoment(court, stage, q.v, q.s.id,
+        (k) => court.render(k < 1 ? { ...after, players: q.lineup.map((p) => ({ ...p, x: from[p.id].x + (p.x - from[p.id].x) * k, y: from[p.id].y + (p.y - from[p.id].y) * k })) } : after),
+        () => { cancelMove = () => {}; });
     } else court.render(after);
     if (ok) buzz(10); else { shake(stage); buzz([25, 40, 25]); }
     // verdict 1: the place by role (for a blocker, at the net); verdict 2: the area (M18)
@@ -632,7 +642,7 @@ function standRun(role) {
     });
   }
   court.svg.addEventListener('pointerdown', (e) => {
-    if (answered || flying()) return;
+    if (answered) return;
     const pt = court.toCourt(e.clientX, e.clientY);
     if (pt.x < 0 || pt.x > 9 || pt.y < 0 || pt.y > 9) { shake(stage); return; }
     e.preventDefault();

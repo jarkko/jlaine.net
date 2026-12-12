@@ -95,9 +95,9 @@ export const copy = {
   derived: {
     'hyokkays-4-raja-auki': { how: 'Pelikirjassa ei ole tätä puolustusta. Paikat ja alueet ovat peilikuva dian 22 tilanteesta.', slides: 'dia 22', research: 'Team Alberta 15U–18U (2024)' },
     'hyokkays-2-raja-kiinni': { how: 'Pelikirjassa ei ole tätä puolustusta. Paikat ja alueet ovat peilikuva dian 21 tilanteesta.', slides: 'dia 21', research: 'Team Alberta 15U–18U (2024)' },
-    // D13: the fast sets, derived from slide 24 (playbook/research/quick-sets-defence.md)
+    // D13: the fast sets, derived from slide 24 (D19: on the fast set to 4 the middle blocks) (playbook/research/quick-sets-defence.md)
     satanen: { how: 'Pelikirjassa ei ole tätä tilannetta. Paikat ja alueet ovat dian 24 tilanteesta, jossa keskitorjuja ei ehdi torjumaan.', slides: 'dia 24', research: 'Yoshida ym. (2017)' },
-    'nopea-4': { how: 'Pelikirjassa ei ole tätä tilannetta. Paikat ja alueet ovat dian 24 tilanteesta, jossa keskitorjuja ei ehdi torjumaan.', slides: 'dia 24', research: 'Yoshida ym. (2017)' },
+    'nopea-4': { how: 'Pelikirjassa ei ole tätä tilannetta. Paikat ja alueet ovat dian 24 tilanteesta, mutta keskitorjuja tulee mukaan torjuntaan laitatorjujan viereen.', slides: 'dia 24', research: 'Yoshida ym. (2017)' },
     // D15, D16: a back-row attack, derived from the jobs (slides 19–20), slide 22's block and slide 24
     'takakentta-1': { how: 'Pelikirjassa ei ole tätä tilannetta. Keskipelaaja torjuu yksin vasemmalla puolella. Nelospaikan pelaaja ei ehdi torjumaan, joten hän puolustaa irti verkosta.', slides: 'diat 19–20, 22 ja 24' },
     'takakentta-6': { how: 'Pelikirjassa ei ole tätä tilannetta. Keskipelaaja torjuu yksin keskellä.', slides: 'diat 19–20 ja 24' },
