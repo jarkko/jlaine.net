@@ -582,6 +582,30 @@ situations['hyokkays-2'].alternatives.push(alternative({
   }));
 }
 
+// ---------------------------------------------------------------------------
+// D13: the fast sets with no playbook slide, satanen (slide) and the fast set to their 4
+// (shoot). PENDING OWNER CHECK. Not drawn on any slide: derived from the jobs and the
+// rules, and from slide 24, the broken block, because a fast set to the side is
+// played so that the middle blocker cannot get there (Yoshida et al. 2017: against
+// side attacks with about 1 s from set to hit, a double block is hard to form).
+// Satanen: their middle hits from behind their setter, at their 2: our 4 blocks
+// alone, as on slide 24 top-right. The fast set to their 4: our 2 blocks alone, as
+// on slide 24 top-left. Spots and areas are the slide's own, unchanged.
+// playbook/research/quick-sets-defence.md.
+
+const PENDING_FAST = 'pending owner check (D13): derived from slide 24, not drawn on a slide';
+function fastFrom(id, base, name, opponents) {
+  const b = situations[base];
+  situations[id] = situation({
+    id, name, source: { ...b.source }, derived: true, pending: PENDING_FAST,
+    research: 'playbook/research/quick-sets-defence.md; Yoshida, Nishi, Fukuda & Endo (2017), Journal of Volleyball Sciences 19(1)',
+    attack: { ...b.attack, fast: true }, block: [...b.block], notes: [], opponents,
+    places: [1, 2, 3, 4, 5, 6].map((pl) => copiedFrom(base, pl)),
+  });
+}
+fastFrom('satanen', 'rikkonainen-2', 'Puolustuspaikat: satanen', [{ place: 3, x: 1.6, y: -1.2, attacker: true }]);
+fastFrom('nopea-4', 'rikkonainen-4', 'Puolustuspaikat: nopea passi vastustajan nelospaikalle', [{ place: 4, x: 7.9, y: -1.3, attacker: true }]);
+
 // D9 alternative C: the libero at 6 and the outside hitter at 5 (back row only).
 // Accepted as right in place by role in every version (M13); shown as its own
 // version with the playbook's spots. defence-systems.md §1c, §4 C (Forman, GMS).
