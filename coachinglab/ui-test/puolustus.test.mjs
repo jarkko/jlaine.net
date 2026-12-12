@@ -93,7 +93,8 @@ const SIT_CONTROLS = {
   'lukeva-takapassari': [null, 'Vastustajan passari', 'Takakentällä'],
   'hyokkays-4': [4, 'Torjunta', 'Ehjä'], 'rikkonainen-4': [4, 'Torjunta', 'Rikkonainen'],
   'hyokkays-2': [2, 'Torjunta', 'Ehjä'], 'rikkonainen-2': [2, 'Torjunta', 'Rikkonainen'],
-  'hyokkays-3': [3], 'takakentta-1': [1], 'takakentta-6': [6],
+  'hyokkays-3': [3], 'takakentta-1-ehja': [1, 'Torjunta', 'Ehjä'], 'takakentta-1': [1, 'Torjunta', 'Rikkonainen'],
+  'takakentta-6-ehja': [6, 'Torjunta', 'Ehjä'], 'takakentta-6': [6, 'Torjunta', 'Rikkonainen'],
   satanen: [2, 'Passi', 'Satanen'], 'nopea-4': [4, 'Passi', 'Nopea'],
 };
 const FOLLOWS_SET = (id) => !id.startsWith('lukeva');
@@ -120,7 +121,8 @@ test('M15 W3 every situation screen in "why here" says the areas are one club\'s
     await page.waitForFunction((id) => document.querySelector('.stage').dataset.situation === id, s.id);
     const note = text(await page.locator('.example-note').innerText());
     assert.match(note, /yhden seuran esimerkki, eikä yhtä parasta puolustusta ole\./, s.id);
-    assert.ok(note.includes(`LP Kangasalan pelikirja (Outi Schutskoff, 2018), dia ${s.source.slide}`), s.id);
+    if (s.derived) assert.match(note, new RegExp(`Pohja: LP Kangasalan pelikirja \\(Outi Schutskoff, 2018\\), dia[^.]*\\b${s.source.slide}\\b`), `${s.id}: ${note}`);
+    else assert.ok(note.includes(`LP Kangasalan pelikirja (Outi Schutskoff, 2018), dia ${s.source.slide}`), s.id);
   }
   assert.deepEqual(page.errors, []);
   await page.close();
@@ -282,7 +284,7 @@ test('D11 M18 where do I stand: the version comes from the coach\'s link and is 
     await next(page);
   }
   await page.close();
-  page = await open('missa/libero/?versiot=hyokkays-4-raja-auki', { seed: 4, first: [0.3] });
+  page = await open('missa/libero/?versiot=hyokkays-4-raja-auki', { seed: 4, first: [0.25] }); // 3/14: hyokkays-4
   const q = await question(page);
   assert.equal(q.version, 'hyokkays-4-raja-auki');
   await page.close();
@@ -627,7 +629,7 @@ test('the tool is named Puolustus, as the receive tool is Vastaanotto: start tit
   const pages = [];
   const walk = (d) => { for (const f of readdirSync(d, { withFileTypes: true })) { if (f.isDirectory() && f.name !== dir) walk(join(d, f.name)); else if (f.name === 'index.html') pages.push(join(d, f.name)); } };
   walk(TOOL);
-  assert.equal(pages.length, 20);
+  assert.equal(pages.length, 22);
   for (const f of pages) assert.match(readFileSync(f, 'utf8'), /<title>Puolustus<\/title>/, f);
   const page = await open('');
   assert.equal(text(await page.locator('h1').innerText()), 'Puolustus');
@@ -736,7 +738,7 @@ test('D9 M18 where do I stand: a derived version is never cited as a playbook sl
     const line = text(await page.locator('.verdict-example').innerText());
     if (q.v.derived) {
       assert.doesNotMatch(line, /Lähde: LP Kangasalan pelikirja \(Outi Schutskoff, 2018\), dia \d+\.$/, q.version);
-      assert.match(line, /Pohja: .*Lähde: /, q.version);
+      assert.match(line, /Pohja: /, q.version);
     }
     if (n < 5) await next(page);
   }
@@ -785,7 +787,7 @@ test('D13 D12 why here: satanen and the fast set to their 4 are chosen by how th
 
 test('D14 M14 why here: a blocker\'s card says what they do, torjuu, and never puolust*; a front-row defender puolustaa', async () => {
   const page = await open('miksi/');
-  for (const id of ['hyokkays-4', 'hyokkays-2', 'hyokkays-3', 'rikkonainen-4', 'satanen', 'takakentta-1']) {
+  for (const id of ['hyokkays-4', 'hyokkays-2', 'hyokkays-3', 'rikkonainen-4', 'satanen', 'takakentta-1', 'takakentta-1-ehja', 'takakentta-6-ehja']) {
     await pickSituation(page, id);
     const s = situations[id];
     for (const p of Object.values(s.places)) {
@@ -826,4 +828,30 @@ test('D14 M14 M18 where do I stand: a blocker\'s question and feedback are about
     await page.close();
   }
   assert.ok(blockers > 0, 'the runs ask a blocker');
+});
+
+// ---------- D15: a set to their 6 or 1 is blocked when the block is whole (owner, 12 Dec) ----------
+
+test('D15 W3 a set to their 6 or 1 defaults to a whole block with 3 blocking; Rikkonainen gives slide 24', async () => {
+  const page = await open('miksi/');
+  for (const n of [6, 1]) {
+    await page.getByRole('group', { name: 'Mihin vastustaja passaa?' }).getByRole('button', { name: SET[n], exact: true }).click();
+    await page.waitForFunction((v) => document.querySelector('.stage').dataset.situation === v, `takakentta-${n}-ehja`);
+    assert.equal(await page.getByRole('group', { name: 'Torjunta' }).getByRole('button', { name: 'Ehjä', exact: true }).getAttribute('aria-pressed'), 'true');
+    await reveal(page);
+    const three = situations[`takakentta-${n}-ehja`].places[3];
+    await tapCourt(page, three);
+    await page.waitForSelector('.panel .who-role');
+    const card = text((await page.locator('.panel .who, .panel .reason-rule').allInnerTexts()).join(' '));
+    assert.match(card, /torjuu/, card);
+    assert.doesNotMatch(card, /puolust/i, card);
+    await tapCourt(page, three);
+    assert.match(await page.locator('.example-note').innerText(), /Pelikirjassa ei ole tätä tilannetta/);
+    await page.getByRole('group', { name: 'Torjunta' }).getByRole('button', { name: 'Rikkonainen', exact: true }).click();
+    await page.waitForFunction((v) => document.querySelector('.stage').dataset.situation === v, `takakentta-${n}`);
+    await reveal(page);
+    assert.match(await page.locator('.example-note').innerText(), /dia 24/);
+  }
+  assert.deepEqual(page.errors, []);
+  await page.close();
 });
