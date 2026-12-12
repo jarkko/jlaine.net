@@ -88,7 +88,9 @@ const followsSet = (id) => GAME[id].set !== null;
 const gameSituation = (set, sub, pass = 'high') => SITUATION_IDS.find((id) => GAME[id].set === set && (GAME[id].pass || 'high') === pass && (GAME[id].sub === undefined || GAME[id].sub === sub))
   || SITUATION_IDS.find((id) => GAME[id].set === set);
 /** The set as the question says it (D12). */
-const setLine = (s) => (s.id === 'satanen' ? copy.stand.slideLine : s.id === 'nopea-4' ? copy.stand.fastTo : `${s.attack.backRow ? copy.stand.backAttack(s.attack.from) : copy.stand.setTo(s.attack.from)}${GAME[s.id].sub === 'broken' ? ` ${s.attack.backRow ? copy.stand.brokenBack : copy.stand.broken}` : ''}`);
+const moveQuestion = (s) => (s.id === 'satanen' ? copy.stand.moveSlide : s.id === 'nopea-4' ? copy.stand.moveFast
+  : s.attack.backRow ? copy.stand.moveBack(s.attack.from) : copy.stand.moveTo(s.attack.from, s.attack.from === 4));
+const setLine = (s) => (s.id === 'satanen' ? copy.stand.slideLine : s.id === 'nopea-4' ? copy.stand.fastTo : `${s.attack.backRow ? copy.stand.backAttack(s.attack.from) : copy.stand.setTo(s.attack.from)}${GAME[s.id].sub === 'broken' ? ` ${s.attack.backRow && s.attack.from === 6 ? copy.stand.brokenBack : copy.stand.broken}` : ''}`);
 const ease = (k) => 1 - (1 - k) ** 3;
 
 // ---------- D18: the set is the cue; the set and the defence are one motion ----------
@@ -101,7 +103,9 @@ const ease = (k) => 1 - (1 - k) ** 3;
 // slide 18 (the base) draws no opponents: their setter is where slides 19–20 draw them, at x 3.3
 const SETTER = situations['lukeva-takapassari'].opponents.find((o) => o.setter);
 const attackPoint = (v) => (v.attackPoint ? { x: v.attackPoint.x, y: v.attackPoint.y } : null);
-const handsOf = (o) => ({ x: Math.round((o.x + 0.21) * 100) / 100, y: Math.round((Math.max(-1.75, o.y) - 0.21) * 100) / 100 });
+// the set starts about 1.5 m off the net, the setter's target (Lajilinjaukset 2025; defence-tool-audit.md row 51)
+const SET_START_Y = -1.5;
+const handsOf = (o) => ({ x: Math.round((o.x + 0.21) * 100) / 100, y: SET_START_Y });
 const isFast = (id) => ['fast', 'slide'].includes(GAME[id].pass);
 /** The set's flight: its time and how high it goes. */
 const flightOf = (id) => (isFast(id) ? { kind: 'fast', ms: 520, peak: 0.9 } : { kind: 'high', ms: 1150, peak: 3.2 });
@@ -166,7 +170,11 @@ function reasonsFor(v, p) {
   const swapped = v.table !== DEFENCE_PLACE_BY_ROLE && p.row === 'back' && p.defPlace !== DEFENCE_PLACE_BY_ROLE.backRow[p.role];
   if (p.row === 'front') out.push({ text: copy.why.frontRole(p.role, p.defPlace, p.blocker) });
   else if (swapped) out.push({ text: copy.why.swapped(p.role, p.defPlace) });
-  else for (const t of ROLE_LINES.back[p.role] || []) out.push({ text: t, slide: ROLE_LINES.slide });
+  else {
+    // slide 17's own caveat goes beside every "aina" line (defence-tool-audit.md row 5)
+    for (const t of ROLE_LINES.back[p.role] || []) out.push({ text: t, slide: ROLE_LINES.slide });
+    if ((ROLE_LINES.back[p.role] || []).some((t) => /\baina\b/.test(t))) out.push({ text: ROLE_LINES.variation, slide: ROLE_LINES.slide });
+  }
   // the lines of the place: the version's own slide; version C keeps the playbook's spots (and lines);
   // A and B are derived (D9) and have no slide text of their own
   const lines = SITUATION_LINES[v.kind === 'C' ? v.alternativeTo : v.id];
@@ -288,7 +296,9 @@ function whyHere(sitId) {
   court.svg.setAttribute('tabindex', '0');
   const setSeg = seg(copy.set.caption, SETS.map((n) => (n === null ? { key: 'none', text: copy.set.none, aria: copy.set.none }
     : { key: String(n), text: String(n), aria: copy.set.to[n] })),
-  (k) => setSituation(gameSituation(k === 'none' ? null : Number(k), k === 'none' ? 'basic' : 'whole')), 'seg-set');
+  // the back-row block follows the set's tempo, as on 4 (defence-tool-audit.md row 44): a high set to
+  // their 1 meets the whole block, the fast pipe from their 6 one blocker (Yoshida et al. 2017)
+  (k) => setSituation(gameSituation(k === 'none' ? null : Number(k), k === 'none' ? 'basic' : k === '6' ? 'broken' : 'whole')), 'seg-set');
   const blockSeg = seg(copy.set.block, [{ key: 'whole', text: copy.set.whole }, { key: 'broken', text: copy.set.broken }],
     (k) => setSituation(gameSituation(GAME[sid].set, k)));
   const passSegs = {
@@ -540,7 +550,7 @@ function standRun(role) {
 
   const pips = h('ol', { class: 'pips', 'aria-label': copy.stand.question(1, RUN_LENGTH) });
   const stage = h('div', { class: 'stage stage-tap' });
-  const court = createCourt(stage, { label: copy.stand.prompt });
+  const court = createCourt(stage, { label: copy.stand.title });
   court.svg.setAttribute('tabindex', '0');
   const prompt = h('section', { class: 'panel panel-stand', 'aria-live': 'polite' });
   const note = h('div', { class: 'note-box' });
@@ -576,14 +586,15 @@ function standRun(role) {
     court.render(asking());
     note.replaceChildren(h('p', { class: 'slide-title' }, q.s.name), exampleNote(q.v));
     // D18: the set is named and the ball waits in their setter's hands; the answer plays the set
-    const askQ = h('h2', { class: 'ask-q display' }, q.from ? copy.stand.movePrompt : copy.stand.prompt);
+    const askQ = h('h2', { class: 'ask-q display' }, q.from ? moveQuestion(q.s) : copy.stand.prompt);
     const askHint = h('p', { class: 'ask-hint' }, copy.stand.tapHint);
     placeBall(court, q.v, false);
     prompt.replaceChildren(
       h('div', { class: 'ask' },
         h('div', { class: 'ask-rot' }, h('span', { class: 'ask-sit' }, shy(copy.situations[q.s.id])), h('span', { class: 'rot-sub' }, `${q.rid} · ${copy.rotationName(q.rid.slice(1))}`))),
       label() ? h('p', { class: 'ask-version' }, h('span', { class: 'muted' }, `${copy.stand.playing}: `), h('b', { 'data-version-name': '' }, label())) : '',
-      q.from ? h('p', { class: 'ask-set' }, setLine(q.s)) : '',
+      // owner 12 Dec: the moment asked about is named before the tap, as the coach view names it
+      h('p', { class: 'ask-set' }, q.from ? setLine(q.s) : copy.stand.beforeSet),
       askQ,
       h('p', { class: 'ask-you' }, h('span', { class: `you-plate role-${role}` }, copy.roleLetter[role]), copy.stand.you(shy(copy.rowRole(role, q.you.row)))),
       askHint);
@@ -617,18 +628,17 @@ function standRun(role) {
     const placeHead = r.first === 'right' ? copy.stand.place.right : r.why === 'net' ? copy.stand.place.net : copy.stand.place.wrong;
     const placeLine = r.first === 'wrong' ? (r.why === 'net' ? copy.stand.offNet : copy.stand.rightPlaceIs(r.expected))
       : r.blocker ? copy.stand.atNet : copy.stand.rightPlaceIs(r.tapped);
-    let areaV, areaHead, areaLine = '';
-    if (r.why === 'place') { areaV = 'none'; areaHead = copy.stand.area.none; areaLine = copy.stand.area.skipped; }
-    else if (r.blocker) { areaV = 'none'; areaHead = copy.stand.area.none; areaLine = copy.stand.area.blocker; }
-    else if (r.area === 'none') { areaV = 'none'; areaHead = copy.stand.area.none; areaLine = copy.stand.area.noneLine; }
-    else { areaV = r.area === 'inside' ? 'legal' : 'illegal'; areaHead = copy.stand.area[r.area]; }
+    // owner 12 Dec: the base position (before the set) asks for the spot only; the area belongs to
+    // the defence after the set, and only a defender on the right spot is judged on it
+    const areaJudged = !!q.from && r.first === 'right' && !r.blocker && (r.area === 'inside' || r.area === 'outside');
     const row = (k, v, head, line) => h('div', { class: `verdict-row v-${v}`, 'data-verdict': k, 'data-result': v },
-      h('span', { class: 'verdict-ic' }, v === 'none' ? h('span', { class: 'verdict-dash' }) : icon(v)),
+      h('span', { class: 'verdict-ic' }, icon(v)),
       h('div', { class: 'verdict-lines' }, h('h3', { class: 'verdict-head' }, head), line ? h('p', { class: 'verdict-line' }, line) : ''));
     const last = i === RUN_LENGTH - 1;
     const nextBtn = h('button', { class: 'btn btn-signal next-btn', onclick: () => { i += 1; if (i >= RUN_LENGTH) done(); else ask(true); } },
       last ? copy.stand.finish : copy.stand.next, icon('next'));
-    const verdicts = h('div', { class: 'verdicts' }, row('place', placeV, placeHead, placeLine), row('area', areaV, areaHead, areaLine));
+    const verdicts = h('div', { class: 'verdicts' }, row('place', placeV, placeHead, placeLine),
+      areaJudged ? row('area', r.area === 'inside' ? 'legal' : 'illegal', copy.stand.area[r.area], '') : '');
     prompt.replaceChildren(
       verdicts,
       h('p', { class: 'verdict-example' }, h('span', { class: 'ex-key', 'aria-hidden': 'true' }), q.v.derived && copy.derived[q.v.id] ? copy.stand.exampleLineDerived(copy.derived[q.v.id]) : copy.stand.exampleLine(q.v.source.slide)),

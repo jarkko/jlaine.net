@@ -93,7 +93,7 @@ export const DEFENCE_PLACE_BY_ROLE = {
     hakkuri: 2,
     passari: 2,
   },
-  source: { backRow: { slide: 17 }, frontRow: 'omistaja 2026-11-28' },
+  source: { backRow: { slide: 17 }, frontRow: 'Pohjois-Suomi, 6v6 pelisysteemit (2025), s. 16; omistaja 2026-11-28' },
   notes: {
     backRow: [
       'libero/keskipelaaja puolustaa aina vitospaikalla',
@@ -101,7 +101,7 @@ export const DEFENCE_PLACE_BY_ROLE = {
       'yleispelaaja puolustaa kuutospaikalla ja on sieltä valmiina hyökkäämään',
       'hakkuri ja passari pelaavat aina ykköspaikalla ja hakkuri on valmiina hyökkäämään sieltä',
     ],
-    frontRow: 'Not on the slide. Standard 5-1 blocking positions (setter/opposite right = 2, middle = 3, outside = 4), confirmed by the owner 2026-11-28.',
+    frontRow: 'Not on the slide. Standard 5-1 blocking positions (setter/opposite right = 2, middle = 3, outside = 4), confirmed by the owner 2026-11-28 and drawn in the Pohjois-Suomi district deck, 6v6 pelisysteemit (2025) p. 16 (defence-tool-audit.md row 4).',
   },
 };
 
@@ -362,7 +362,9 @@ export const situations = {
         '"viitos- ja ykköspaikka puolustaa viistolyönnit". Red 5, mid court left.'),
       at(1, 7.91, 3.91, ellipse(6.76, 5.00, 2.35, 2.73, 0, 'blue ellipse'),
         '"viitos- ja ykköspaikka puolustaa viistolyönnit". Red 1, mid court right.'),
-      at(6, 4.59, 7.89, ellipse(4.51, 7.30, 4.46, 1.73, 0, 'blue ellipse'),
+      // the example spot at about 6.5 m (defence-tool-audit.md row 35: FIVB Top Volley p. 22, 6 moves
+      // forward against the quick; Yoshida et al. 2017, middle-back 6.54 m); the slide drew 7.89
+      at(6, 4.59, 6.5, ellipse(4.51, 7.30, 4.46, 1.73, 0, 'blue ellipse'),
         '"kuutospaikka hakee torjunnan kosketukset". Arrows drawn from 6 both ways along the end line.'),
     ],
     alternatives: [],
@@ -599,12 +601,13 @@ situations['hyokkays-2'].alternatives.push(alternative({
 // playbook/research/quick-sets-defence.md.
 
 // The middle's rule (owner, 12 Dec: "in general the mb blocks if they can, only if not they drop
-// off"; owner + research pending): 3 is in the block in every situation, except where the
+// off"; research: playbook/research/middle-blocker-block-or-release.md): 3 is in the block in every situation, except where the
 // middle can't make it. That is slide 24's broken block as drawn (rikkonainen-4, -2: "Keskitorjuja
-// hakee pienet kun ei ehdi torjumaan"), marked `cantMakeIt` there; the fast set to 4 keeps slide 24's
-// drop-off spot only as data (`cantMakeIt` on
-// its 3), never as the answer. Satanen is held for research (below).
+// hakee pienet kun ei ehdi torjumaan") and the broken block against their 1, marked `cantMakeIt`;
+// the fast sets keep slide 24's drop-off spot only as data (`cantMakeIt` on their 3), never as
+// the answer. Close or release: a middle who can't seal the seam leaves the net.
 for (const id of ['rikkonainen-4', 'rikkonainen-2']) situations[id].places[3].cantMakeIt = true;
+// takakentta-1 (below) marks its own 3
 const PENDING_FAST = 'pending owner check (D13) and research (D19): derived from slide 24, not drawn on a slide';
 // The middle never gives up the net (owner, 12 Dec: "I would challenge this notion that the mb
 // drops off the net on a fast set to four"; "there can be an ok double block for a faster outside
@@ -612,6 +615,7 @@ const PENDING_FAST = 'pending owner check (D13) and research (D19): derived from
 // to shoulder with the outside blocker on the ball (D17, D19). Slide 24 stays the base for
 // everyone else. Research pending.
 const MIDDLE_BLOCKS = 'Derived: 3 stays at the net and blocks with the outside blocker, shoulder to shoulder in front of the attack point (D17, D19; owner 12 Dec: "there can be an ok double block for a faster outside attack"). Not slide 24\'s 3, who takes the short balls. Research pending.';
+const FREE_FAST_Y = 1.7, FREE_BACK_ROW_Y = 1.5;
 function fastFrom(id, base, name, opponents, middleBlocks) {
   const b = situations[base];
   situations[id] = situation({
@@ -623,11 +627,14 @@ function fastFrom(id, base, name, opponents, middleBlocks) {
       : copiedFrom(base, pl))),
   });
 }
-// Satanen keeps slide 24's block (our 4 alone) while the research is pending (owner, 12 Dec: our 4
-// blocks the slide alone almost always; the middle joins only on a very long slide).
-fastFrom('satanen', 'rikkonainen-2', 'Puolustuspaikat: satanen', [{ place: 3, x: 1.6, y: -1.2, attacker: true }], false);
-situations.satanen.places[3].middleRule = 'research pending: our 4 blocks the slide alone almost always (owner, 12 Dec)';
+// D13, D19: on the slide our 4 blocks on the ball and 3 closes inside (playbook/research/
+// middle-blocker-block-or-release.md §4: Afonso, Mesquita & Marcelino 2008; Team Alberta 15U–18U).
+fastFrom('satanen', 'rikkonainen-2', 'Puolustuspaikat: satanen', [{ place: 3, x: 1.6, y: -1.2, attacker: true }], true);
 fastFrom('nopea-4', 'rikkonainen-4', 'Puolustuspaikat: nopea passi vastustajan nelospaikalle', [{ place: 4, x: 7.9, y: -1.3, attacker: true }], true);
+// The free front player on a fast set has no time to drop far: example spot 1.7 m off the net, in
+// slide 24's area (defence-tool-audit.md row 40: Yoshida et al. 2017, 1.72 m; USAV VSS, ~1.5 m).
+// Derived.
+for (const v of [situations['nopea-4']]) Object.assign(v.places[4], { y: FREE_FAST_Y, sketch: { x: v.places[4].x, y: v.places[4].y }, derived: 'defence-tool-audit.md row 40' });
 
 // D15, D16: a back-row attack from their 6 or 1. PENDING OWNER CHECK. The middle always
 // blocks it: it is a high set from behind 3 m (owner 12 Dec: "How would middle block ever
@@ -664,9 +671,12 @@ function backRow(id, from, block, own) {
   const three6 = at(3, s24six.x, s23[3].y, null, `Derived: blocks at the net in the centre: x from slide 24, net distance from slide 23's block. ${SLIDES_19_20}`);
   const three1 = at(3, s22[3].x, s22[3].y, null, `Derived: blocks shifted toward our left, at slide 22's 3. ${SLIDES_19_20}`);
   const gap = s22[3].x - s22[4].x;
-  backRow('takakentta-1', 1, [3], {
-    3: three1,
-    4: at(4, free4.x, free4.y, free4.area, 'Derived: did not make the block; off the net for short balls, as the free front player on slide 24 ("Vapaa verkkopelaaja aina irti puolustamaan").'),
+  // D16 amended, D19 (owner 12 Dec: "the OH and MB are mixed up"): against their 1 our 4 is already
+  // on that side and blocks alone on the ball; 3 is the one who can't make it and drops off for
+  // the short balls, at the spot of slide 24's free front player. Research pending.
+  backRow('takakentta-1', 1, [4], {
+    4: at(4, three1.x, three1.y, null, 'Derived: blocks alone on the ball; the outside is already on that side (D16 amended, D19; owner 12 Dec: "the OH and MB are mixed up as well"). Research pending.'),
+    3: at(3, free4.x, free4.y, free4.area, 'Derived: the middle can\'t make it (D19) and plays off the net for short balls, at slide 24\'s free front player\'s spot ("Vapaa verkkopelaaja aina irti puolustamaan"). Research pending.', { cantMakeIt: true }),
   });
   backRow('takakentta-6', 6, [3], { 3: three6 });
   backRow('takakentta-1-ehja', 1, [4, 3], {
@@ -677,6 +687,15 @@ function backRow(id, from, block, own) {
     3: three6,
     4: at(4, three6.x - gap, s22[4].y, null, 'Derived: blocks beside 3 at slide 22\'s two-player spacing. Slides 19–20: 4 helps on the attack from 6 ("avustaa … 6-paikan hyökkäyksessä").'),
   });
+  // Against a back-row attack the front players who don't block take the short balls about 1.5 m
+  // off the net, in slide 24's areas (defence-tool-audit.md row 47: Yoshida et al. 2017, the front
+  // players within 1 m at the hit on the pipe). Derived.
+  for (const id of ['takakentta-1', 'takakentta-6', 'takakentta-1-ehja', 'takakentta-6-ehja']) {
+    for (const p of Object.values(situations[id].places)) {
+      if (p.place > 4 || p.place === 1 || p.blocker) continue;
+      Object.assign(p, { sketch: { x: p.x, y: p.y }, y: FREE_BACK_ROW_Y, derived: 'defence-tool-audit.md row 47' });
+    }
+  }
 }
 
 // D9 alternative C: the libero at 6 and the outside hitter at 5 (back row only).
@@ -714,12 +733,16 @@ export function versionsOf(s) {
 // front of it, 2 m from the net, at the attacker's x. One source: the ball flies here, the
 // block lines up on it (below) and the attacker is drawn on its x (the sketch x stays in
 // `sketch`). y < 0 is their side.
-export const ATTACK_POINT_RULE = { sidelineIn: 1, frontOffNet: 0.7, fastOffNet: 0.6, backRowOffNet: 2 };
+export const ATTACK_POINT_RULE = {
+  // the slide is hit about 1 m from the sideline (Lajilinjaukset 2025, 100 hyökkääminen;
+  // defence-tool-audit.md row 41)
+  slideSidelineIn: 1, sidelineIn: 1, frontOffNet: 0.7, fastOffNet: 0.6, backRowOffNet: 2 };
 function attackPointOf(s) {
   const att = (s.opponents || []).find((o) => o.attacker);
   if (!att || !s.attack) return null;
   const R = ATTACK_POINT_RULE, x = att.sketch ? att.sketch.x : att.x;
   if (s.attack.backRow) return { x, y: -R.backRowOffNet, derived: 'back-row attack: hit in front of the 3 m line, at the attacker\'s x' };
+  if (s.id === 'satanen') return { x: R.slideSidelineIn, y: -R.fastOffNet, derived: 'the slide: hit about 1 m from the sideline (Lajilinjaukset 2025)' };
   if (s.attack.fast || s.attack.from === 3) return { x, y: -R.fastOffNet, derived: 'fast or middle attack: at the attacker\'s x, close to the net' };
   return { x: s.attack.from === 4 ? 9 - R.sidelineIn : R.sidelineIn, y: -R.frontOffNet, derived: 'outside set: hit 1 m inside the sideline, inside the antenna' };
 }
@@ -744,7 +767,7 @@ const BLOCK_CALL = {
   'hyokkays-4': 'closed', 'hyokkays-4-perimetri': 'closed', 'hyokkays-4-raja-auki': 'open',
   'hyokkays-2': 'open', 'hyokkays-2-raja-kiinni': 'closed',
   'takakentta-1-ehja': 'closed', 'takakentta-6-ehja': 'centre',
-  'nopea-4': 'closed',
+  'nopea-4': 'closed', satanen: 'closed',
 };
 const RADIUS = BLOCK_Y;
 const clampX = (x) => Math.min(9 - RADIUS, Math.max(RADIUS, x));
@@ -763,7 +786,9 @@ function lineUp(v) {
     if (call === 'centre') { xs.set(left, att.x - RADIUS); xs.set(right, att.x + RADIUS); } else {
       const inward = att.x < 4.5 ? 1 : -1;
       const [outside, inside] = inward > 0 ? [left, right] : [right, left];
-      const out = clampX(call === 'closed' ? att.x : att.x + inward * RADIUS);
+      // line closed: the inside hand on the ball, so the body sits one disc radius outside it;
+      // line open: the outside hand on the ball, one radius inside (USAV VSS; defence-tool-audit.md row 17)
+      const out = clampX(att.x + (call === 'closed' ? -inward : inward) * RADIUS);
       xs.set(outside, out);
       xs.set(inside, out + inward * 2 * RADIUS);
     }
