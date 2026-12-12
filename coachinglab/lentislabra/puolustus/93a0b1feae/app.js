@@ -90,6 +90,47 @@ const gameSituation = (set, sub, pass = 'high') => SITUATION_IDS.find((id) => GA
 /** The set as the question says it (D12). */
 const setLine = (s) => (s.id === 'satanen' ? copy.stand.slideLine : s.id === 'nopea-4' ? copy.stand.fastTo : `${s.attack.backRow ? copy.stand.backAttack(s.attack.from) : copy.stand.setTo(s.attack.from)}${GAME[s.id].sub === 'broken' ? ` ${s.attack.backRow ? copy.stand.brokenBack : copy.stand.broken}` : ''}`);
 const ease = (k) => 1 - (1 - k) ** 3;
+
+// ---------- D18: the set is the cue: the ball flies from their setter to the attack point ----------
+// The attack point is the attacker's x, where the block lines up (D17), above the net, or near the
+// 3 m line for a back-row attack (drawn at the top of the opponent strip). A fast set (the fast set
+// to 4, satanen) flies flatter and quicker than a high one.
+// slide 18 (the base) draws no opponents: their setter is where slides 19–20 draw them, at x 3.3
+const SETTER = situations['lukeva-takapassari'].opponents.find((o) => o.setter);
+const ATTACK_Y = { front: -0.55, back: -1.55 };
+const attackPoint = (v) => {
+  const a = (v.opponents || []).find((o) => o.attacker);
+  return a ? { x: a.x, y: v.attack && v.attack.backRow ? ATTACK_Y.back : ATTACK_Y.front } : null;
+};
+const handsOf = (o) => ({ x: Math.round((o.x + 0.21) * 100) / 100, y: Math.round((Math.max(-1.75, o.y) - 0.21) * 100) / 100 });
+const isFast = (id) => ['fast', 'slide'].includes(GAME[id].pass);
+/** The ball at rest: at the attack point after a set, else in their setter's hands. */
+function placeBall(court, v) {
+  const to = attackPoint(v);
+  if (to) court.ball(to, { at: 'attack', x: to.x, y: to.y });
+  else { const at = handsOf((v.opponents || []).find((o) => o.setter) || SETTER); court.ball(at, { at: 'setter', x: at.x, y: at.y }); }
+}
+/** The set: from their setter (the base, D12) to the attack point. Reduced motion: it is there at once. Returns a cancel. */
+function flyBall(court, stage, v, id, done = () => {}) {
+  const to = attackPoint(v);
+  if (!to) { placeBall(court, v); done(); return () => {}; }
+  const fast = isFast(id), ms = fast ? 520 : 1150, peak = fast ? 0.9 : 3.2;
+  const data = { at: 'attack', x: to.x, y: to.y, ms };
+  if (reduce.matches) { delete stage.dataset.flight; court.ball(to, data); done(); return () => {}; }
+  const from = handsOf(SETTER);
+  stage.dataset.flight = fast ? 'fast' : 'high';
+  let live = true;
+  const t0 = performance.now();
+  const step = (now) => {
+    if (!live) return;
+    const k = Math.min(1, (now - t0) / ms);
+    if (k < 1) { court.ball({ x: from.x + (to.x - from.x) * k, y: from.y + (to.y - from.y) * k, h: 4 * peak * k * (1 - k) }, data); requestAnimationFrame(step); return; }
+    live = false; court.ball(to, data); delete stage.dataset.flight; done();
+  };
+  court.ball(from, data);
+  requestAnimationFrame(step);
+  return () => { if (live) { live = false; delete stage.dataset.flight; } };
+}
 /** A short tween (D11, D12); with reduced motion it jumps. Returns a cancel that stops it without `done`. */
 function tween(ms, frame, done) {
   if (reduce.matches) { frame(1); done(); return () => {}; }
@@ -277,9 +318,14 @@ function whyHere(sitId) {
     phase = followsSet(sid) ? 'predict' : 'shown'; revealed = new Set();
   }
   // a new situation keeps the rotation and the selected player (same role, same row)
+  let cancelFlight = () => {};
+  const flying = () => 'flight' in stage.dataset;
   function setSituation(id) {
     if (!id || id === sid) return;
+    cancelFlight(); cancelFlight = () => {};
     sid = id; resetMoves(); remember(); keepSelection(); draw();
+    // D18: the set comes first; the prediction waits for the ball to land
+    if (followsSet(sid)) cancelFlight = flyBall(court, stage, version(), sid);
   }
   // a new rotation keeps the phase: a move already shown is not asked again
   function setRotation(i) {
@@ -331,6 +377,7 @@ function whyHere(sitId) {
   }
   /** D12: show the move of these players from their base spots. */
   function revealMove(ids) {
+    if (flying()) return;
     const base = baseOf(), from = new Map();
     // one set of outlines: the base spots of the move (a switch's outlines go)
     ghosts = ghosts.filter((g) => g.base);
@@ -374,6 +421,7 @@ function whyHere(sitId) {
     Object.assign(stage.dataset, { situation: sid, version: v.id, rotation: rid(), phase, libero: team.libero6 ? '6' : '5' });
     if (followsSet(sid)) stage.dataset.from = BASE_ID; else delete stage.dataset.from;
     court.render({ players: ps, selectedId, areas: phase === 'predict' ? 'none' : 'all', opponents: opponentsOf(v), ghosts, predictions: [...predictions.values()] });
+    if (!flying()) placeBall(court, v);
     const when = compared && whenFor(v);
     note.replaceChildren(h('p', { class: 'slide-title' }, s.name), exampleNote(v),
       when ? h('p', { class: 'when-line' }, when.text, ' ', h('span', { class: 'muted' }, `(${when.src})`)) : '');
@@ -405,7 +453,7 @@ function whyHere(sitId) {
     return h('div', { class: 'minimap', 'aria-hidden': 'true' }, [4, 3, 2, 5, 6, 1].map((pl) => h('span', { class: `mm role-${at[pl].role}` }, h('b', {}, copy.roleLetter[at[pl].role]), h('i', {}, String(pl)))));
   }
   court.svg.addEventListener('pointerdown', (e) => {
-    if (anim) return;
+    if (anim || flying()) return;
     const p = court.hit(e.clientX, e.clientY, drawn());
     if (p) { e.preventDefault(); select_(p); return; }
     // D12: the coach's prediction for the selected player, then that player's move
@@ -428,6 +476,7 @@ function whyHere(sitId) {
   });
   resetMoves();
   draw();
+  if (followsSet(sid)) cancelFlight = flyBall(court, stage, version(), sid);
 }
 
 // ---------- Where do I defend (player) ----------
@@ -504,29 +553,39 @@ function standRun(role) {
   };
   const keyboardOn = () => court.svg.matches(':focus-visible');
   let cancelMove = () => {};
+  let cancelFlight = () => {};
+  const flying = () => 'flight' in stage.dataset;
   function ask(focus) {
-    cancelMove(); cancelMove = () => {};
+    cancelMove(); cancelMove = () => {}; cancelFlight(); cancelFlight = () => {};
     q = queue[i]; answered = false; crosshair = { ...CROSSHAIR };
     delete stage.dataset.answered;
     Object.assign(stage.dataset, { situation: q.s.id, version: q.v.id, rotation: q.rid, role, row: q.you.row, libero: team.libero6 ? '6' : '5' });
     if (q.from) stage.dataset.from = BASE_ID; else delete stage.dataset.from;
     court.render(asking());
     note.replaceChildren(h('p', { class: 'slide-title' }, q.s.name), exampleNote(q.v));
+    // D18: after a set, the ball lands first; then the question asks the move
+    const askQ = h('h2', { class: 'ask-q display' }, q.from ? copy.stand.movePrompt : copy.stand.prompt);
+    const askHint = h('p', { class: 'ask-hint' }, copy.stand.tapHint);
+    if (q.from) {
+      // the space is kept, so nothing below jumps when the question appears
+      askQ.classList.add('is-waiting'); askHint.classList.add('is-waiting');
+      cancelFlight = flyBall(court, stage, q.v, q.s.id, () => { askQ.classList.remove('is-waiting'); askHint.classList.remove('is-waiting'); });
+    } else placeBall(court, q.v);
     prompt.replaceChildren(
       h('div', { class: 'ask' },
         h('div', { class: 'ask-rot' }, h('span', { class: 'ask-sit' }, shy(copy.situations[q.s.id])), h('span', { class: 'rot-sub' }, `${q.rid} · ${copy.rotationName(q.rid.slice(1))}`))),
       label() ? h('p', { class: 'ask-version' }, h('span', { class: 'muted' }, `${copy.stand.playing}: `), h('b', { 'data-version-name': '' }, label())) : '',
       q.from ? h('p', { class: 'ask-set' }, setLine(q.s)) : '',
-      h('h2', { class: 'ask-q display' }, q.from ? copy.stand.movePrompt : copy.stand.prompt),
+      askQ,
       h('p', { class: 'ask-you' }, h('span', { class: `you-plate role-${role}` }, copy.roleLetter[role]), copy.stand.you(shy(copy.rowRole(role, q.you.row)))),
-      h('p', { class: 'ask-hint' }, copy.stand.tapHint));
+      askHint);
     drawPips();
     stage.classList.add('is-asking');
     // after "Seuraava" the focused button is gone: focus moves to the new question's court
     if (focus) { court.svg.focus({ preventScroll: true }); stage.scrollIntoView({ block: 'nearest' }); if (keyboardOn()) drawCrosshair(); }
   }
   function answer(tap) {
-    if (answered) return;
+    if (answered || flying()) return;
     answered = true;
     const r = judgeDefence(q.v, { role, row: q.you.row }, tap, { blockerMaxY: BLOCKER_MAX_Y, strict: true });
     const ok = r.first === 'right' && r.area !== 'outside';
@@ -573,7 +632,7 @@ function standRun(role) {
     });
   }
   court.svg.addEventListener('pointerdown', (e) => {
-    if (answered) return;
+    if (answered || flying()) return;
     const pt = court.toCourt(e.clientX, e.clientY);
     if (pt.x < 0 || pt.x > 9 || pt.y < 0 || pt.y > 9) { shake(stage); return; }
     e.preventDefault();

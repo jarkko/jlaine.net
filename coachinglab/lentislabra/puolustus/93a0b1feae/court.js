@@ -79,13 +79,29 @@ export function createCourt(host, { label } = {}) {
   const guides = el('g', { class: 'c-guides' }, svg);
   const plates = el('g', { class: 'c-plates' }, svg);
   const marks = el('g', { class: 'c-marks' }, svg);
+  // D18: the ball (a Mikasa V200W), in a layer of its own that render() leaves alone, so the set
+  // can fly while the players stay drawn. A shadow on the floor, the ball lifted by its height.
+  const BALL_D = 0.5;
+  const ballG = el('g', { class: 'c-ball', 'aria-hidden': 'true', visibility: 'hidden' }, svg);
+  const shadow = el('ellipse', { rx: 0.2, ry: 0.1, class: 'ball-shadow' }, ballG);
+  const ballImg = el('image', { href: new URL('./img/mikasa-v200w-96.webp', import.meta.url).href, width: BALL_D, height: BALL_D, class: 'ball-img' }, ballG);
+  /** Draw the ball over the floor point (x, y), `h` metres up (0 = at the hands / the contact point). */
+  function ball({ x, y, h = 0 }, data = {}) {
+    ballG.removeAttribute('visibility');
+    ballG.setAttribute('transform', `translate(${x} ${y})`);
+    // the strip above the net is 2 m deep: height shows mostly as size, the lift stays inside it
+    const k = 1 + h * 0.2, d = BALL_D * k;
+    ballImg.setAttribute('width', d); ballImg.setAttribute('height', d);
+    ballImg.setAttribute('x', -d / 2); ballImg.setAttribute('y', -d / 2 - h * 0.18);
+    shadow.setAttribute('opacity', h > 0 ? Math.max(0.15, 0.45 - h * 0.08) : 0);
+    for (const [key, v] of Object.entries(data)) ballG.dataset[key] = v;
+  }
 
   function render(s) {
     for (const g of [areas, guides, plates, marks]) g.replaceChildren();
     for (const o of s.opponents || []) {
       const og = el('g', { class: `opp${o.attacker ? ' opp-attacker' : ''}${o.setter ? ' opp-setter' : ''}`, transform: `translate(${o.x} ${Math.max(OPP_MIN_Y, o.y)})` }, guides);
       el('circle', { r: R * 0.8, class: 'opp-bg' }, og);
-      if (o.attacker || o.setter) el('circle', { cx: R * 0.62, cy: -R * 0.62, r: 0.16, class: 'opp-ball' }, og);
     }
     const shown = s.players.filter((p) => p.id !== s.hiddenId);
     for (const p of shown) {
@@ -121,5 +137,5 @@ export function createCourt(host, { label } = {}) {
     }
     return best && best.p;
   }
-  return { svg, host, render, hit, toCourt: (x, y) => clientToSvg(svg, x, y) };
+  return { svg, host, render, hit, ball, toCourt: (x, y) => clientToSvg(svg, x, y) };
 }
