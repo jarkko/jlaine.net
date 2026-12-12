@@ -237,5 +237,22 @@ test('D15 a back-row attack from their 6 or 1 is blocked by 3 when the block is 
   assert.ok(one.x < 4.5);
   // against their 6 the middle blocks where slide 24 draws 3, at the net in the centre (slides 19–20: 3 vastaa 6-paikan hyökkäyksestä)
   const six = situations['takakentta-6-ehja'].places[3], b6 = situations['takakentta-6'].places[3];
-  assert.deepEqual([six.x, six.y], [b6.x, b6.y]);
+  assert.equal(six.x, b6.x);
+  assert.equal(six.y, situations['hyokkays-3'].places[3].y);
+});
+
+test('D15 every blocker against an attack stands as close to the net as the blocks drawn on slides 21–24, not just within BLOCKER_MAX_Y', () => {
+  // the drawn blocks: the playbook's own situations with an attack (slides 21–24), not derived
+  const drawn = Object.values(situations).filter((s) => s.attack && !s.derived)
+    .flatMap((s) => Object.values(s.places).filter((p) => p.blocker).map((p) => p.y));
+  const lo = Math.min(...drawn), hi = Math.max(...drawn);
+  assert.ok(hi <= 1.1, `drawn blocks ${lo}–${hi}`);
+  // every version of every situation with an attack: playbook, alternatives, derived
+  for (const s of Object.values(situations).filter((x) => x.attack)) {
+    for (const v of [s, ...s.alternatives]) {
+      for (const p of Object.values(v.places).filter((q) => q.blocker)) {
+        assert.ok(p.y >= lo && p.y <= hi, `${v.id} ${p.place} at y ${p.y}, drawn blocks ${lo}–${hi}`);
+      }
+    }
+  }
 });

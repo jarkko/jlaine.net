@@ -628,9 +628,11 @@ function backBlocked(from, three) {
   });
 }
 {
-  const s24 = situations['takakentta-6'].places[3], s22 = situations['hyokkays-2'].places[3];
+  const s24 = situations['takakentta-6'].places[3], s22 = situations['hyokkays-2'].places[3], s23 = situations['hyokkays-3'].places[3];
   backBlocked(1, at(3, s22.x, s22.y, null, `Derived: blocks shifted toward our left, at slide 22's 3 (beside 4). ${SLIDES_19_20}`));
-  backBlocked(6, at(3, s24.x, s24.y, null, `Derived: blocks at slide 24's drawn spot (at the net, centre). ${SLIDES_19_20}`));
+  // slide 24 draws 3 off the net (y 1.2: owner 12 Dec, "quite far from the net here, so it doesn't look like
+  // blocking to me"); the block is at slide 23's block distance from the net, centred where slide 24 draws 3
+  backBlocked(6, at(3, s24.x, s23.y, null, `Derived: blocks at the net in the centre: x from slide 24, net distance from slide 23's block. ${SLIDES_19_20}`));
 }
 
 // D9 alternative C: the libero at 6 and the outside hitter at 5 (back row only).

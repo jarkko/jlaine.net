@@ -64,7 +64,8 @@ block itself.
 What the tool does: for a set to 6 or 1 the "Torjunta" choice is Ehjä
 (default) or Rikkonainen (slide 24 as drawn). Ehjä is derived from the jobs:
 
-- their 6: 3 blocks at slide 24's drawn spot (already at the net, centre);
+- their 6: 3 blocks at the net in the centre: x where slide 24 draws 3,
+  net distance from slide 23's block (slide 24's 3 is off the net);
 - their 1 (our left): 3 blocks shifted toward our left, at slide 22's 3 spot,
   beside 4;
 - everyone else keeps slide 24's spot, area and job (front players take the
