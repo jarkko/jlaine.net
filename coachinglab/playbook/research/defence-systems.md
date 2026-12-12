@@ -258,6 +258,13 @@ No clear contradiction. Cautions:
 - **Slide 24, back-row attacks with no block:** the slide is about a broken block
   (owner, 2026-11-28). Slides 19–20 give 3 the block on the 6-paikan hyökkäys, so
   the playbook does block the pipe when it can. Consistent.
+- **Slide 24's back-row diagrams are not a no-block case (owner, 12 Dec 2026).**
+  The owner rejects them as drawn: "How would middle block ever drop to defend in
+  a pipe attack like this?" and "rikkonainen torjunta doesn't mean non-existent".
+  The owner reads them as a broken block in which the middle still blocks: one
+  blocker instead of two, as on slide 24's top diagrams. The tool never shows the
+  no-block picture; it uses its back-row and front-row spots as the base of the
+  derived versions (model.md D16).
 
 ## Not found, open
 

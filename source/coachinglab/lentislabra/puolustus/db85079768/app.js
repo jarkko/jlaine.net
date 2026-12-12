@@ -88,7 +88,7 @@ const followsSet = (id) => GAME[id].set !== null;
 const gameSituation = (set, sub, pass = 'high') => SITUATION_IDS.find((id) => GAME[id].set === set && (GAME[id].pass || 'high') === pass && (GAME[id].sub === undefined || GAME[id].sub === sub))
   || SITUATION_IDS.find((id) => GAME[id].set === set);
 /** The set as the question says it (D12). */
-const setLine = (s) => (s.id === 'satanen' ? copy.stand.slideLine : s.id === 'nopea-4' ? copy.stand.fastTo : `${s.attack.backRow ? copy.stand.backAttack(s.attack.from) : copy.stand.setTo(s.attack.from)}${GAME[s.id].sub === 'broken' ? ` ${copy.stand.broken}` : ''}`);
+const setLine = (s) => (s.id === 'satanen' ? copy.stand.slideLine : s.id === 'nopea-4' ? copy.stand.fastTo : `${s.attack.backRow ? copy.stand.backAttack(s.attack.from) : copy.stand.setTo(s.attack.from)}${GAME[s.id].sub === 'broken' ? ` ${s.attack.backRow ? copy.stand.brokenBack : copy.stand.broken}` : ''}`);
 const ease = (k) => 1 - (1 - k) ** 3;
 /** A short tween (D11, D12); with reduced motion it jumps. Returns a cancel that stops it without `done`. */
 function tween(ms, frame, done) {

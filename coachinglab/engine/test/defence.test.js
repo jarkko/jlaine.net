@@ -183,7 +183,7 @@ test('M14 a blocker is judged at the net or not and gets no area verdict', () =>
   assert.equal(at.first, 'right');
   assert.equal(at.atNet, true);
   assert.equal(at.area, null);
-  const off = judgeDefence(v, { role: 'keskipelaaja', row: 'front' }, { x: 6.6, y: 2.2 }, opts);
+  const off = judgeDefence(v, { role: 'keskipelaaja', row: 'front' }, { x: spot(v, 3).x, y: 1.8 }, opts);
   assert.equal(off.tapped, 3);
   assert.equal(off.first, 'wrong');
   assert.equal(off.why, 'net');
@@ -204,10 +204,11 @@ test('M14 M1 a tap anywhere on a blocker\'s disc drawn at the net is at the net;
       assert.equal(edge.atNet, true);
       const below = judgeDefence(v, who, { x: p.x, y: Math.max(BLOCKER_MAX_Y, p.y + R) + 0.1 }, { ...opts, strict: true });
       assert.equal(below.why, 'net', `${v.id} ${p.place} below`);
-      if (p.y + R > BLOCKER_MAX_Y) deep += 1;
+      // D17: the disc touches the net, so the whole disc is inside the band
+      if (p.y + R <= BLOCKER_MAX_Y) deep += 1;
     }
   }
-  assert.ok(deep > 0, 'some blocker disc reaches below the band');
+  assert.ok(deep > 0);
 });
 
 test('M14 at the net is not blocking: slide 23 red 4 is at the net and a defender with an area', () => {
@@ -273,8 +274,10 @@ test('D9 A is the mirror of the other side\'s slide; B keeps slide 21\'s block a
     const alt = versions.find((v) => v.id === altId);
     for (const p of Object.values(situations[fromId].places)) {
       const q = alt.places[mirror[p.place]];
-      assert.equal(q.x, Math.round((9 - p.x) * 10) / 10, `${altId} ${p.place}`);
-      assert.equal(q.y, p.y, `${altId} ${p.place}`);
+      // D17: a blocker is lined up on the attacker; its slide sketch is what is mirrored
+      const [pp, qq] = p.blocker ? [p.sketch, q.sketch] : [p, q];
+      assert.equal(qq.x, Math.round((9 - pp.x) * 10) / 10, `${altId} ${p.place}`);
+      assert.equal(qq.y, pp.y, `${altId} ${p.place}`);
       assert.equal(q.blocker, p.blocker, `${altId} ${p.place}`);
     }
   }
