@@ -13,7 +13,7 @@ import { fileURLToPath } from 'node:url';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '../../source/coachinglab/lentislabra/puolustus');
 const BASE = '/coachinglab/lentislabra/puolustus/';
-const situations = ['lukeva-perus', 'lukeva-etupassari', 'lukeva-takapassari', 'hyokkays-4', 'hyokkays-2', 'hyokkays-3', 'rikkonainen-4', 'rikkonainen-2', 'takakentta-1', 'takakentta-6', 'satanen', 'nopea-4'];
+const situations = ['lukeva-perus', 'lukeva-etupassari', 'lukeva-takapassari', 'hyokkays-4', 'hyokkays-2', 'hyokkays-3', 'rikkonainen-4', 'rikkonainen-2', 'takakentta-1', 'takakentta-6', 'satanen', 'nopea-4', 'takakentta-1-ehja', 'takakentta-6-ehja'];
 const roles = ['passari', 'hakkuri', 'keskipelaaja', 'yleispelaaja', 'libero'];
 const ROUTES = ['', 'miksi', ...situations.map((s) => `miksi/${s}`), 'missa', ...roles.map((r) => `missa/${r}`)];
 

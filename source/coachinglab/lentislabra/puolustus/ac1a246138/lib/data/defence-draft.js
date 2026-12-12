@@ -606,6 +606,35 @@ function fastFrom(id, base, name, opponents) {
 fastFrom('satanen', 'rikkonainen-2', 'Puolustuspaikat: satanen', [{ place: 3, x: 1.6, y: -1.2, attacker: true }]);
 fastFrom('nopea-4', 'rikkonainen-4', 'Puolustuspaikat: nopea passi vastustajan nelospaikalle', [{ place: 4, x: 7.9, y: -1.3, attacker: true }]);
 
+// D15: a back-row attack from their 6 or 1 with a whole block. PENDING OWNER CHECK.
+// Slide 24's bottom diagrams are the broken block (owner 2026-11-28: "the whole theme of
+// this slide is a broken block"); slides 19–20 block the back-row attack when they can
+// ("3-paikan pelaaja vastaa keskihyökkäyksestä ja 6-paikan hyökkäyksestä"; "4-paikan pelaaja
+// on valmiina … mahdollisessa kolmen metrin hyökkäyksessä 6- ja 1-paikoilta"). No slide
+// draws it, so it is derived from the jobs: 3 blocks (no area); everyone else keeps slide
+// 24's job and spot (the front players take the short balls, the back row in line).
+// Against their 6, 3 blocks where slide 24 draws them, at the net in the centre. Against
+// their 1 (our left), 3 blocks shifted toward our left, at slide 22's 3 (beside 4).
+// Owner 12 Dec: "middle blocker not blocking at all here?"
+const PENDING_BACK = 'pending owner check (D15): derived from slide 24 and slides 19–20, not drawn on a slide';
+const SLIDES_19_20 = 'Slides 19–20: "3-paikan pelaaja vastaa keskihyökkäyksestä ja 6-paikan hyökkäyksestä"; "on valmiina kolmen metrin hyökkäykseen".';
+function backBlocked(from, three) {
+  const b = situations[`takakentta-${from}`];
+  const id = `takakentta-${from}-ehja`;
+  situations[id] = situation({
+    id, name: `Puolustuspaikat: hyökkäys vastustajan ${from}-paikalta`, source: { ...b.source }, derived: true, pending: PENDING_BACK,
+    attack: { ...b.attack }, block: [3], notes: [], opponents: b.opponents.map((o) => ({ ...o })),
+    places: [1, 2, 3, 4, 5, 6].map((pl) => (pl === 3 ? three : copiedFrom(`takakentta-${from}`, pl))),
+  });
+}
+{
+  const s24 = situations['takakentta-6'].places[3], s22 = situations['hyokkays-2'].places[3], s23 = situations['hyokkays-3'].places[3];
+  backBlocked(1, at(3, s22.x, s22.y, null, `Derived: blocks shifted toward our left, at slide 22's 3 (beside 4). ${SLIDES_19_20}`));
+  // slide 24 draws 3 off the net (y 1.2: owner 12 Dec, "quite far from the net here, so it doesn't look like
+  // blocking to me"); the block is at slide 23's block distance from the net, centred where slide 24 draws 3
+  backBlocked(6, at(3, s24.x, s23.y, null, `Derived: blocks at the net in the centre: x from slide 24, net distance from slide 23's block. ${SLIDES_19_20}`));
+}
+
 // D9 alternative C: the libero at 6 and the outside hitter at 5 (back row only).
 // Accepted as right in place by role in every version (M13); shown as its own
 // version with the playbook's spots. defence-systems.md §1c, §4 C (Forman, GMS).

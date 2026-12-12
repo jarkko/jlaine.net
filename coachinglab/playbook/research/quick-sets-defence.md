@@ -49,3 +49,32 @@ its own.
 - Labels: "Satanen" (sourced Finnish term); "Nopea" / "Nopea passi
   nelospaikalle" for the shoot (descriptive; no Finnish term found); the
   set-type group "Passi: Korkea / Nopea / Satanen".
+
+## Back-row attack with a whole block (D15, pending the owner's check)
+
+Asked 2026-12-12 (owner, on a set to 1 with K3 not blocking: "middle blocker
+not blocking at all here?"). Slide 24's bottom diagrams (attack from 1 and 6)
+are the broken block: the owner, 2026-11-28, "the whole theme of this slide is
+a broken block". Slides 19–20 block the back-row attack when they can: "3-paikan
+pelaaja vastaa keskihyökkäyksestä ja 6-paikan hyökkäyksestä" (dia 20), "on
+valmiina kolmen metrin hyökkäykseen" (dia 19); 4 "auttamaan … mahdollisessa
+kolmen metrin hyökkäyksessä 6- ja 1-paikoilta" (dia 19). Neither slide draws the
+block itself.
+
+What the tool does: for a set to 6 or 1 the "Torjunta" choice is Ehjä
+(default) or Rikkonainen (slide 24 as drawn). Ehjä is derived from the jobs:
+
+- their 6: 3 blocks at the net in the centre: x where slide 24 draws 3,
+  net distance from slide 23's block (slide 24's 3 is off the net);
+- their 1 (our left): 3 blocks shifted toward our left, at slide 22's 3 spot,
+  beside 4;
+- everyone else keeps slide 24's spot, area and job (front players take the
+  short balls, the back row in line).
+
+For the owner's check:
+
+- Is a single block by 3 right, or do 4 / 2 join ("avustaa 6-paikan
+  hyökkäyksessä", dia 20)? A double block would change 4's or 2's job and area.
+- Their 1: is slide 22's 3 spot the right shift, and should 4 stay at the net
+  on the left or drop off?
+- With 3 blocking, nobody takes slide 24's short-ball area of 3; is that right?

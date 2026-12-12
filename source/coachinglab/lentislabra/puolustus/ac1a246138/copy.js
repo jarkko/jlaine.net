@@ -33,7 +33,7 @@ export const copy = {
     coachDoor: 'Miksi tässä?',
     coachDoorSub: `Puolustuspaikat ja perustelut: ${SOURCE}. Napauta pelaajaa, niin näet, miksi hän on siinä.`,
     coachDoorCta: 'Avaa',
-    playerDoor: 'Missä puolustan?',
+    playerDoor: 'Missä pelaan?',
     playerDoorSub: 'Napauta kohtaa, jossa pelaat. Näet heti, onko paikka oikea ja oletko sen alueella.',
     playerDoorCta: 'Pelaa',
   },
@@ -54,8 +54,10 @@ export const copy = {
     'hyokkays-3': 'Hyökkäys kolmospaikalta',
     'rikkonainen-4': 'Rikkonainen torjunta, hyökkäys nelospaikalta',
     'rikkonainen-2': 'Rikkonainen torjunta, hyökkäys kakkospaikalta',
-    'takakentta-1': 'Takakenttähyökkäys ykköspaikalta',
-    'takakentta-6': 'Takakenttähyökkäys kuutospaikalta',
+    'takakentta-1': 'Takakenttähyökkäys ykköspaikalta, rikkonainen torjunta',
+    'takakentta-6': 'Takakenttähyökkäys kuutospaikalta, rikkonainen torjunta',
+    'takakentta-1-ehja': 'Takakenttähyökkäys ykköspaikalta',
+    'takakentta-6-ehja': 'Takakenttähyökkäys kuutospaikalta',
     satanen: 'Satanen',
     'nopea-4': 'Nopea passi nelospaikalle',
   },
@@ -96,9 +98,12 @@ export const copy = {
     // D13: the fast sets, derived from slide 24 (playbook/research/quick-sets-defence.md)
     satanen: { how: 'Pelikirjassa ei ole tätä tilannetta. Paikat ja alueet ovat dian 24 tilanteesta, jossa keskitorjuja ei ehdi torjumaan.', slides: 'dia 24', research: 'Yoshida ym. (2017)' },
     'nopea-4': { how: 'Pelikirjassa ei ole tätä tilannetta. Paikat ja alueet ovat dian 24 tilanteesta, jossa keskitorjuja ei ehdi torjumaan.', slides: 'dia 24', research: 'Yoshida ym. (2017)' },
+    // D15: a back-row attack with a whole block, derived from the jobs (slides 19–20) and slide 24
+    'takakentta-1-ehja': { how: 'Pelikirjassa ei ole tätä tilannetta. Keskipelaaja torjuu vasemmalla puolella. Muut pelaavat samoin kuin silloin, kun keskitorjuja ei ehdi torjumaan.', slides: 'diat 19–20, 22 ja 24' },
+    'takakentta-6-ehja': { how: 'Pelikirjassa ei ole tätä tilannetta. Keskipelaaja torjuu keskellä. Muut pelaavat samoin kuin silloin, kun keskitorjuja ei ehdi torjumaan.', slides: 'diat 19–20 ja 24' },
     'hyokkays-4-perimetri': { how: 'Pelikirjassa ei ole tätä puolustusta. Paikat ja alueet on koottu dian 21 tilanteesta ja dian 22 peilikuvasta.', slides: 'diat 21–22', research: 'J. Forman, coachingvb; B. Gibboney, AVCA (2014)' },
   },
-  derivedSource: (d) => `Pohja: ${SOURCE}, ${d.slides}. Lähde: ${d.research}.`,
+  derivedSource: (d) => `Pohja: ${SOURCE}, ${d.slides}.${d.research ? ` Lähde: ${d.research}.` : ''}`,
   // M15: on every situation screen
   // M15 merged with D11's "no single best": one standing line per screen
   example: (hasAreas) => (hasAreas
@@ -148,7 +153,7 @@ export const copy = {
     swapped: (role, place) => `Tässä puolustuksessa ${role} puolustaa ${placeWord.ade(place)}.`,
   },
   stand: {
-    title: 'Missä puolustan?',
+    title: 'Missä pelaan?',
     pickRole: 'Valitse roolisi',
     pickRoleSub: 'Kuusi kysymystä eri tilanteista ja rotaatioista.',
     prompt: 'Missä pelaat?',
@@ -168,7 +173,7 @@ export const copy = {
     offNet: 'Torjuja on verkolla.',
     area: { inside: 'Alueella', outside: 'Alueen ulkopuolella', none: 'Ei aluetta', blocker: 'Torjujalla ei ole aluetta.', skipped: 'Aluetta ei arvioida, koska paikka on väärä.', noneLine: 'Pelikirja ei näytä tälle tilanteelle alueita.' },
     exampleLine: (slide) => `Katkoviiva näyttää esimerkkipaikan. Lähde: ${SOURCE}, dia ${slide}.`,
-    exampleLineDerived: (d) => `Katkoviiva näyttää esimerkkipaikan. Pohja: ${SOURCE}, ${d.slides}. Lähde: ${d.research}.`,
+    exampleLineDerived: (d) => `Katkoviiva näyttää esimerkkipaikan. Pohja: ${SOURCE}, ${d.slides}.${d.research ? ` Lähde: ${d.research}.` : ''}`,
     next: 'Seuraava',
     finish: 'Katso tulos',
     question: (i, n) => `Kysymys ${i}/${n}`,
