@@ -75,16 +75,17 @@ const whenFor = (v) => copy.when[v.id] || (/^hyokkays-[24](-raja-|$)/.test(v.id)
 const BASE_ID = 'lukeva-perus';
 const GAME = {
   'lukeva-perus': { set: null, sub: 'basic' }, 'lukeva-etupassari': { set: null, sub: 'front' }, 'lukeva-takapassari': { set: null, sub: 'backRow' },
-  'hyokkays-4': { set: 4, sub: 'whole' }, 'rikkonainen-4': { set: 4, sub: 'broken' },
-  'hyokkays-2': { set: 2, sub: 'whole' }, 'rikkonainen-2': { set: 2, sub: 'broken' },
+  'hyokkays-4': { set: 4, sub: 'whole', pass: 'high' }, 'rikkonainen-4': { set: 4, sub: 'broken', pass: 'high' }, 'nopea-4': { set: 4, pass: 'fast' },
+  'hyokkays-2': { set: 2, sub: 'whole', pass: 'high' }, 'rikkonainen-2': { set: 2, sub: 'broken', pass: 'high' }, satanen: { set: 2, pass: 'slide' },
   'hyokkays-3': { set: 3 }, 'takakentta-1': { set: 1 }, 'takakentta-6': { set: 6 },
 };
 const SETS = [null, 4, 3, 2, 1, 6];
 const followsSet = (id) => GAME[id].set !== null;
-const gameSituation = (set, sub) => SITUATION_IDS.find((id) => GAME[id].set === set && (GAME[id].sub === undefined || GAME[id].sub === sub))
+// D13: after a set to 4 or 2, how the set comes (high, or fast: satanen / the fast set to 4)
+const gameSituation = (set, sub, pass = 'high') => SITUATION_IDS.find((id) => GAME[id].set === set && (GAME[id].pass || 'high') === pass && (GAME[id].sub === undefined || GAME[id].sub === sub))
   || SITUATION_IDS.find((id) => GAME[id].set === set);
 /** The set as the question says it (D12). */
-const setLine = (s) => (s.attack.backRow ? copy.stand.backAttack(s.attack.from)
+const setLine = (s) => (s.id === 'satanen' ? copy.stand.slideLine : s.id === 'nopea-4' ? copy.stand.fastTo : s.attack.backRow ? copy.stand.backAttack(s.attack.from)
   : `${copy.stand.setTo(s.attack.from)}${s.id.startsWith('rikkonainen') ? ` ${copy.stand.broken}` : ''}`);
 const ease = (k) => 1 - (1 - k) ** 3;
 /** A short tween (D11, D12); with reduced motion it jumps. Returns a cancel that stops it without `done`. */
@@ -236,6 +237,10 @@ function whyHere(sitId) {
   (k) => setSituation(gameSituation(k === 'none' ? null : Number(k), k === 'none' ? 'basic' : 'whole')), 'seg-set');
   const blockSeg = seg(copy.set.block, [{ key: 'whole', text: copy.set.whole }, { key: 'broken', text: copy.set.broken }],
     (k) => setSituation(gameSituation(GAME[sid].set, k)));
+  const passSegs = {
+    4: seg(copy.set.pass, [{ key: 'high', text: copy.set.high }, { key: 'fast', text: copy.set.fast }], (k) => setSituation(gameSituation(4, 'whole', k))),
+    2: seg(copy.set.pass, [{ key: 'high', text: copy.set.high }, { key: 'slide', text: copy.set.slide }], (k) => setSituation(gameSituation(2, 'whole', k))),
+  };
   const setterSeg = seg(copy.set.setter, [{ key: 'basic', text: copy.set.basic }, { key: 'front', text: copy.set.front }, { key: 'backRow', text: copy.set.backRow }],
     (k) => setSituation(gameSituation(null, k)));
   const subBox = h('div', { class: 'sub-box' });
@@ -352,8 +357,10 @@ function whyHere(sitId) {
     document.title = `${copy.why.title} · ${copy.situations[sid]}`;
     const g = GAME[sid];
     setSeg.set(g.set === null ? 'none' : String(g.set));
-    const sub = g.set === null ? setterSeg : g.sub ? blockSeg : null;
-    if (sub) { sub.set(g.sub); if (subBox.firstChild !== sub.node) subBox.replaceChildren(sub.node); } else subBox.replaceChildren();
+    const subs = [];
+    if (passSegs[g.set]) { passSegs[g.set].set(g.pass); subs.push(passSegs[g.set].node); }
+    if (g.set === null) { setterSeg.set(g.sub); subs.push(setterSeg.node); } else if (g.sub) { blockSeg.set(g.sub); subs.push(blockSeg.node); }
+    if (subs.length !== subBox.children.length || subs.some((n, i) => subBox.children[i] !== n)) subBox.replaceChildren(...subs);
     rotLabel.replaceChildren(h('div', { class: 'rot-name' }, h('span', { class: 'rot-big display' }, rid()), h('span', { class: 'rot-sub' }, copy.rotationName(rid().slice(1)))), minimap(rid()));
     const all = vers();
     if (all.length > 1) {

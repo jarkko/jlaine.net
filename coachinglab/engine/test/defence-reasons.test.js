@@ -27,9 +27,9 @@ test('M16 every reason line is verbatim slide text from its own slide', () => {
 });
 
 test('M16 reasons cover every playbook situation and the slide 23 green set, from the same slide', () => {
-  const ids = [...Object.keys(situations), 'hyokkays-3-irti-verkolta'];
+  const ids = [...Object.keys(situations).filter((id) => !situations[id].derived), 'hyokkays-3-irti-verkolta'];
   assert.deepEqual(Object.keys(SITUATION_LINES).sort(), ids.sort());
-  for (const s of Object.values(situations)) assert.equal(SITUATION_LINES[s.id].slide, s.source.slide, s.id);
+  for (const s of Object.values(situations).filter((x) => !x.derived)) assert.equal(SITUATION_LINES[s.id].slide, s.source.slide, s.id);
   assert.equal(SOURCE, 'LP Kangasalan pelikirja (Outi Schutskoff, 2018)');
 });
 
