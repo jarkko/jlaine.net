@@ -10,9 +10,9 @@ export const shy = (s) => s
   .replace(/(Takakenttä|takakenttä)(?=hyökkäys)/g, `$1${SHY}`)
   .replace(/^(etu|taka)(?=[a-zä])/g, `$1${SHY}`);
 
-// PLACEHOLDER NAME: the owner names the tool (model.md D8). Until then the title is this marker;
-// ui-test/puolustus.test.mjs reports it as a todo, and the tool is not linked from Lentislabra.
-export const PLACEHOLDER_NAME = '[Nimi puuttuu]';
+// The part's name inside the Lentislabra hub (owner 2026-12-12, as the receive tool is
+// "Vastaanotto"): one key, used for the start title, the window title and every page <title>.
+export const APP_NAME = 'Puolustus';
 
 const PLACE_STEM = { 1: 'ykkös', 2: 'kakkos', 3: 'kolmos', 4: 'nelos', 5: 'vitos', 6: 'kuutos' };
 /** "ykköspaikka", "ykköspaikalla", "ykköspaikalta" (never "ykköseltä"). */
@@ -25,8 +25,8 @@ const cap = (s) => s[0].toUpperCase() + s.slice(1);
 const SOURCE = 'LP Kangasalan pelikirja (Outi Schutskoff, 2018)';
 
 export const copy = {
-  appName: PLACEHOLDER_NAME,
-  hub: 'Lentislabra',
+  appName: APP_NAME, // the part's name inside Lentislabra (owner 2026-12-12)
+  hub: 'Lentislabra', // the hub one level up (owner's name)
   source: (slide) => `${SOURCE}, dia ${slide}`,
   start: {
     lede: 'Kun vastustaja hyökkää, jokaisella pelaajalla on oma puolustuspaikkansa. Opi, mikä paikka kuuluu kenellekin ja miksi.',

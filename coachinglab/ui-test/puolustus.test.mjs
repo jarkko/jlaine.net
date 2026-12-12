@@ -456,11 +456,24 @@ test('the site copy of the engine is the engine (lib/ is a copy of coachinglab/e
   }
 });
 
-test('the tool is not linked from the Lentislabra page until the owner names it', () => {
-  assert.doesNotMatch(readFileSync(join(REPO, 'source/coachinglab/lentislabra/index.html'), 'utf8'), /puolustus/);
+test('the tool is named Puolustus, as the receive tool is Vastaanotto: start title, window title and every page <title>', async () => {
+  const dir = readdirSync(TOOL).find((d) => existsSync(join(TOOL, d, 'app.js')));
+  assert.match(readFileSync(join(TOOL, dir, 'copy.js'), 'utf8'), /APP_NAME = 'Puolustus'/);
+  const pages = [];
+  const walk = (d) => { for (const f of readdirSync(d, { withFileTypes: true })) { if (f.isDirectory() && f.name !== dir) walk(join(d, f.name)); else if (f.name === 'index.html') pages.push(join(d, f.name)); } };
+  walk(TOOL);
+  assert.equal(pages.length, 18);
+  for (const f of pages) assert.match(readFileSync(f, 'utf8'), /<title>Puolustus<\/title>/, f);
+  const page = await open('');
+  assert.equal(text(await page.locator('h1').innerText()), 'Puolustus');
+  assert.equal(await page.title(), 'Puolustus');
+  await page.close();
 });
 
-test('PLACEHOLDER: the owner names the tool (copy.js PLACEHOLDER_NAME, every index.html <title>)', { todo: 'the owner names the tool' }, () => {
-  const dir = readdirSync(TOOL).find((d) => existsSync(join(TOOL, d, 'app.js')));
-  assert.doesNotMatch(readFileSync(join(TOOL, dir, 'copy.js'), 'utf8'), /PLACEHOLDER_NAME = '\[Nimi puuttuu\]'/);
+test('the Lentislabra page links Puolustus the way it links Vastaanotto', () => {
+  const hub = readFileSync(join(REPO, 'source/coachinglab/lentislabra/index.html'), 'utf8');
+  const card = (slug, name) => new RegExp(`<a class="card" href="/coachinglab/lentislabra/${slug}/">\\s*\\{% include coachinglab-court\\.svg %\\}\\s*<div>\\s*<h2>${name}</h2>\\s*<p>[^<]+</p>\\s*<span class="cta">Avaa</span>`);
+  assert.match(hub, card('vastaanotto', 'Vastaanotto'));
+  assert.match(hub, card('puolustus', 'Puolustus'));
+  assert.doesNotMatch(hub, /tulossa|coming soon/i);
 });

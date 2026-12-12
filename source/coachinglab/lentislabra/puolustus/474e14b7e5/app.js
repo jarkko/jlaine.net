@@ -152,7 +152,7 @@ function start() {
   app.append(h('main', { class: 'start' },
     h('div', { class: 'start-head' },
       HUB && h('a', { class: 'start-crumb', href: HUB }, icon('back'), copy.hub),
-      h('h1', { class: 'start-title display', 'data-placeholder': 'name' }, copy.appName),
+      h('h1', { class: 'start-title display' }, copy.appName),
       h('p', { class: 'start-lede' }, copy.start.lede)),
     h('div', { class: 'doors doors-2' },
       door('coach', link('miksi'), copy.start.coachDoor, copy.start.coachDoorSub, copy.start.coachDoorCta),

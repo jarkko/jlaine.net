@@ -26,7 +26,7 @@ const hash = sha.digest('hex').slice(0, 10);
 if (hash !== assetDir) renameSync(join(ROOT, assetDir), join(ROOT, hash));
 
 const A = `${BASE}${hash}/`;
-// PLACEHOLDER NAME: the owner names the tool (copy.js PLACEHOLDER_NAME).
+// The title is the tool's name (copy.js APP_NAME).
 const page = `<!doctype html>
 <html lang="fi">
 <head>
@@ -37,7 +37,7 @@ const page = `<!doctype html>
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#f0f2f7" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0e1424" media="(prefers-color-scheme: dark)">
-<title>[Nimi puuttuu]</title>
+<title>Puolustus</title>
 <link rel="icon" href="data:,">
 <link rel="preload" href="${A}fonts/b/Archivo.woff" as="font" type="font/woff" crossorigin>
 <link rel="stylesheet" href="${A}directions/b/tokens.css">
