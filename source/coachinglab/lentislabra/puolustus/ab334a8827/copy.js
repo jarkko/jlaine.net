@@ -154,6 +154,7 @@ export const copy = {
     offNet: 'Torjuja on verkolla.',
     area: { inside: 'Alueella', outside: 'Alueen ulkopuolella', none: 'Ei aluetta', blocker: 'Torjujalla ei ole aluetta.', skipped: 'Aluetta ei arvioida, koska paikka on väärä.', noneLine: 'Pelikirja ei näytä tälle tilanteelle alueita.' },
     exampleLine: (slide) => `Katkoviiva näyttää esimerkkipaikan. Lähde: ${SOURCE}, dia ${slide}.`,
+    exampleLineDerived: (d) => `Katkoviiva näyttää esimerkkipaikan. Pohja: ${SOURCE}, ${d.slides}. Lähde: ${d.research}.`,
     next: 'Seuraava',
     finish: 'Katso tulos',
     question: (i, n) => `Kysymys ${i}/${n}`,

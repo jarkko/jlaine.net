@@ -641,3 +641,116 @@ test('the Lentislabra page links Puolustus the way it links Vastaanotto', () => 
   assert.match(hub, card('puolustus', 'Puolustus'));
   assert.doesNotMatch(hub, /tulossa|coming soon/i);
 });
+
+// ---------- review of ad115452 (D11, D12) ----------
+
+test('D11 M13 where do I stand: the team\'s choices survive the role pick, the back button and "Vaihda roolia"', async () => {
+  const page = await open('missa/?libero=6&versiot=hyokkays-4-raja-auki');
+  await page.getByRole('link', { name: /Libero/ }).click();
+  await page.waitForSelector('.stage[data-situation]');
+  assert.equal((await stageData(page)).libero, '6');
+  assert.match(page.url(), /libero=6/);
+  assert.match(page.url(), /versiot=hyokkays-4-raja-auki/);
+  await page.getByRole('button', { name: /Takaisin|Alkuun/ }).first().click();
+  await page.waitForSelector('.role-tile');
+  assert.match(page.url(), /libero=6/);
+  assert.match(await page.locator('.role-tile').first().getAttribute('href'), /libero=6&versiot=hyokkays-4-raja-auki/);
+  await page.close();
+  // opened straight into a role (no history): back still keeps the query
+  const p2 = await open('missa/libero/?libero=6');
+  await p2.getByRole('button', { name: /Takaisin|Alkuun/ }).first().click();
+  await p2.waitForSelector('.role-tile');
+  assert.match(p2.url(), /missa\/\?libero=6$/);
+  await p2.close();
+});
+
+test('D11 D12 why here: switching a version before the move is shown gives nothing away: no moved player, no outline, no when-line, all still at their base spots', async () => {
+  const page = await open('miksi/hyokkays-4/', { predict: true });
+  const spots = () => page.locator('.stage .c-plates .plate').evaluateAll((ns) => ns.map((n) => n.getAttribute('transform')).sort());
+  const before = await spots();
+  await verButton(page, 'Raja auki').click();
+  await page.waitForFunction(() => !('moving' in document.querySelector('.stage').dataset));
+  assert.equal((await stageData(page)).phase, 'predict');
+  assert.deepEqual(await spots(), before);
+  assert.equal(await page.locator('.plate.is-moved').count(), 0);
+  assert.equal(await page.locator('[data-ghost]').count(), 0);
+  assert.equal(await page.locator('.when-line').count(), 0);
+  // the libero switch changes who stands where at the base, never shows a destination
+  await page.getByRole('switch', { name: 'Libero kuutospaikalla' }).click();
+  await page.waitForFunction(() => !('moving' in document.querySelector('.stage').dataset));
+  assert.equal((await stageData(page)).phase, 'predict');
+  assert.equal(await page.locator('.when-line').count(), 0);
+  // after the reveal: one set of outlines, at the base spots
+  await reveal(page);
+  const ghosts = await page.locator('[data-ghost]').count();
+  assert.ok(ghosts > 0 && ghosts <= 6, String(ghosts));
+  await page.close();
+});
+
+test('D11 why here: the libero switch is not a version, so it brings no version when-line', async () => {
+  const page = await open('miksi/hyokkays-4/');
+  await page.getByRole('switch', { name: 'Libero kuutospaikalla' }).click();
+  await page.waitForFunction(() => !('moving' in document.querySelector('.stage').dataset));
+  assert.equal(await page.locator('.when-line').count(), 0);
+  await page.close();
+});
+
+test('D12 with motion: changing rotation or situation mid-move leaves no error and no stuck move', async () => {
+  const page = await open('miksi/hyokkays-4/', { motion: true, predict: true });
+  const errors = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  await page.getByRole('button', { name: 'Näytä liike' }).click();
+  await page.getByRole('button', { name: 'Seuraava rotaatio' }).click();
+  await page.getByRole('switch', { name: 'Libero kuutospaikalla' }).click();
+  await pickSituation(page, 'hyokkays-2', { predict: true });
+  await page.waitForTimeout(900);
+  assert.deepEqual(errors, []);
+  assert.ok(!('moving' in (await stageData(page))));
+  await page.close();
+});
+
+test('D12 M18 with motion: "Seuraava" during the move shows the next question, not the last answer', async () => {
+  const page = await open('missa/libero/', { motion: true, seed: 12 });
+  for (let n = 0; n < 6; n++) {
+    const q = await question(page);
+    if (q.from) break;
+    await tapCourt(page, q.v.places[q.expected]);
+    await next(page);
+  }
+  const q = await question(page);
+  assert.ok(q.from, 'a set question in the run');
+  await tapCourt(page, q.v.places[q.expected]);
+  await next(page);
+  await page.waitForTimeout(900);
+  assert.equal(await page.locator('.stage [data-example], .stage .example-plate, .stage .example-spot').count(), 0);
+  assert.ok(!('answered' in (await stageData(page))));
+  await page.close();
+});
+
+test('D9 M18 where do I stand: a derived version is never cited as a playbook slide after the answer', async () => {
+  const page = await open('missa/libero/?versiot=hyokkays-4-raja-auki,hyokkays-2-raja-kiinni', { seed: 4, first: [0.35] });
+  for (let n = 0; n < 6; n++) {
+    const q = await question(page);
+    await tapCourt(page, q.v.places[q.expected]);
+    const line = text(await page.locator('.verdict-example').innerText());
+    if (q.v.derived) {
+      assert.doesNotMatch(line, /Lähde: LP Kangasalan pelikirja \(Outi Schutskoff, 2018\), dia \d+\.$/, q.version);
+      assert.match(line, /Pohja: .*Lähde: /, q.version);
+    }
+    if (n < 5) await next(page);
+  }
+  await page.close();
+});
+
+test('D12 M18 why here by keyboard: in the predict step, arrows pick a player and Enter shows that player\'s move', async () => {
+  const page = await open('miksi/hyokkays-4/', { predict: true });
+  await page.locator('.stage svg').first().focus();
+  await page.keyboard.press('ArrowRight');
+  assert.equal(await page.locator('.who-role').count(), 1);
+  assert.equal(await page.locator('.panel .hint-strong').count(), 1, 'asks for the prediction');
+  await page.keyboard.press('Enter');
+  await page.waitForFunction(() => !('moving' in document.querySelector('.stage').dataset));
+  assert.equal((await stageData(page)).phase, 'predict');
+  assert.equal(await page.locator('.panel .hint-strong').count(), 0, 'the move is shown, with its reasons');
+  await page.close();
+});

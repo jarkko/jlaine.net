@@ -87,13 +87,15 @@ const gameSituation = (set, sub) => SITUATION_IDS.find((id) => GAME[id].set === 
 const setLine = (s) => (s.attack.backRow ? copy.stand.backAttack(s.attack.from)
   : `${copy.stand.setTo(s.attack.from)}${s.id.startsWith('rikkonainen') ? ` ${copy.stand.broken}` : ''}`);
 const ease = (k) => 1 - (1 - k) ** 3;
-/** A short tween (D11, D12); with reduced motion it jumps. */
+/** A short tween (D11, D12); with reduced motion it jumps. Returns a cancel that stops it without `done`. */
 function tween(ms, frame, done) {
-  if (reduce.matches) { frame(1); done(); return; }
+  if (reduce.matches) { frame(1); done(); return () => {}; }
+  let live = true;
   const t0 = performance.now();
   frame(0);
-  const step = (now) => { const k = Math.min(1, (now - t0) / ms); frame(ease(k)); if (k < 1) requestAnimationFrame(step); else done(); };
+  const step = (now) => { if (!live) return; const k = Math.min(1, (now - t0) / ms); frame(ease(k)); if (k < 1) requestAnimationFrame(step); else { live = false; done(); } };
   requestAnimationFrame(step);
+  return () => { live = false; };
 }
 /** A row of pressed/unpressed buttons with a visible caption (a group named by it). */
 function seg(label, items, onPick, cls = '') {
@@ -157,7 +159,7 @@ function nav(url, replace) {
 }
 function up(parent) {
   if (history.state && history.state.depth > 0) history.back();
-  else nav(link(parent), true);
+  else nav(link(parent) + location.search, true);
 }
 function route() {
   if (history.state && Number.isInteger(history.state.depth)) depth = history.state.depth;
@@ -260,8 +262,11 @@ function whyHere(sitId) {
       h('div', { class: 'side' }, setSeg.node, subBox, rotBar, verBox, panel, teamBox, playersLink))));
 
   function remember() { history.replaceState(history.state, '', link(`miksi/${sid}`) + teamQuery(team)); }
+  // one owner for the move: a new move, situation or rotation stops the running one
+  let cancelAnim = () => {};
+  function stopAnim() { cancelAnim(); cancelAnim = () => {}; anim = null; delete stage.dataset.moving; }
   function resetMoves() {
-    anim = null; ghosts = []; movedIds = new Set(); compared = false; predictions = new Map();
+    stopAnim(); ghosts = []; movedIds = new Set(); compared = false; predictions = new Map();
     phase = followsSet(sid) ? 'predict' : 'shown'; revealed = new Set();
   }
   // a new situation keeps the rotation and the selected player (same role, same row)
@@ -271,28 +276,31 @@ function whyHere(sitId) {
   }
   // a new rotation keeps the phase: a move already shown is not asked again
   function setRotation(i) {
-    rot = (i + 6) % 6; anim = null; ghosts = []; movedIds = new Set(); predictions = new Map();
+    rot = (i + 6) % 6; stopAnim(); ghosts = []; movedIds = new Set(); predictions = new Map();
     if (phase === 'predict') revealed = new Set();
     keepSelection(); draw();
   }
   /** Move from the spots drawn now to the new ones: the compare moment (D11). */
-  function compareMove(change) {
-    const old = Object.fromEntries(players().map((p) => [p.id, p]));
+  // Before the move is shown only what is drawn is compared: players still at their base spots
+  // stay there, so a switch never gives the destinations away.
+  function compareMove(change, isVersion) {
+    stopAnim();
+    const old = Object.fromEntries(drawn().map((p) => [p.id, p]));
     change();
-    const now = players();
+    const now = drawn();
     const changed = now.filter((p) => old[p.id] && (old[p.id].x !== p.x || old[p.id].y !== p.y));
     ghosts = changed.map((p) => ({ x: old[p.id].x, y: old[p.id].y, place: p.defPlace }));
     movedIds = new Set(changed.map((p) => p.id));
-    compared = true;
+    compared = isVersion && phase === 'shown';
     remember(); keepSelection();
     play(new Map(changed.map((p) => [p.id, old[p.id]])));
   }
   function setVersion(i) {
     const all = vers();
     if (all[i].id === teamVersion(situations[sid], team).id) return;
-    compareMove(() => { for (const v of all) team.picks.delete(v.id); if (i > 0) team.picks.add(all[i].id); });
+    compareMove(() => { for (const v of all) team.picks.delete(v.id); if (i > 0) team.picks.add(all[i].id); }, true);
   }
-  function setLibero(on) { compareMove(() => { team.libero6 = on; }); }
+  function setLibero(on) { compareMove(() => { team.libero6 = on; }, false); }
   function keepSelection() {
     if (!selectedKey) return;
     const p = players().find((q) => `${q.role}/${q.row}` === selectedKey);
@@ -301,10 +309,13 @@ function whyHere(sitId) {
   function select_(p) { selectedId = p && p.id !== selectedId ? p.id : null; selectedKey = selectedId ? `${p.role}/${p.row}` : null; draw(); }
   /** Animate the players in `from` (id → spot) to where they stand now. */
   function play(from) {
+    // a move already running ends where it was heading
+    stopAnim();
     if (!from.size) { draw(); return; }
-    anim = { from, k: 0 };
+    const a = { from, k: 0 };
+    anim = a;
     stage.dataset.moving = '';
-    tween(650, (k) => { anim.k = k; draw(); }, () => { anim = null; delete stage.dataset.moving; draw(); });
+    cancelAnim = tween(650, (k) => { a.k = k; draw(); }, () => { cancelAnim = () => {}; anim = null; delete stage.dataset.moving; draw(); });
   }
   // the move is watched on the court: on a phone the button is below it, so bring the court into view
   function showCourt() {
@@ -314,11 +325,13 @@ function whyHere(sitId) {
   /** D12: show the move of these players from their base spots. */
   function revealMove(ids) {
     const base = baseOf(), from = new Map();
+    // one set of outlines: the base spots of the move (a switch's outlines go)
+    ghosts = ghosts.filter((g) => g.base);
     for (const id of ids) {
       if (revealed.has(id)) continue;
       revealed.add(id);
       const b = base[id], d = players().find((p) => p.id === id);
-      if (b && d && (b.x !== d.x || b.y !== d.y)) { from.set(id, b); ghosts.push({ x: b.x, y: b.y, place: d.defPlace }); }
+      if (b && d && (b.x !== d.x || b.y !== d.y)) { from.set(id, b); ghosts.push({ x: b.x, y: b.y, place: d.defPlace, base: true }); }
     }
     if (revealed.size >= 6) phase = 'shown';
     play(from);
@@ -401,6 +414,8 @@ function whyHere(sitId) {
     const d = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
     if (d) { e.preventDefault(); select_(ps[(i + d + ps.length) % ps.length]); }
     if (e.key === 'Escape' && selectedId) { e.preventDefault(); select_(null); }
+    // keyboard: the selected player's move (a prediction needs a pointer; the move can still be shown)
+    if ((e.key === 'Enter' || e.key === ' ') && phase === 'predict' && selectedId && !revealed.has(selectedId) && !anim) { e.preventDefault(); revealMove([selectedId]); }
   });
   resetMoves();
   draw();
@@ -414,7 +429,7 @@ function standPick() {
     h('main', { class: 'pick' },
       h('h2', { class: 'pick-title display' }, copy.stand.pickRole),
       h('p', { class: 'pick-sub' }, copy.stand.pickRoleSub),
-      h('div', { class: 'roles' }, ROLES.map((r) => h('a', { class: 'role-tile', href: link(`missa/${r}`) },
+      h('div', { class: 'roles' }, ROLES.map((r) => h('a', { class: 'role-tile', href: link(`missa/${r}`) + location.search },
         h('span', { class: `role-plate role-${r}` }, copy.roleLetter[r]), h('span', { class: 'role-name' }, shy(copy.roles[r])), icon('next')))))));
 }
 
@@ -479,7 +494,9 @@ function standRun(role) {
     svgEl('circle', { cx: crosshair.x, cy: crosshair.y, r: 0.3, class: 'crosshair', 'data-crosshair': '' }, court.svg.querySelector('.c-marks'));
   };
   const keyboardOn = () => court.svg.matches(':focus-visible');
+  let cancelMove = () => {};
   function ask(focus) {
+    cancelMove(); cancelMove = () => {};
     q = queue[i]; answered = false; crosshair = { ...CROSSHAIR };
     delete stage.dataset.answered;
     Object.assign(stage.dataset, { situation: q.s.id, version: q.v.id, rotation: q.rid, role, row: q.you.row, libero: team.libero6 ? '6' : '5' });
@@ -513,7 +530,7 @@ function standRun(role) {
       const from = Object.fromEntries(q.from.map((p) => [p.id, p]));
       const movers = q.lineup.filter((p) => p.id !== q.you.id && (from[p.id].x !== p.x || from[p.id].y !== p.y));
       after.ghosts = movers.map((p) => ({ x: from[p.id].x, y: from[p.id].y, place: p.defPlace }));
-      tween(650, (k) => court.render({ ...after, players: q.lineup.map((p) => ({ ...p, x: from[p.id].x + (p.x - from[p.id].x) * k, y: from[p.id].y + (p.y - from[p.id].y) * k })) }),
+      cancelMove = tween(650, (k) => court.render({ ...after, players: q.lineup.map((p) => ({ ...p, x: from[p.id].x + (p.x - from[p.id].x) * k, y: from[p.id].y + (p.y - from[p.id].y) * k })) }),
         () => court.render(after));
     } else court.render(after);
     if (ok) buzz(10); else { shake(stage); buzz([25, 40, 25]); }
@@ -536,7 +553,7 @@ function standRun(role) {
     const verdicts = h('div', { class: 'verdicts' }, row('place', placeV, placeHead, placeLine), row('area', areaV, areaHead, areaLine));
     prompt.replaceChildren(
       verdicts,
-      h('p', { class: 'verdict-example' }, h('span', { class: 'ex-key', 'aria-hidden': 'true' }), copy.stand.exampleLine(q.v.source.slide)),
+      h('p', { class: 'verdict-example' }, h('span', { class: 'ex-key', 'aria-hidden': 'true' }), q.v.derived && copy.derived[q.v.id] ? copy.stand.exampleLineDerived(copy.derived[q.v.id]) : copy.stand.exampleLine(q.v.source.slide)),
       nextBtn);
     drawPips();
     // both verdicts in view (below the sticky header), then the next button focused
