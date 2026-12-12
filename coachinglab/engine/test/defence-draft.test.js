@@ -202,11 +202,11 @@ test('D13 satanen and the fast set to their 4 are derived from slide 24 (but for
     assert.match(s.research, /quick-sets-defence\.md/, id);
     assert.deepEqual(s.source, b.source, id);
     // D13 amended: the middle closes the block (owner, 12 Dec)
-    assert.deepEqual(s.block, id === 'nopea-4' ? [...b.block, 3] : b.block, id);
+    assert.deepEqual(s.block, [...b.block, 3], id);
     assert.equal(s.attack.from, b.attack.from, id);
     assert.equal(s.attack.fast, true, id);
     for (const pl of PLACES) {
-      if (pl === 3 && id === 'nopea-4') { assert.match(s.places[3].note, /stays at the net/, id); continue; }
+      if (pl === 3) { assert.match(s.places[3].note, /stays at the net/, id); continue; }
       // D17: blockers are lined up on their own attacker; compare the slide sketch
       const [ps, pb] = s.places[pl].blocker ? [s.places[pl].sketch, b.places[pl].sketch] : [s.places[pl], b.places[pl]];
       assert.deepEqual([ps.x, ps.y, s.places[pl].area], [pb.x, pb.y, b.places[pl].area], `${id} ${pl}`);
@@ -217,22 +217,29 @@ test('D13 satanen and the fast set to their 4 are derived from slide 24 (but for
   assert.equal(situations.satanen.opponents.find((o) => o.attacker).place, 3);
 });
 
-test('D16 a back-row attack: Rikkonainen is 3 blocking alone, the helper off the net; slide 24\'s no-block diagram is only its base', () => {
+test('D16 a back-row attack: Rikkonainen is one blocker (their 6: 3; their 1: our 4, D19), the one who did not make it off the net; slide 24\'s no-block diagram is only its base', () => {
   for (const from of [6, 1]) {
     const s = situations[`takakentta-${from}`], b = SLIDE_24_BACK_ROW[`takakentta-${from}`];
     assert.equal(s.derived, true, s.id);
     assert.match(s.pending, /owner check/, s.id);
     assert.deepEqual(s.attack, b.attack, s.id);
     assert.deepEqual(s.opponents, b.opponents, s.id);
-    assert.deepEqual(s.block, [3], s.id);
+    const lone = from === 6 ? 3 : 4, off = from === 6 ? 4 : 3;
+    assert.deepEqual(s.block, [lone], s.id);
     assert.deepEqual(b.block, [], b.id);
-    assert.equal(s.places[3].area, null);
+    assert.equal(s.places[lone].area, null);
+    assert.equal(s.places[lone].x, s.attackPoint.x, `${s.id}: the lone blocker on the ball`);
     for (const pl of [2, 5, 6, 1]) assert.deepEqual([s.places[pl].x, s.places[pl].y, s.places[pl].area], [b.places[pl].x, b.places[pl].y, b.places[pl].area], `${s.id} ${pl}`);
     // the helper who did not make it plays off the net for short balls
-    for (const pl of [4, 2]) assert.ok(s.places[pl].y > BLOCKER_MAX_Y && s.places[pl].area, `${s.id} ${pl} off the net`);
+    for (const pl of [off, 2]) assert.ok(s.places[pl].y > BLOCKER_MAX_Y && s.places[pl].area, `${s.id} ${pl} off the net`);
   }
-  // their 1: 4 off the net as the free front player on slide 24
-  assert.deepEqual(situations['takakentta-1'].places[4].area, situations['rikkonainen-4'].places[4].area);
+  // their 1: 3 off the net at slide 24's free front player's spot (D19: can't make it)
+  assert.deepEqual(situations['takakentta-1'].places[3].area, situations['rikkonainen-4'].places[4].area);
+  assert.equal(situations['takakentta-1'].places[3].cantMakeIt, true);
+  // the whole block against their 1: our 4 on the ball, 3 inside
+  const w = situations['takakentta-1-ehja'];
+  assert.equal(w.places[4].x, w.attackPoint.x);
+  assert.ok(w.places[3].blocker && w.places[3].x > w.places[4].x);
 });
 
 test('D16 a back-row attack: Ehjä is 3 and 4 blocking together', () => {
@@ -246,10 +253,13 @@ test('D16 a back-row attack: Ehjä is 3 and 4 blocking together', () => {
   }
 });
 
-test('D16 every situation for a set to their 6 or 1 has 3 blocking at the net; none has nobody at the net (owner, 12 Dec)', () => {
+test('D16 every situation for a set to their 6 or 1 has someone blocking at the net, 3 in all but the broken block against their 1 (D19) (owner, 12 Dec)', () => {
   const back = Object.values(situations).filter((s) => s.attack && s.attack.backRow);
   assert.deepEqual(back.map((s) => s.id).sort(), ['takakentta-1', 'takakentta-1-ehja', 'takakentta-6', 'takakentta-6-ehja']);
-  for (const s of back) assert.ok(s.block.includes(3) && s.places[3].blocker && s.places[3].y <= BLOCKER_MAX_Y, s.id);
+  for (const s of back) {
+    const pl = s.id === 'takakentta-1' ? 4 : 3;
+    assert.ok(s.block.includes(pl) && s.places[pl].blocker && s.places[pl].y <= BLOCKER_MAX_Y, s.id);
+  }
 });
 
 test('D17 every blocker in every version stands at the net: the disc touches the net line (owner, 12 Dec)', () => {
@@ -320,9 +330,9 @@ test('D17 D18 the attack point is realistic: no point within 0.7 m of a sideline
   }
 });
 
-test('D13 the middle never gives up the net: in every front-row attack with a whole block (high, fast; satanen held for research) 3 blocks at the net, shoulder to shoulder with the outside blocker (owner, 12 Dec)', () => {
+test('D13 the middle never gives up the net: in every front-row attack with a whole block (high, fast, satanen) 3 blocks at the net, shoulder to shoulder with the outside blocker (owner, 12 Dec)', () => {
   // slide 24's broken block (rikkonainen-*) is the club's own drawing of 3 off the net, kept as drawn
-  for (const s of Object.values(situations).filter((x) => x.attack && x.attack.from && !x.attack.backRow && !x.id.startsWith('rikkonainen') && x.id !== 'satanen')) {
+  for (const s of Object.values(situations).filter((x) => x.attack && x.attack.from && !x.attack.backRow && !x.id.startsWith('rikkonainen'))) {
     for (const v of versionsOf(s)) {
       const three = v.places[3];
       assert.ok(three.blocker, `${v.id}: 3 blocks`);
@@ -335,17 +345,19 @@ test('D13 the middle never gives up the net: in every front-row attack with a wh
   }
 });
 
-test('D19 the middle blocks if they can: 3 is a blocker in every situation\'s default version, but where the middle can\'t make it (slide 24\'s broken block, marked) and satanen (research pending) (owner, 12 Dec)', () => {
+test('D19 the middle blocks if they can: 3 is a blocker in every situation\'s default version, but where the middle can\'t make it (slide 24\'s broken block and the broken block against their 1, marked) (owner, 12 Dec; research: middle-blocker-block-or-release.md)', () => {
   for (const s of Object.values(situations)) {
     const three = s.places[3];
-    if (three.cantMakeIt === true) { assert.ok(!three.blocker && s.id.startsWith('rikkonainen'), s.id); continue; }
-    // satanen keeps slide 24's block while the research is pending (owner, 12 Dec)
-    if (s.id === 'satanen') { assert.match(three.middleRule, /research pending/); continue; }
+    if (three.cantMakeIt === true) { assert.ok(!three.blocker && (s.id.startsWith('rikkonainen') || s.id === 'takakentta-1'), s.id); continue; }
     assert.ok(three.blocker, `${s.id}: 3 blocks`);
     assert.equal(three.y, BLOCK_Y, `${s.id}: 3 at the net`);
   }
-  assert.deepEqual(Object.values(situations).filter((s) => s.places[3].cantMakeIt === true).map((s) => s.id).sort(), ['rikkonainen-2', 'rikkonainen-4']);
+  assert.deepEqual(Object.values(situations).filter((s) => s.places[3].cantMakeIt === true).map((s) => s.id).sort(), ['rikkonainen-2', 'rikkonainen-4', 'takakentta-1']);
   // the fast sets keep slide 24's drop-off spot as data only
-  assert.ok(situations['nopea-4'].places[3].cantMakeIt.area);
+  for (const id of ['nopea-4', 'satanen']) assert.ok(situations[id].places[3].cantMakeIt.area, id);
+  // satanen: our 4 on the ball, 3 inside (Afonso et al. 2008; Team Alberta)
+  const sat = situations.satanen;
+  assert.equal(sat.places[4].x, sat.attackPoint.x);
+  assert.ok(sat.places[3].x > sat.places[4].x);
 });
 

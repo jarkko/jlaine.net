@@ -599,12 +599,13 @@ situations['hyokkays-2'].alternatives.push(alternative({
 // playbook/research/quick-sets-defence.md.
 
 // The middle's rule (owner, 12 Dec: "in general the mb blocks if they can, only if not they drop
-// off"; owner + research pending): 3 is in the block in every situation, except where the
+// off"; research: playbook/research/middle-blocker-block-or-release.md): 3 is in the block in every situation, except where the
 // middle can't make it. That is slide 24's broken block as drawn (rikkonainen-4, -2: "Keskitorjuja
-// hakee pienet kun ei ehdi torjumaan"), marked `cantMakeIt` there; the fast set to 4 keeps slide 24's
-// drop-off spot only as data (`cantMakeIt` on
-// its 3), never as the answer. Satanen is held for research (below).
+// hakee pienet kun ei ehdi torjumaan") and the broken block against their 1, marked `cantMakeIt`;
+// the fast sets keep slide 24's drop-off spot only as data (`cantMakeIt` on their 3), never as
+// the answer. Close or release: a middle who can't seal the seam leaves the net.
 for (const id of ['rikkonainen-4', 'rikkonainen-2']) situations[id].places[3].cantMakeIt = true;
+// takakentta-1 (below) marks its own 3
 const PENDING_FAST = 'pending owner check (D13) and research (D19): derived from slide 24, not drawn on a slide';
 // The middle never gives up the net (owner, 12 Dec: "I would challenge this notion that the mb
 // drops off the net on a fast set to four"; "there can be an ok double block for a faster outside
@@ -625,8 +626,9 @@ function fastFrom(id, base, name, opponents, middleBlocks) {
 }
 // Satanen keeps slide 24's block (our 4 alone) while the research is pending (owner, 12 Dec: our 4
 // blocks the slide alone almost always; the middle joins only on a very long slide).
-fastFrom('satanen', 'rikkonainen-2', 'Puolustuspaikat: satanen', [{ place: 3, x: 1.6, y: -1.2, attacker: true }], false);
-situations.satanen.places[3].middleRule = 'research pending: our 4 blocks the slide alone almost always (owner, 12 Dec)';
+// D13, D19: on the slide our 4 blocks on the ball and 3 closes inside (playbook/research/
+// middle-blocker-block-or-release.md §4: Afonso, Mesquita & Marcelino 2008; Team Alberta 15U–18U).
+fastFrom('satanen', 'rikkonainen-2', 'Puolustuspaikat: satanen', [{ place: 3, x: 1.6, y: -1.2, attacker: true }], true);
 fastFrom('nopea-4', 'rikkonainen-4', 'Puolustuspaikat: nopea passi vastustajan nelospaikalle', [{ place: 4, x: 7.9, y: -1.3, attacker: true }], true);
 
 // D15, D16: a back-row attack from their 6 or 1. PENDING OWNER CHECK. The middle always
@@ -664,9 +666,12 @@ function backRow(id, from, block, own) {
   const three6 = at(3, s24six.x, s23[3].y, null, `Derived: blocks at the net in the centre: x from slide 24, net distance from slide 23's block. ${SLIDES_19_20}`);
   const three1 = at(3, s22[3].x, s22[3].y, null, `Derived: blocks shifted toward our left, at slide 22's 3. ${SLIDES_19_20}`);
   const gap = s22[3].x - s22[4].x;
-  backRow('takakentta-1', 1, [3], {
-    3: three1,
-    4: at(4, free4.x, free4.y, free4.area, 'Derived: did not make the block; off the net for short balls, as the free front player on slide 24 ("Vapaa verkkopelaaja aina irti puolustamaan").'),
+  // D16 amended, D19 (owner 12 Dec: "the OH and MB are mixed up"): against their 1 our 4 is already
+  // on that side and blocks alone on the ball; 3 is the one who can't make it and drops off for
+  // the short balls, at the spot of slide 24's free front player. Research pending.
+  backRow('takakentta-1', 1, [4], {
+    4: at(4, three1.x, three1.y, null, 'Derived: blocks alone on the ball; the outside is already on that side (D16 amended, D19; owner 12 Dec: "the OH and MB are mixed up as well"). Research pending.'),
+    3: at(3, free4.x, free4.y, free4.area, 'Derived: the middle can\'t make it (D19) and plays off the net for short balls, at slide 24\'s free front player\'s spot ("Vapaa verkkopelaaja aina irti puolustamaan"). Research pending.', { cantMakeIt: true }),
   });
   backRow('takakentta-6', 6, [3], { 3: three6 });
   backRow('takakentta-1-ehja', 1, [4, 3], {
@@ -744,7 +749,7 @@ const BLOCK_CALL = {
   'hyokkays-4': 'closed', 'hyokkays-4-perimetri': 'closed', 'hyokkays-4-raja-auki': 'open',
   'hyokkays-2': 'open', 'hyokkays-2-raja-kiinni': 'closed',
   'takakentta-1-ehja': 'closed', 'takakentta-6-ehja': 'centre',
-  'nopea-4': 'closed',
+  'nopea-4': 'closed', satanen: 'closed',
 };
 const RADIUS = BLOCK_Y;
 const clampX = (x) => Math.min(9 - RADIUS, Math.max(RADIUS, x));

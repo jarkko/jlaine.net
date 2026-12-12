@@ -385,7 +385,6 @@ p.rule-cite { margin-top: 2px; padding-left: 14px; font-size: var(--text-xs, 13p
 .verdict-row + .verdict-row { padding-top: 12px; border-top: 1px solid var(--color-base-300); }
 .v-none .verdict-ic { background: var(--color-base-300); }
 .v-none .verdict-head { color: var(--color-muted); }
-.verdict-dash { width: 14px; height: 3px; border-radius: 2px; background: var(--color-muted); transform: skewX(10deg); }
 .panel-stand .next-btn { width: 100%; }
 .done-list-1 { grid-template-columns: 1fr; }
 .done-list-1 li { justify-content: space-between; }

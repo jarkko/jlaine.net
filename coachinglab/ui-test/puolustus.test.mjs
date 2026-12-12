@@ -401,7 +401,7 @@ test('D10 D12 M18 where do I stand: before the set the other five stand in the v
       const base = situations['lukeva-perus'];
       assert.equal(shown.length, 6, 'you are on the court too, at your base spot');
       for (const d of shown) assert.equal(d.t, `translate(${base.places[d.place].x} ${base.places[d.place].y})`, `${q.version} base ${d.place}`);
-      assert.match(await page.locator('.ask-q').innerText(), /Mihin liikut\?/);
+      assert.match(await page.locator('.ask-q').innerText(), /^Mihin liikut, kun vastustaja on passannut .+\?$/);
       assert.match(await page.locator('.ask-set').innerText(), /^(Passi menee (nopeana )?vastustajan|Vastustaja hyökkää takakentältä|Vastustajan keskipelaaja lyö satasen)/);
     } else {
       kinds.add('base');
@@ -427,11 +427,9 @@ test('M13 M18 where do I stand: a wrong place names the right place by role and 
   let q = await question(page);
   await tapCourt(page, wrongPoint(q));
   let v = await verdicts(page);
-  assert.deepEqual(v.map((r) => r.kind), ['place', 'area']);
+  assert.deepEqual(v.map((r) => r.kind), ['place'], 'a wrong place: no area row');
   assert.equal(v[0].result, 'illegal');
   assert.match(v[0].text, new RegExp(`Väärä paikka[\\s\\S]*Paikkasi on ${WORD[q.expected]}\\.`));
-  assert.equal(v[1].result, 'none');
-  assert.match(v[1].text, /Aluetta ei arvioida, koska paikka on väärä\./);
   assert.equal(await page.locator('.stage .example-spot').count(), 1);
   await next(page);
   // second: the right spot
@@ -440,7 +438,7 @@ test('M13 M18 where do I stand: a wrong place names the right place by role and 
   v = await verdicts(page);
   assert.equal(v[0].result, 'legal');
   assert.match(v[0].text, /Oikea paikka/);
-  assert.equal(v[1].result, q.v.places[q.expected].area ? 'legal' : 'none');
+  assert.deepEqual(v.map((x) => x.kind), q.from && q.v.places[q.expected].area ? ['place', 'area'] : ['place']);
   await page.close();
 });
 
@@ -479,13 +477,14 @@ test('M14 where do I stand: a blocker away from the net is wrong; at the net is 
       const v = await verdicts(page);
       assert.equal(v[0].result, 'illegal');
       assert.match(v[0].text, /Torjuja on verkolla/);
-      assert.equal(v[1].result, 'none');
+      assert.equal(v.length, 1, 'no area row');
       seen.off = true;
     } else if (p.blocker) {
       await tapCourt(page, p);
       const v = await verdicts(page);
       assert.equal(v[0].result, 'legal');
-      assert.match(v[1].text, /Torjujalla ei ole aluetta\./);
+      assert.match(v[0].text, /Olet verkolla torjumassa\./);
+      assert.equal(v.length, 1, 'a blocker: no area row');
       seen.at = true;
     } else await tapCourt(page, p);
     await next(page);
@@ -559,9 +558,12 @@ test('W4 where do I stand, a short run: a wrong place, a right place outside the
     const r = judge(q, pt);
     await tapCourt(page, pt);
     const v = await verdicts(page);
-    assert.deepEqual(v.map((x) => x.kind), ['place', 'area'], 'both verdicts at once, place first');
+    const judged = !!q.from && r.first === 'right' && !r.blocker && (r.area === 'inside' || r.area === 'outside');
+    // owner 12 Dec: the base position asks for the spot only; the area row is for the defence after the set
+    assert.deepEqual(v.map((x) => x.kind), judged ? ['place', 'area'] : ['place'], 'place first; an area row only when judged');
+    assert.ok(!/Ei aluetta|Pelikirja ei näytä|ei arvioida/.test(v.map((x) => x.text).join(' ')));
     assert.equal(v[0].result, r.first === 'right' ? 'legal' : 'illegal', `${q.version} place`);
-    if (r.first === 'wrong') { seen.wrong += 1; assert.equal(v[1].result, 'none'); }
+    if (r.first === 'wrong') seen.wrong += 1;
     else if (r.area === 'outside') { seen.outside += 1; assert.equal(v[1].result, 'illegal'); }
     else if (r.area === 'inside') { seen.inside += 1; assert.equal(v[1].result, 'legal'); right += 1; }
     else right += 1;
@@ -585,7 +587,7 @@ test('M18 where do I stand by keyboard: the crosshair is drawn when the court ha
   await page.keyboard.press('ArrowRight');
   assert.deepEqual(await cross(), [5, 5]);
   await page.keyboard.press('Enter');
-  assert.deepEqual((await verdicts(page)).map((x) => x.kind), ['place', 'area']);
+  assert.equal((await verdicts(page))[0].kind, 'place');
   await page.locator('.next-btn').waitFor();
   await page.waitForFunction(() => document.activeElement?.matches('.next-btn'));
   await page.keyboard.press('Enter');
@@ -779,8 +781,8 @@ test('D13 D12 why here: satanen and the fast set to their 4 are chosen by how th
     // D17: the blockers are lined up on this situation's own attack point; everyone else but 3 as the base
     const rest = (sid) => Object.values(situations[sid].places).filter((p) => !p.blocker && p.place !== 3).map((p) => [p.x, p.y]);
     assert.deepEqual(rest(id), rest(base));
-    // D19: on the fast set to 4 the middle blocks; satanen is held for research (slide 24's block)
-    assert.equal(situations[id].places[3].blocker, id === 'nopea-4', `${id}: the middle`);
+    // D19: on both fast sets the middle blocks
+    assert.equal(situations[id].places[3].blocker, true, `${id}: the middle`);
   }
   // back to a high set: the block choice is there again
   await page.getByRole('group', { name: 'Passi' }).getByRole('button', { name: 'Korkea', exact: true }).click();
@@ -856,30 +858,31 @@ test('D15 W3 a set to their 6 or 1 defaults to a whole block with 3 blocking; Ri
     await page.waitForFunction((v) => document.querySelector('.stage').dataset.situation === v, `takakentta-${n}`);
     await reveal(page);
     // D16: the broken block against a back-row attack is 3 blocking alone, never nobody at the net
-    assert.match(await page.locator('.example-note').innerText(), /Keskipelaaja torjuu yksin/);
-    await tapCourt(page, situations[`takakentta-${n}`].places[3]);
+    const lone = n === 6 ? 3 : 4; // D19: against their 1 our 4 blocks alone, 3 can't make it
+    assert.match(await page.locator('.example-note').innerText(), n === 6 ? /Keskipelaaja torjuu yksin/ : /Nelospaikan pelaaja torjuu yksin/);
+    await tapCourt(page, situations[`takakentta-${n}`].places[lone]);
     await page.waitForSelector('.panel .who-role');
     assert.match(text(await page.locator('.panel .who').innerText()), /torjuu/);
-    await tapCourt(page, situations[`takakentta-${n}`].places[3]);
+    await tapCourt(page, situations[`takakentta-${n}`].places[lone]);
   }
   assert.deepEqual(page.errors, []);
   await page.close();
 });
 
-test('D16 old links to the slide 24 back-row pictures open the broken block with 3 at the net, never the no-block picture', async () => {
+test('D16 old links to the slide 24 back-row pictures open the broken block with one blocker at the net, never the no-block picture', async () => {
   for (const n of [6, 1]) {
     const page = await open(`miksi/takakentta-${n}/`);
     assert.equal(await page.locator('.stage').getAttribute('data-situation'), `takakentta-${n}`);
     assert.equal(await page.getByRole('group', { name: 'Torjunta' }).getByRole('button', { name: 'Rikkonainen', exact: true }).getAttribute('aria-pressed'), 'true');
     await reveal(page);
-    assert.match(await page.locator('.example-note').innerText(), /Keskipelaaja torjuu yksin/);
+    assert.match(await page.locator('.example-note').innerText(), n === 6 ? /Keskipelaaja torjuu yksin/ : /Nelospaikan pelaaja torjuu yksin/);
     assert.deepEqual(page.errors, []);
     await page.close();
   }
 });
 
-test('D16 where do I stand: a broken block against a back-row attack says only the middle makes it', async () => {
-  assert.match(readFileSync(join(TOOL, readdirSync(TOOL).find((d) => existsSync(join(TOOL, d, 'app.js'))), 'app.js'), 'utf8'), /s\.attack\.backRow \? copy\.stand\.brokenBack : copy\.stand\.broken/);
+test('D16 where do I stand: a broken block against the pipe says only the middle makes it; against their 1 the usual broken-block line', async () => {
+  assert.match(readFileSync(join(TOOL, readdirSync(TOOL).find((d) => existsSync(join(TOOL, d, 'app.js'))), 'app.js'), 'utf8'), /s\.attack\.backRow && s\.attack\.from === 6 \? copy\.stand\.brokenBack : copy\.stand\.broken/);
 });
 
 // ---------- D18: the set is the cue; the set and the defence are one motion (owner, 12 Dec) ----------
@@ -1015,7 +1018,7 @@ test('D18 where do I stand: after a set "Mihin liikut?" asks at once, the ball i
     const q = await question(page);
     if (!q.from) { await tapCourt(page, q.v.places[q.expected]); await still(page); await next(page); continue; }
     assert.ok(await page.locator('.ask-q').isVisible());
-    assert.match(await page.locator('.ask-q').innerText(), /Mihin liikut\?/);
+    assert.match(await page.locator('.ask-q').innerText(), /^Mihin liikut, kun vastustaja on passannut .+\?$/);
     assert.equal((await ballAt(page)).at, 'setter');
     assert.ok(!('flight' in (await stageData(page))), 'nothing flies before the answer');
     // the asked player is the learner's own answer: their disc is replaced by the tap, not moved
@@ -1041,6 +1044,42 @@ test('D18 where do I stand: after a set "Mihin liikut?" asks at once, the ball i
     assert.ok(!('flight' in d) && !('moving' in d) && !('answered' in d));
     assert.equal((await ballAt(page)).at, 'setter');
     break;
+  }
+  assert.deepEqual(page.errors, []);
+  await page.close();
+});
+
+test('D16 D19 the owner\'s screen (setter quiz, back-row attack from their 1, broken block, P at 2): both views put the same player in each spot; our 4 blocks alone on the ball, 3 off the net', async () => {
+  const byRole = (page) => page.$$eval('.stage .c-plates .plate', (ns) => ns.map((n) => `${[...n.classList].find((c) => c.startsWith('role-'))}/${n.dataset.place}@${n.getAttribute('transform')}`).sort());
+  const coach = await open('miksi/takakentta-1/');
+  for (let i = 0; i < 5; i++) await coach.getByRole('button', { name: 'Seuraava rotaatio' }).click();
+  assert.equal((await stageData(coach)).rotation, 'P2');
+  const want = await byRole(coach);
+  const s = situations['takakentta-1'];
+  assert.ok(want.includes(`role-yleispelaaja/4@translate(${s.places[4].x} ${s.places[4].y})`), 'our outside blocks on the ball');
+  assert.ok(want.includes(`role-keskipelaaja/3@translate(${s.places[3].x} ${s.places[3].y})`), 'the middle off the net');
+  await coach.close();
+  const quiz = await open('missa/passari/', { seed: 133 });
+  const q = await question(quiz);
+  assert.deepEqual([q.situation, q.rotation], ['takakentta-1', 'P2']);
+  await tapCourt(quiz, q.v.places[q.expected]);
+  const got = await byRole(quiz);
+  // the asked player (the setter) is drawn as the answer; everyone else exactly as in the coach view
+  assert.deepEqual(got.filter((x) => !x.startsWith('role-passari')), want.filter((x) => !x.startsWith('role-passari')));
+  await quiz.close();
+});
+
+test('owner 12 Dec: the quiz names the moment before the tap; the base position asks for the spot only, the defence after the set also for the area', async () => {
+  const page = await open('missa/passari/', { seed: 1 });
+  for (let k = 0; k < 6; k++) {
+    const q = await question(page);
+    const set = text(await page.locator('.ask-set').innerText());
+    if (q.from) assert.doesNotMatch(set, /Ennen passia/); else { assert.equal(set, 'Ennen passia'); assert.equal(text(await page.locator('.ask-q').innerText()), 'Mihin sijoitut ennen vastustajan passia?'); }
+    await tapCourt(page, q.v.places[q.expected]);
+    const v = await verdicts(page);
+    const hasArea = !!q.from && !!q.v.places[q.expected].area && !q.v.places[q.expected].blocker;
+    assert.deepEqual(v.map((x) => x.kind), hasArea ? ['place', 'area'] : ['place'], `${q.situation}`);
+    await next(page);
   }
   assert.deepEqual(page.errors, []);
   await page.close();

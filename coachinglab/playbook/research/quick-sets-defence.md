@@ -35,7 +35,7 @@ that the middle blocker can't close the block, which is slide 24's situation
 
 | Set | Who blocks | Spots and areas from |
 |---|---|---|
-| Satanen: their middle, behind their setter, at their 2 | our 4, alone (research pending) | slide 24 top-right (`rikkonainen-2`), unchanged |
+| Satanen: their middle, behind their setter, at their 2 | our 4 on the ball, 3 inside (D19) | slide 24 top-right (`rikkonainen-2`), but for 3 |
 | Fast set to their 4 | our 2, and 3 (D19) | slide 24 top-left (`rikkonainen-4`), but for 3 |
 
 The only change from slide 24 is the opponent who attacks (their middle for
@@ -52,12 +52,13 @@ net, short balls) is kept in the data as `cantMakeIt`, never shown as the
 answer. Everyone else keeps slide 24's spot. Slide 24's own broken block
 (`rikkonainen-4`, `rikkonainen-2`) keeps the middle off the net: that is the
 drawn case where the middle can't make it. Whether and how often the middle
-gets there on a fast set is research pending.
+gets there on a fast set: see middle-blocker-block-or-release.md.
 
-**Satanen, held for research.** The owner's view: our 4 blocks the slide
-alone almost always; the middle joins only on a very long slide. Until the
-research note lands, satanen keeps slide 24's block (our 4 alone, 3 off the
-net), marked `middleRule: research pending` on its 3.
+**Satanen.** The owner's view was that our 4 blocks the slide alone almost
+always. The research (middle-blocker-block-or-release.md §4: Afonso, Mesquita
+& Marcelino 2008; Team Alberta 15U–18U) does not support a single block as
+the default: satanen is a double, our 4 on the ball and 3 closing inside,
+with slide 24's 3 kept as `cantMakeIt` data.
 
 ## For the owner's check
 
