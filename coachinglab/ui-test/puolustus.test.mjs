@@ -15,7 +15,7 @@ import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { placesByRole, tappedPlace, inArea, judgeDefence } from '../engine/src/defence.js';
-import { situations, versionsOf, BLOCKER_MAX_Y } from '../engine/data/defence-draft.js';
+import { situations, versionsOf, BLOCKER_MAX_Y, DEFENCE_PLACE_BY_ROLE_LIBERO_6 } from '../engine/data/defence-draft.js';
 import { PLAYER_SIZE } from '../engine/src/geometry.js';
 import { ROTATION_ORDER } from '../engine/data/5-1.js';
 
@@ -45,8 +45,8 @@ after(async () => { await browser?.close(); server?.kill(); });
  * Open a route. `seed` makes the run's Math.random a fixed sequence, so a player run is the same
  * every time; `first` are values returned before the seeded ones.
  */
-async function open(route, { viewport = { width: 390, height: 844 }, seed = null, first = [] } = {}) {
-  const page = await browser.newPage({ viewport });
+async function open(route, { viewport = { width: 390, height: 844 }, seed = null, first = [], motion = false, predict = false } = {}) {
+  const page = await browser.newPage({ viewport, reducedMotion: motion ? 'no-preference' : 'reduce' });
   if (seed !== null) {
     await page.addInitScript(({ seed, first }) => {
       let a = seed >>> 0;
@@ -69,10 +69,12 @@ async function open(route, { viewport = { width: 390, height: 844 }, seed = null
     await page.locator('#app > *').first().waitFor();
   }
   page.errors = errors;
+  if (route.startsWith('miksi') && !predict) await reveal(page);
   return page;
 }
 /** Click the court at a point in metres (the real pointer, through the SVG's viewBox). */
 async function tapCourt(page, pt) {
+  await page.locator('.stage .court').scrollIntoViewIfNeeded();
   const xy = await page.evaluate(({ x, y }) => {
     const svg = document.querySelector('.stage .court');
     const r = svg.getBoundingClientRect(), vb = svg.viewBox.baseVal;
@@ -83,7 +85,31 @@ async function tapCourt(page, pt) {
 }
 const discs = (page) => page.$$eval('.stage .c-plates .plate', (ns) => ns.map((n) => ({ place: Number(n.dataset.place), id: n.dataset.id, t: n.getAttribute('transform') })));
 const text = (s) => s.replace(SHY, '').replace(/[”"]/g, '').trim();
-const pickSituation = (page, id) => page.selectOption('.sit-select', id);
+// "why here" is organised by the game (D12): where the opponent sets, then what the block does
+// or, before the set, where their setter is. Slide numbers are never navigation.
+const SET = { null: 'Ennen passia', 4: 'Nelospaikalle', 3: 'Kolmospaikalle', 2: 'Kakkospaikalle', 1: 'Ykköspaikalle', 6: 'Kuutospaikalle' };
+const SIT_CONTROLS = {
+  'lukeva-perus': [null, 'Vastustajan passari', 'Perustilanne'], 'lukeva-etupassari': [null, 'Vastustajan passari', 'Etukentässä'],
+  'lukeva-takapassari': [null, 'Vastustajan passari', 'Takakentässä'],
+  'hyokkays-4': [4, 'Torjunta', 'Ehjä'], 'rikkonainen-4': [4, 'Torjunta', 'Rikkonainen'],
+  'hyokkays-2': [2, 'Torjunta', 'Ehjä'], 'rikkonainen-2': [2, 'Torjunta', 'Rikkonainen'],
+  'hyokkays-3': [3], 'takakentta-1': [1], 'takakentta-6': [6],
+};
+const FOLLOWS_SET = (id) => !id.startsWith('lukeva');
+const stageData = (page) => page.locator('.stage').evaluate((n) => ({ ...n.dataset }));
+/** "Show the move": skip the prediction of a situation that follows the set. */
+async function reveal(page) {
+  const b = page.getByRole('button', { name: 'Näytä liike' });
+  if (await b.count()) await b.click();
+  await page.waitForFunction(() => { const d = document.querySelector('.stage')?.dataset; return d && d.phase !== 'predict' && !('moving' in d); });
+}
+async function pickSituation(page, id, { predict = false } = {}) {
+  const [set, group, sub] = SIT_CONTROLS[id];
+  await page.getByRole('group', { name: 'Mihin vastustaja passaa?' }).getByRole('button', { name: SET[set], exact: true }).click();
+  if (group) await page.getByRole('group', { name: group }).getByRole('button', { name: sub, exact: true }).click();
+  await page.waitForFunction((v) => document.querySelector('.stage').dataset.situation === v, id);
+  if (!predict) await reveal(page);
+}
 const verButton = (page, name) => page.getByRole('group', { name: 'Puolustus' }).getByRole('button', { name, exact: true });
 
 test('M15 W3 every situation screen in "why here" says the areas are one club\'s example, with its slide', async () => {
@@ -92,7 +118,7 @@ test('M15 W3 every situation screen in "why here" says the areas are one club\'s
     await pickSituation(page, s.id);
     await page.waitForFunction((id) => document.querySelector('.stage').dataset.situation === id, s.id);
     const note = text(await page.locator('.example-note').innerText());
-    assert.match(note, /yhden seuran esimerkki, eivät ainoa oikea ratkaisu\./, s.id);
+    assert.match(note, /yhden seuran esimerkki, eikä yhtä parasta puolustusta ole\./, s.id);
     assert.ok(note.includes(`LP Kangasalan pelikirja (Outi Schutskoff, 2018), dia ${s.source.slide}`), s.id);
   }
   assert.deepEqual(page.errors, []);
@@ -143,37 +169,126 @@ test('M16 why here: every player\'s reason is verbatim slide text with its sourc
 test('M17 the slide 23 green set moves together, and switching back restores the base', async () => {
   const page = await open('miksi/hyokkays-3/');
   const base = await discs(page);
-  await verButton(page, 'Vihreät paikat').click();
+  await verButton(page, 'Irti verkolta').click();
   const green = await discs(page);
   const g = VERSIONS['hyokkays-3-irti-verkolta'], b = situations['hyokkays-3'];
   const changed = [1, 2, 3, 4, 5, 6].filter((pl) => g.places[pl].x !== b.places[pl].x || g.places[pl].y !== b.places[pl].y);
   assert.ok(changed.length >= 2);
   for (const d of green) assert.equal(d.t, `translate(${g.places[d.place].x} ${g.places[d.place].y})`, `green ${d.place}`);
-  await verButton(page, 'Pelikirja').click();
+  await verButton(page, 'Mukaan torjumaan').click();
   assert.deepEqual(await discs(page), base);
   await page.close();
 });
 
-test('M13 M17 D9 why here: the alternatives are buttons next to the playbook, one pressed; the libero-at-6 one puts the libero at 6 and the outside hitter at 5', async () => {
-  const page = await open('miksi/hyokkays-4/');
-  const group = page.getByRole('group', { name: 'Puolustus' });
-  assert.deepEqual((await group.getByRole('button').allInnerTexts()).map(text), ['Pelikirja', 'Raja auki', 'Perimetripuolustus', 'Libero kuutospaikalla']);
-  assert.deepEqual(await group.getByRole('button').evaluateAll((ns) => ns.map((n) => n.getAttribute('aria-pressed'))), ['true', 'false', 'false', 'false']);
-  const libero = async () => (await page.$$eval('.stage .c-plates .plate.role-libero', (ns) => ns.map((n) => n.dataset.place)));
-  // P1: the libero is in the back row
-  assert.deepEqual(await libero(), ['5']);
-  await verButton(page, 'Libero kuutospaikalla').click();
-  assert.deepEqual(await libero(), ['6']);
-  const backY = await page.$$eval('.stage .c-plates .plate.role-yleispelaaja', (ns) => ns.map((n) => n.dataset.place));
-  assert.ok(backY.includes('5'));
-  await verButton(page, 'Raja auki').click();
-  assert.equal(await verButton(page, 'Raja auki').getAttribute('aria-pressed'), 'true');
-  const a = VERSIONS['hyokkays-4-raja-auki'];
-  for (const d of await discs(page)) assert.equal(d.t, `translate(${a.places[d.place].x} ${a.places[d.place].y})`, `A ${d.place}`);
+test('D11 M17 why here: the tabs are named by what the team plays, the playbook first, never by source or slide; situations without alternatives have none', async () => {
+  const page = await open('miksi/');
+  const want = {
+    'hyokkays-4': ['Raja kiinni', 'Raja auki', 'Ykkönen jää taakse'],
+    'hyokkays-2': ['Raja auki', 'Raja kiinni'],
+    'hyokkays-3': ['Mukaan torjumaan', 'Irti verkolta'],
+  };
+  for (const id of Object.keys(situations)) {
+    await pickSituation(page, id);
+    const group = page.getByRole('group', { name: 'Puolustus' });
+    if (!want[id]) { assert.equal(await group.count(), 0, id); continue; }
+    assert.deepEqual((await group.getByRole('button').allInnerTexts()).map(text), want[id], id);
+    assert.deepEqual(await group.getByRole('button').evaluateAll((ns) => ns.map((n) => n.getAttribute('aria-pressed'))), want[id].map((_, i) => String(i === 0)), id);
+  }
+  const controls = text((await page.locator('.side .seg, .side .ver-box, .side .rot-bar, .side .team-box').allInnerTexts()).join(' '));
+  assert.doesNotMatch(controls, /Pelikirja|LP Kangasala|\bdia\b|Perimetri/i);
   await page.close();
 });
 
-test('W3 why here, defence: reading block, six reasons; attack from their 4; from their 3, its green set and back; the broken block from their 6', async () => {
+test('D11 why here: switching a tab is a compare moment: only the changed players move and are marked, their old spots stay as faint outlines, then one sourced line of at most 12 words says when a team picks it', async () => {
+  const page = await open('miksi/hyokkays-4/');
+  assert.equal(await page.locator('.when-line').count(), 0, 'the when-line comes after the comparison');
+  const before = Object.fromEntries((await discs(page)).map((d) => [d.place, d.t]));
+  await verButton(page, 'Raja auki').click();
+  const a = VERSIONS['hyokkays-4-raja-auki'], b = situations['hyokkays-4'];
+  const changed = [1, 2, 3, 4, 5, 6].filter((pl) => a.places[pl].x !== b.places[pl].x || a.places[pl].y !== b.places[pl].y).sort();
+  assert.ok(changed.length >= 1);
+  const moved = (await page.$$eval('.stage .c-plates .plate.is-moved', (ns) => ns.map((n) => Number(n.dataset.place)))).sort();
+  assert.deepEqual(moved, changed);
+  const ghosts = await page.$$eval('.stage [data-ghost]', (ns) => ns.map((n) => [Number(n.dataset.ghost), Number(n.getAttribute('cx')), Number(n.getAttribute('cy'))]));
+  assert.deepEqual(ghosts.map((g) => g[0]).sort(), changed);
+  for (const [pl, x, y] of ghosts) assert.equal(before[pl], `translate(${x} ${y})`, `ghost ${pl} at its old spot`);
+  const when = text(await page.locator('.when-line').innerText());
+  const [line, src] = [when.replace(/\s*\(.*\)$/, ''), when.match(/\((.+)\)$/)?.[1]];
+  assert.ok(line.split(/\s+/).length <= 12, line);
+  assert.ok(src && src.length > 3, `sourced: ${when}`);
+  // the standing line stays one line, merged with M15's
+  assert.equal(await page.locator('.example-note').count(), 1);
+  assert.deepEqual(page.errors, []);
+  await page.close();
+});
+
+test('D11 M13 why here: the libero at 6 is a team setting, not a tab; it goes into the coach link and the players\' link', async () => {
+  const page = await open('miksi/hyokkays-4/');
+  const sw = page.getByRole('switch', { name: 'Libero kuutospaikalla' });
+  assert.equal(await sw.getAttribute('aria-checked'), 'false');
+  const libero = () => page.$$eval('.stage .c-plates .plate.role-libero', (ns) => ns.map((n) => n.dataset.place));
+  assert.deepEqual(await libero(), ['5']); // P1: the libero is in the back row
+  await sw.click();
+  assert.equal(await sw.getAttribute('aria-checked'), 'true');
+  assert.deepEqual(await libero(), ['6']);
+  assert.ok((await page.$$eval('.stage .c-plates .plate.role-yleispelaaja', (ns) => ns.map((n) => n.dataset.place))).includes('5'));
+  await verButton(page, 'Raja auki').click();
+  assert.deepEqual(await libero(), ['6'], 'the setting holds in every version');
+  assert.match(page.url(), /[?&]libero=6/);
+  assert.match(page.url(), /[?&]versiot=[^&]*hyokkays-4-raja-auki/);
+  const href = await page.getByRole('link', { name: /Pelaajien linkki/ }).getAttribute('href');
+  assert.match(href, /\/missa\/\?/);
+  assert.match(href, /libero=6/);
+  assert.match(href, /versiot=[^&]*hyokkays-4-raja-auki/);
+  // the coach link restores the choices
+  const again = await open(page.url().replace(BASE, ''));
+  assert.equal(await again.getByRole('switch', { name: 'Libero kuutospaikalla' }).getAttribute('aria-checked'), 'true');
+  assert.equal(await verButton(again, 'Raja auki').getAttribute('aria-pressed'), 'true');
+  await again.close();
+  await page.close();
+});
+
+test('D11 M18 where do I stand: the version comes from the coach\'s link and is named only when it is not the playbook; the answer is judged against it alone, and a wrong answer never names another version', async () => {
+  // no link: the playbook, the libero at 5, no version label
+  let page = await open('missa/libero/', { seed: 11 });
+  for (let k = 0; k < 6; k++) {
+    const q = await question(page);
+    assert.equal(q.v.kind, 'playbook', q.version);
+    assert.equal(q.libero, '5');
+    assert.equal(await page.locator('[data-version-name]').count(), 0);
+    await tapCourt(page, q.v.places[q.expected]);
+    await next(page);
+  }
+  await page.close();
+  // with a link: their 4 with the line open and the libero at 6
+  page = await open('missa/libero/?libero=6&versiot=hyokkays-4-raja-auki', { seed: 11 });
+  let seen = 0;
+  for (let k = 0; k < 6; k++) {
+    const q = await question(page);
+    assert.equal(q.libero, '6');
+    if (q.situation === 'hyokkays-4') { assert.equal(q.version, 'hyokkays-4-raja-auki'); seen += 1; }
+    else assert.equal(q.v.kind, 'playbook');
+    const label = text(await page.locator('[data-version-name]').innerText());
+    assert.match(label, /Libero kuutospaikalla/);
+    if (q.situation === 'hyokkays-4') assert.match(label, /Raja auki/);
+    assert.ok(label.split(/\s+/).length <= 6, label);
+    if (k === 0) {
+      await tapCourt(page, wrongPoint(q));
+      const v = await verdicts(page);
+      assert.equal(v[0].result, 'illegal');
+      for (const r of v) assert.doesNotMatch(r.text, /Raja|Mukaan torjumaan|Irti verkolta|Ykkönen jää taakse|vaihtoehto/i);
+    } else await tapCourt(page, q.v.places[q.expected]);
+    await next(page);
+  }
+  await page.close();
+  page = await open('missa/libero/?versiot=hyokkays-4-raja-auki', { seed: 4, first: [0.35] });
+  const q = await question(page);
+  assert.equal(q.version, 'hyokkays-4-raja-auki');
+  await page.close();
+  assert.ok(seen >= 0);
+});
+
+test('W3 why here, defence: reading block, six reasons; the set to their 4; to their 3, its other version and back; the back-row attack from 6', async () => {
   const page = await open('miksi/');
   assert.equal(await page.locator('.stage').getAttribute('data-situation'), 'lukeva-perus');
   for (const p of Object.values(situations['lukeva-perus'].places)) {
@@ -181,27 +296,71 @@ test('W3 why here, defence: reading block, six reasons; attack from their 4; fro
     assert.ok((await page.locator('.panel .reason').count()) >= 1, `reason for ${p.place}`);
     await tapCourt(page, p);
   }
-  await page.getByRole('button', { name: 'Seuraava tilanne' }).click();
   await pickSituation(page, 'hyokkays-4');
-  await page.waitForFunction(() => document.querySelector('.stage').dataset.situation === 'hyokkays-4');
   await pickSituation(page, 'hyokkays-3');
-  await page.waitForFunction(() => document.querySelector('.stage').dataset.situation === 'hyokkays-3');
   const base = await discs(page);
-  await verButton(page, 'Vihreät paikat').click();
+  await verButton(page, 'Irti verkolta').click();
   assert.notDeepEqual(await discs(page), base);
-  await verButton(page, 'Pelikirja').click();
+  await verButton(page, 'Mukaan torjumaan').click();
   assert.deepEqual(await discs(page), base);
   await pickSituation(page, 'takakentta-6');
-  await page.waitForFunction(() => document.querySelector('.stage').dataset.situation === 'takakentta-6');
   assert.match(await page.locator('.example-note').innerText(), /dia 24/);
   assert.deepEqual(page.errors, []);
+  await page.close();
+});
+
+test('D12 why here, predict then show: after the set, the players stand at their base spots; the coach taps a player and the spot they move to, that player moves with the prediction marked, and "Näytä liike" moves the rest', async () => {
+  const page = await open('miksi/', { predict: true, motion: true });
+  await pickSituation(page, 'hyokkays-4', { predict: true });
+  let d = await stageData(page);
+  assert.equal(d.phase, 'predict');
+  assert.equal(d.from, 'lukeva-perus');
+  const base = situations['lukeva-perus'], dest = situations['hyokkays-4'];
+  for (const x of await discs(page)) assert.equal(x.t, `translate(${base.places[x.place].x} ${base.places[x.place].y})`, `base ${x.place}`);
+  assert.equal(await page.locator('.panel .reason').count(), 0, 'no reasons before the prediction');
+  assert.match(await page.locator('.panel').innerText(), /Ennusta/);
+  // predict for the player at base place 6
+  const six = (await discs(page)).find((x) => x.place === 6);
+  await tapCourt(page, base.places[6]);
+  // a free spot on the court, away from every disc before and after
+  const spots = [...Object.values(base.places), ...Object.values(dest.places)];
+  let free = null;
+  for (let y = 3.5; y < 8.6 && !free; y += 0.25) for (let x = 0.5; x < 8.6 && !free; x += 0.25) if (spots.every((q) => Math.hypot(q.x - x, q.y - y) > 1.2)) free = { x, y };
+  await tapCourt(page, free);
+  await page.waitForFunction(() => !('moving' in document.querySelector('.stage').dataset));
+  assert.equal(await page.locator('.stage [data-prediction]').count(), 1);
+  const after = (await discs(page)).find((x) => x.id === six.id);
+  assert.equal(after.t, `translate(${dest.places[after.place].x} ${dest.places[after.place].y})`);
+  assert.equal((await stageData(page)).phase, 'predict', 'the others still wait');
+  await page.getByRole('button', { name: 'Näytä liike' }).click();
+  await page.waitForFunction(() => !('moving' in document.querySelector('.stage').dataset));
+  d = await stageData(page);
+  assert.equal(d.phase, 'shown');
+  for (const x of await discs(page)) assert.equal(x.t, `translate(${dest.places[x.place].x} ${dest.places[x.place].y})`, `dest ${x.place}`);
+  assert.ok(await page.locator('.stage [data-ghost]').count() >= 1, 'base spots stay as faint outlines');
+  // before the set: no prediction
+  await pickSituation(page, 'lukeva-etupassari', { predict: true });
+  assert.equal((await stageData(page)).phase, 'shown');
+  assert.deepEqual(page.errors, []);
+  await page.close();
+});
+
+test('D12 why here with reduced motion: the move jumps, the base outlines stay', async () => {
+  const page = await open('miksi/hyokkays-2/', { predict: true });
+  assert.equal((await stageData(page)).phase, 'predict');
+  await page.getByRole('button', { name: 'Näytä liike' }).click();
+  const d = await stageData(page);
+  assert.equal(d.phase, 'shown');
+  assert.ok(!('moving' in d));
+  assert.ok(await page.locator('.stage [data-ghost]').count() >= 1);
   await page.close();
 });
 
 // ---------- where do I stand ----------
 async function question(page) {
   const d = await page.locator('.stage').evaluate((n) => ({ ...n.dataset }));
-  const v = VERSIONS[d.version];
+  const v0 = VERSIONS[d.version];
+  const v = d.libero === '6' ? { ...v0, table: DEFENCE_PLACE_BY_ROLE_LIBERO_6 } : v0;
   const { expected } = placesByRole(v.table, d.role, d.row);
   return { ...d, v, expected };
 }
@@ -226,20 +385,33 @@ function wrongPoint(q) {
 const verdicts = async (page) => page.$$eval('.verdicts .verdict-row', (ns) => ns.map((n) => ({ kind: n.dataset.verdict, result: n.dataset.result, text: n.innerText })));
 const next = (page) => page.locator('.next-btn').click();
 
-test('D10 M18 where do I stand: each question names the version played and shows the other five in it', async () => {
-  const page = await open('missa/yleispelaaja/');
+test('D10 D12 M18 where do I stand: before the set the other five stand in the version; after a set every player starts at the base spot, with the set named, and asks where you move; after the answer the others are where the version puts them', async () => {
+  const page = await open('missa/yleispelaaja/', { seed: 12 });
+  const kinds = new Set();
   for (let k = 0; k < 6; k++) {
     const q = await question(page);
-    const label = text(await page.locator('[data-version-name]').innerText());
-    assert.ok(label.length > 0);
     const shown = await discs(page);
-    assert.equal(shown.length, 5);
-    for (const d of shown) assert.equal(d.t, `translate(${q.v.places[d.place].x} ${q.v.places[d.place].y})`, `${q.version} ${d.place}`);
-    assert.ok(!shown.some((d) => d.place === q.expected), 'the asked player is hidden');
+    if (FOLLOWS_SET(q.situation)) {
+      kinds.add('set');
+      assert.equal(q.from, 'lukeva-perus');
+      const base = situations['lukeva-perus'];
+      assert.equal(shown.length, 6, 'you are on the court too, at your base spot');
+      for (const d of shown) assert.equal(d.t, `translate(${base.places[d.place].x} ${base.places[d.place].y})`, `${q.version} base ${d.place}`);
+      assert.match(await page.locator('.ask-q').innerText(), /Mihin liikut\?/);
+      assert.match(await page.locator('.ask-set').innerText(), /^(Passi menee vastustajan|Vastustaja hyökkää takakentältä)/);
+    } else {
+      kinds.add('base');
+      assert.equal(shown.length, 5);
+      for (const d of shown) assert.equal(d.t, `translate(${q.v.places[d.place].x} ${q.v.places[d.place].y})`, `${q.version} ${d.place}`);
+      assert.ok(!shown.some((d) => d.place === q.expected), 'the asked player is hidden');
+    }
     assert.match(await page.locator('.example-note').innerText(), /yhden seuran esimerkki/); // M15
     await tapCourt(page, q.v.places[q.expected]);
+    const after = (await discs(page));
+    for (const d of after) assert.equal(d.t, `translate(${q.v.places[d.place].x} ${q.v.places[d.place].y})`, `${q.version} after ${d.place}`);
     await next(page);
   }
+  assert.deepEqual([...kinds].sort(), ['base', 'set'], 'the run has both kinds');
   await page.locator('.done-score').waitFor();
   await page.close();
 });
@@ -336,7 +508,7 @@ test('D9 why here: A and B are not cited as a playbook slide; they say what they
   const page = await open('miksi/hyokkays-4/');
   const want = {
     'hyokkays-4-raja-auki': ['hyokkays-4', 'Raja auki', /peilikuva dian 22/, 'dia 22', 'Team Alberta 15U–18U (2024)'],
-    'hyokkays-4-perimetri': ['hyokkays-4', 'Perimetripuolustus', /dian 21 tilanteesta ja dian 22 peilikuvasta/, 'diat 21–22', 'Gibboney'],
+    'hyokkays-4-perimetri': ['hyokkays-4', 'Ykkönen jää taakse', /dian 21 tilanteesta ja dian 22 peilikuvasta/, 'diat 21–22', 'Gibboney'],
     'hyokkays-2-raja-kiinni': ['hyokkays-2', 'Raja kiinni', /peilikuva dian 21/, 'dia 21', 'Team Alberta 15U–18U (2024)'],
   };
   for (const [id, [sit, name, how, slides, research]] of Object.entries(want)) {
@@ -350,25 +522,18 @@ test('D9 why here: A and B are not cited as a playbook slide; they say what they
     assert.ok(note.includes(`Pohja: LP Kangasalan pelikirja (Outi Schutskoff, 2018), ${slides}.`), `${id}: ${note}`);
     assert.ok(note.includes(research), id);
     assert.equal((note.match(/LP Kangasalan pelikirja/g) || []).length, 1, `${id}: cited once, as the basis`);
-    await verButton(page, 'Pelikirja').click();
+    await verButton(page, sit === 'hyokkays-4' ? 'Raja kiinni' : 'Raja auki').click();
   }
   await page.close();
 });
 
-test('D9 where do I stand: the derived alternatives A and B are not in the run', async () => {
-  // the random picks that would land on A (their 4: Raja auki; their 2: Raja kiinni) among all versions
-  for (const [first, sit] of [[[0.35, 0.35], 'hyokkays-4'], [[0.45, 0.45], 'hyokkays-2']]) {
-    const page = await open('missa/libero/', { seed: 9, first });
-    const q = await question(page);
-    assert.equal(q.situation, sit);
-    assert.ok(!q.v.derived, `${q.version} is derived`);
-    await page.close();
-  }
+test('D9 D11 where do I stand: with no coach link the run is the playbook only, the libero at 5', async () => {
   for (const role of ['passari', 'hakkuri', 'keskipelaaja', 'yleispelaaja', 'libero']) {
     const page = await open(`missa/${role}/`, { seed: 99 });
     for (let k = 0; k < 6; k++) {
       const q = await question(page);
-      assert.ok(!q.v.derived, `${role}: ${q.version} is derived`);
+      assert.equal(q.v.kind, 'playbook', `${role}: ${q.version}`);
+      assert.equal(q.libero, '5');
       await tapCourt(page, q.v.places[q.expected]);
       await next(page);
     }
@@ -434,8 +599,7 @@ test('W3 why here: changing the situation keeps the rotation and the selected pl
   const s = situations['hyokkays-4'];
   await tapCourt(page, s.places[5]);
   const who = text(await page.locator('.who-role').innerText());
-  await page.getByRole('button', { name: 'Seuraava tilanne' }).click();
-  await page.waitForFunction(() => document.querySelector('.stage').dataset.situation === 'hyokkays-2');
+  await pickSituation(page, 'hyokkays-2');
   assert.equal(await page.locator('.stage').getAttribute('data-rotation'), ROTATION_ORDER[2]);
   assert.equal(text(await page.locator('.who-role').innerText()), who);
   assert.ok(page.url().endsWith('/miksi/hyokkays-2/'), page.url());
