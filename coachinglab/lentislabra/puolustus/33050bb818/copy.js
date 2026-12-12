@@ -118,8 +118,8 @@ export const copy = {
     broken: 'Rikkonainen',
     setter: 'Vastustajan passari',
     basic: 'Perustilanne',
-    front: 'Etukentässä',
-    backRow: 'Takakentässä',
+    front: 'Etukentällä',
+    backRow: 'Takakentällä',
   },
   predict: {
     hint: 'Ennusta ensin: napauta pelaajaa ja sitten paikkaa, johon hän liikkuu.',
