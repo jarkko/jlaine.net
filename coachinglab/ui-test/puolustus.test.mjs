@@ -89,8 +89,8 @@ const text = (s) => s.replace(SHY, '').replace(/[”"]/g, '').trim();
 // or, before the set, where their setter is. Slide numbers are never navigation.
 const SET = { null: 'Ennen passia', 4: 'Nelospaikalle', 3: 'Kolmospaikalle', 2: 'Kakkospaikalle', 1: 'Ykköspaikalle', 6: 'Kuutospaikalle' };
 const SIT_CONTROLS = {
-  'lukeva-perus': [null, 'Vastustajan passari', 'Perustilanne'], 'lukeva-etupassari': [null, 'Vastustajan passari', 'Etukentässä'],
-  'lukeva-takapassari': [null, 'Vastustajan passari', 'Takakentässä'],
+  'lukeva-perus': [null, 'Vastustajan passari', 'Perustilanne'], 'lukeva-etupassari': [null, 'Vastustajan passari', 'Etukentällä'],
+  'lukeva-takapassari': [null, 'Vastustajan passari', 'Takakentällä'],
   'hyokkays-4': [4, 'Torjunta', 'Ehjä'], 'rikkonainen-4': [4, 'Torjunta', 'Rikkonainen'],
   'hyokkays-2': [2, 'Torjunta', 'Ehjä'], 'rikkonainen-2': [2, 'Torjunta', 'Rikkonainen'],
   'hyokkays-3': [3], 'takakentta-1': [1], 'takakentta-6': [6],
