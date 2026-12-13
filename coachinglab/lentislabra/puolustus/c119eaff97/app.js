@@ -2,8 +2,8 @@
 // shell. Every verdict comes from lib/src/defence.js (place by role, inside the version's area);
 // every reason is verbatim slide text from lib/data/defence-reasons.js (M16).
 import { defenceLineup, judgeDefence } from './lib/src/defence.js';
-import { formations, ROTATION_ORDER } from './lib/data/5-1.js';
-import { situations, versionsOf, BLOCKER_MAX_Y, DEFENCE_PLACE_BY_ROLE, DEFENCE_PLACE_BY_ROLE_LIBERO_6 } from './lib/data/defence-draft.js';
+import { formations } from './lib/data/5-1.js';
+import { situations, versionsOf, BLOCKER_MAX_Y, DEFENCE_PLACE_BY_ROLE, DEFENCE_PLACE_BY_ROLE_LIBERO_6, SETTER_ROWS } from './lib/data/defence-draft.js';
 import { ROLE_LINES, SITUATION_LINES } from './lib/data/defence-reasons.js';
 import { copy, shy } from './copy.js';
 import { createCourt, el as svgEl } from './court.js';
@@ -46,6 +46,11 @@ const cap = (s) => s[0].toUpperCase() + s.slice(1);
 const pick = (a) => a[Math.floor(Math.random() * a.length)];
 
 /** Where each player of a rotation stands in a version: role, row, defensive place, spot, area. */
+// D20: the tool shows our setter's row, not six rotations; each row draws its first rotation
+const SETTER_ROW_IDS = ['front', 'back'];
+const rotationOf = (row) => SETTER_ROWS[row][0];
+/** The same player across the setter rows: the setter and the opposite by role, the others by role and row. */
+const roleKey = (p) => (['passari', 'hakkuri', 'libero'].includes(p.role) ? p.role : `${p.role}/${p.row}`);
 const lineupIn = (version, rid) => defenceLineup(formations[rid].players, version.table)
   .map((p) => { const s = version.places[p.defPlace]; return { ...p, x: s.x, y: s.y, blocker: s.blocker, area: s.area }; });
 /** The opponents drawn: the setter in a reading-block situation, else the attacker. */
@@ -282,12 +287,12 @@ function start() {
 // version tab is a compare moment (D11): the changed players move and are marked, their old spots
 // stay as faint outlines, then one sourced line says when a team picks it (Alfieri et al. 2013).
 function whyHere(sitId) {
-  let sid = sitId, rot = 0, selectedId = null, selectedKey = null;
+  let sid = sitId, setterRow = 'back', selectedId = null, selectedKey = null;
   const team = teamFrom(location.search);
   let phase = 'shown', revealed = new Set(), predictions = new Map(), ghosts = [], movedIds = new Set(), compared = false, anim = null;
   const vers = () => tabVersions(versionsOf(situations[sid]));
   const version = () => withTeam(teamVersion(situations[sid], team), team);
-  const rid = () => ROTATION_ORDER[rot];
+  const rid = () => rotationOf(setterRow);
   const players = () => lineupIn(version(), rid());
   const baseOf = () => Object.fromEntries(lineupIn(withTeam(versionsOf(situations[BASE_ID])[0], team), rid()).map((p) => [p.id, p]));
 
@@ -308,11 +313,10 @@ function whyHere(sitId) {
   const setterSeg = seg(copy.set.setter, [{ key: 'basic', text: copy.set.basic }, { key: 'front', text: copy.set.front }, { key: 'backRow', text: copy.set.backRow }],
     (k) => setSituation(gameSituation(null, k)));
   const subBox = h('div', { class: 'sub-box' });
-  const rotLabel = h('div', { class: 'rot-label' });
-  const rotBar = h('div', { class: 'rot-bar' },
-    h('button', { class: 'icon-btn icon-btn-lg', 'aria-label': copy.why.prevRotation, onclick: () => setRotation(rot - 1) }, icon('prev')),
-    rotLabel,
-    h('button', { class: 'icon-btn icon-btn-lg', 'aria-label': copy.why.nextRotation, onclick: () => setRotation(rot + 1) }, icon('next')));
+  // D20: our setter's row, one two-way choice (owner, 13 Dec), with what it changes underneath
+  const oursSeg = seg(copy.ours.caption, SETTER_ROW_IDS.map((k) => ({ key: k, text: copy.ours[k] })), (k) => setSetterRow(k), 'seg-ours');
+  const oursSub = h('p', { class: 'seg-sub' });
+  const oursBox = h('div', { class: 'ours-box' }, oursSeg.node, oursSub);
   const verBox = h('div', { class: 'ver-box' });
   let tabs = null;
   const liberoSw = h('button', { type: 'button', role: 'switch', class: 'switch', 'aria-checked': 'false', onclick: () => setLibero(!team.libero6) },
@@ -328,10 +332,10 @@ function whyHere(sitId) {
     header({ title: copy.why.title }),
     h('div', { class: 'play' },
       h('div', { class: 'field-col' }, stage, note),
-      h('div', { class: 'side' }, setSeg.node, subBox, rotBar, verBox, panel, teamBox, playersLink))));
+      h('div', { class: 'side' }, setSeg.node, subBox, oursBox, verBox, panel, teamBox, playersLink))));
 
   function remember() { history.replaceState(history.state, '', link(`miksi/${sid}`) + teamQuery(team)); }
-  // one owner for the move: a new move, situation or rotation stops the running one
+  // one owner for the move: a new move, situation or setter row stops the running one
   let cancelAnim = () => {};
   function stopAnim() { cancelAnim(); cancelAnim = () => {}; anim = null; delete stage.dataset.moving; delete stage.dataset.flight; }
   // D18: the set is played once the move is shown (all of it, or a player's); before, the ball waits in their setter's hands
@@ -340,32 +344,35 @@ function whyHere(sitId) {
     stopAnim(); ghosts = []; movedIds = new Set(); compared = false; predictions = new Map();
     phase = followsSet(sid) ? 'predict' : 'shown'; revealed = new Set();
   }
-  // a new situation keeps the rotation and the selected player (same role, same row)
+  // a new situation keeps the setter row and the selected player (same role, same row)
   function setSituation(id) {
     if (!id || id === sid) return;
     sid = id; resetMoves(); remember(); keepSelection(); draw();
   }
-  // a new rotation keeps the phase: a move already shown is not asked again
-  function setRotation(i) {
-    rot = (i + 6) % 6; stopAnim(); ghosts = []; movedIds = new Set(); predictions = new Map();
+  // a new setter row keeps the phase: a move already shown is not asked again. The setter and the
+  // opposite change rows, so they swap 1 and 2; everyone else stays (D20)
+  function setSetterRow(k) {
+    if (k === setterRow) return;
+    predictions = new Map();
     if (phase === 'predict') revealed = new Set();
-    keepSelection(); draw();
+    compareMove(() => { setterRow = k; }, false, roleKey);
   }
   /** Move from the spots drawn now to the new ones: the compare moment (D11). */
   // Before the move is shown only what is drawn is compared: players still at their base spots
   // stay there, so a switch never gives the destinations away.
-  function compareMove(change, isVersion) {
+  // `keyOf` names the same player before and after: the id, or across setter rows the role (D20)
+  function compareMove(change, isVersion, keyOf = (p) => p.id) {
     stopAnim();
-    const old = Object.fromEntries(drawn().map((p) => [p.id, p]));
+    const old = Object.fromEntries(drawn().map((p) => [keyOf(p), p]));
     change();
     const now = drawn();
-    const changed = now.filter((p) => old[p.id] && (old[p.id].x !== p.x || old[p.id].y !== p.y));
-    ghosts = changed.map((p) => ({ x: old[p.id].x, y: old[p.id].y, place: p.defPlace }));
+    const changed = now.filter((p) => old[keyOf(p)] && (old[keyOf(p)].x !== p.x || old[keyOf(p)].y !== p.y));
+    ghosts = changed.map((p) => ({ x: old[keyOf(p)].x, y: old[keyOf(p)].y, place: p.defPlace }));
     movedIds = new Set(changed.map((p) => p.id));
     compared = isVersion && phase === 'shown';
     remember(); keepSelection();
     // D18: after the set, a switch replays the set with the changed players' moves
-    play(new Map(changed.map((p) => [p.id, old[p.id]])), setPlayed() && changed.length > 0);
+    play(new Map(changed.map((p) => [p.id, old[keyOf(p)]])), setPlayed() && changed.length > 0);
   }
   function setVersion(i) {
     const all = vers();
@@ -375,10 +382,10 @@ function whyHere(sitId) {
   function setLibero(on) { compareMove(() => { team.libero6 = on; }, false); }
   function keepSelection() {
     if (!selectedKey) return;
-    const p = players().find((q) => `${q.role}/${q.row}` === selectedKey);
+    const p = players().find((q) => roleKey(q) === selectedKey);
     selectedId = p ? p.id : null;
   }
-  function select_(p) { selectedId = p && p.id !== selectedId ? p.id : null; selectedKey = selectedId ? `${p.role}/${p.row}` : null; draw(); }
+  function select_(p) { selectedId = p && p.id !== selectedId ? p.id : null; selectedKey = selectedId ? roleKey(p) : null; draw(); }
   /** Animate the players in `from` (id → spot) to where they stand now; with `withSet`, as one motion with the set (D18). */
   function play(from, withSet) {
     // a move already running ends where it was heading
@@ -435,7 +442,8 @@ function whyHere(sitId) {
     if (passSegs[g.set]) { passSegs[g.set].set(g.pass); subs.push(passSegs[g.set].node); }
     if (g.set === null) { setterSeg.set(g.sub); subs.push(setterSeg.node); } else if (g.sub) { blockSeg.set(g.sub); subs.push(blockSeg.node); }
     if (subs.length !== subBox.children.length || subs.some((n, i) => subBox.children[i] !== n)) subBox.replaceChildren(...subs);
-    rotLabel.replaceChildren(h('div', { class: 'rot-name' }, h('span', { class: 'rot-big display' }, rid()), h('span', { class: 'rot-sub' }, copy.rotationName(rid().slice(1)))), minimap(rid()));
+    oursSeg.set(setterRow);
+    oursSub.textContent = copy.ours.sub[setterRow];
     const all = vers();
     if (all.length > 1) {
       if (!tabs || tabs.sid !== sid) { tabs = versionTabs(all, setVersion); tabs.sid = sid; verBox.replaceChildren(tabs.node); }
@@ -443,7 +451,7 @@ function whyHere(sitId) {
     } else { tabs = null; verBox.replaceChildren(); }
     liberoSw.setAttribute('aria-checked', String(team.libero6));
     playersLink.setAttribute('href', link('missa') + teamQuery(team));
-    Object.assign(stage.dataset, { situation: sid, version: v.id, rotation: rid(), phase, libero: team.libero6 ? '6' : '5' });
+    Object.assign(stage.dataset, { situation: sid, version: v.id, setter: setterRow, rotation: rid(), phase, libero: team.libero6 ? '6' : '5' });
     if (followsSet(sid)) stage.dataset.from = BASE_ID; else delete stage.dataset.from;
     court.render({ players: ps, selectedId, areas: phase === 'predict' ? 'none' : 'all', opponents: opponentsOf(v), ghosts, predictions: [...predictions.values()] });
     if (!anim) placeBall(court, v, setPlayed());
@@ -472,10 +480,6 @@ function whyHere(sitId) {
       return;
     }
     panel.replaceChildren(whoNode, ...quoteNodes(reasonsFor(v, p)), revealBtn);
-  }
-  function minimap(r) {
-    const at = Object.fromEntries(formations[r].players.map((q) => [q.place, q]));
-    return h('div', { class: 'minimap', 'aria-hidden': 'true' }, [4, 3, 2, 5, 6, 1].map((pl) => h('span', { class: `mm role-${at[pl].role}` }, h('b', {}, copy.roleLetter[at[pl].role]), h('i', {}, String(pl)))));
   }
   court.svg.addEventListener('pointerdown', (e) => {
     if (anim) return;
@@ -516,7 +520,7 @@ function standPick() {
 }
 
 /**
- * Six questions for a role: random situation and rotation, no two the same. The version is the
+ * Six questions for a role: random situation and setter row (D20), no two the same. The version is the
  * team's (D11: from the coach's link, else the playbook), judged against it alone (D10). After a
  * set, the question starts from the base spots (D12).
  */
@@ -525,16 +529,16 @@ function questions(role, team) {
   for (let guard = 0; out.length < RUN_LENGTH && guard < 500; guard++) {
     const s = situations[pick(SITUATION_IDS)];
     const v = withTeam(teamVersion(s, team), team);
-    const rid = pick(ROTATION_ORDER);
+    const setter = pick(SETTER_ROW_IDS), rid = rotationOf(setter);
     const lineup = lineupIn(v, rid);
     const cands = lineup.filter((p) => p.role === role);
     if (!cands.length) continue;
     const you = pick(cands);
-    const key = `${s.id}/${rid}/${you.row}`;
+    const key = `${s.id}/${setter}/${you.row}`;
     if (seen.has(key)) continue;
     seen.add(key);
     const from = followsSet(s.id) ? lineupIn(withTeam(versionsOf(situations[BASE_ID])[0], team), rid) : null;
-    out.push({ s, v, rid, lineup, you, from });
+    out.push({ s, v, setter, rid, lineup, you, from });
   }
   return out;
 }
@@ -581,17 +585,17 @@ function standRun(role) {
     cancelMove(); cancelMove = () => {};
     q = queue[i]; answered = false; crosshair = { ...CROSSHAIR };
     delete stage.dataset.answered;
-    Object.assign(stage.dataset, { situation: q.s.id, version: q.v.id, rotation: q.rid, role, row: q.you.row, libero: team.libero6 ? '6' : '5' });
+    Object.assign(stage.dataset, { situation: q.s.id, version: q.v.id, setter: q.setter, rotation: q.rid, role, row: q.you.row, libero: team.libero6 ? '6' : '5' });
     if (q.from) stage.dataset.from = BASE_ID; else delete stage.dataset.from;
     court.render(asking());
     note.replaceChildren(h('p', { class: 'slide-title' }, q.s.name), exampleNote(q.v));
     // D18: the set is named and the ball waits in their setter's hands; the answer plays the set
-    const askQ = h('h2', { class: 'ask-q display' }, q.from ? moveQuestion(q.s) : copy.stand.prompt);
+    const askQ = h('h2', { class: 'ask-q display' }, q.from ? shy(moveQuestion(q.s)) : copy.stand.prompt);
     const askHint = h('p', { class: 'ask-hint' }, copy.stand.tapHint);
     placeBall(court, q.v, false);
     prompt.replaceChildren(
       h('div', { class: 'ask' },
-        h('div', { class: 'ask-rot' }, h('span', { class: 'ask-sit' }, shy(copy.situations[q.s.id])), h('span', { class: 'rot-sub' }, `${q.rid} · ${copy.rotationName(q.rid.slice(1))}`))),
+        h('div', { class: 'ask-rot' }, h('span', { class: 'ask-sit' }, shy(copy.situations[q.s.id])), h('span', { class: 'rot-sub' }, copy.ours.line[q.setter]))),
       label() ? h('p', { class: 'ask-version' }, h('span', { class: 'muted' }, `${copy.stand.playing}: `), h('b', { 'data-version-name': '' }, label())) : '',
       // owner 12 Dec: the moment asked about is named before the tap, as the coach view names it
       h('p', { class: 'ask-set' }, q.from ? setLine(q.s) : copy.stand.beforeSet),

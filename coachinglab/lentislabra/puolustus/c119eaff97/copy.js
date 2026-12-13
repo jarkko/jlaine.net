@@ -41,7 +41,6 @@ export const copy = {
   roleLetter: { passari: 'P', hakkuri: 'H', keskipelaaja: 'K', yleispelaaja: 'Y', libero: 'L' },
   // the asked player by role, as in the receive tool: etu- and taka- only for passari and yleispelaaja
   rowRole: (role, row) => (['passari', 'yleispelaaja'].includes(role) ? `${row === 'front' ? 'etu' : 'taka'}${role}` : role),
-  rotationName: (n) => `Passari ${n}‑paikalla`,
   back: 'Alkuun',
   backUp: 'Takaisin',
   // short names for the situation picker; the slide's own title is shown under the court
@@ -80,6 +79,17 @@ export const copy = {
     'hyokkays-4-perimetri': { text: 'Kun vastustaja lyö enemmän kuin pelaa peippejä.', src: 'J. Forman, coachingvb; B. Gibboney, AVCA (2014)' },
     'hyokkays-3': { text: 'Hyökkäyksen nopeus ratkaisee: nopeaa vastaan mennään mukaan torjumaan.', src: `${SOURCE}, dia 23` },
     'hyokkays-3-irti-verkolta': { text: 'Hyökkäyksen nopeus ratkaisee: kun ehtii, lähdetään irti verkolta.', src: `${SOURCE}, dia 23` },
+  },
+  // D20: our setter's row, the only difference between rotations in defence (owner, 13 Dec)
+  ours: {
+    caption: 'Oma passari',
+    front: 'Etukentällä',
+    back: 'Takakentällä',
+    line: { front: 'Oma passari etukentällä', back: 'Oma passari takakentällä' },
+    sub: {
+      front: 'Passari pelaa kakkospaikalla ja hakkuri ykköspaikalla.',
+      back: 'Passari pelaa ykköspaikalla ja hakkuri kakkospaikalla.',
+    },
   },
   // D9 C as a team setting (D11), in the coach's link
   libero: {
@@ -140,8 +150,6 @@ export const copy = {
     situation: 'Tilanne',
     prevSituation: 'Edellinen tilanne',
     nextSituation: 'Seuraava tilanne',
-    prevRotation: 'Edellinen rotaatio',
-    nextRotation: 'Seuraava rotaatio',
     version: 'Puolustus',
     place: (n) => `Paikka ${n}`,
     blocker: 'torjuu',
@@ -157,7 +165,7 @@ export const copy = {
   stand: {
     title: 'Missä pelaan?',
     pickRole: 'Valitse roolisi',
-    pickRoleSub: 'Kuusi kysymystä eri tilanteista ja rotaatioista.',
+    pickRoleSub: 'Kuusi kysymystä eri tilanteista.',
     // owner 12 Dec: the question says the moment and what is asked, so it reads on its own
     prompt: 'Mihin sijoitut ennen vastustajan passia?',
     moveTo: (n, high) => `Mihin liikut, kun vastustaja on passannut ${high ? 'korkean passin ' : ''}${PLACE_STEM[n]}paikalle?`,

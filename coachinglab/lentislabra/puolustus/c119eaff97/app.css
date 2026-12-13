@@ -128,19 +128,11 @@ a { color: var(--color-primary); text-underline-offset: 3px; }
 .play { flex: 1; display: grid; gap: 12px; padding: 0 12px calc(16px + env(safe-area-inset-bottom)); align-content: start; }
 .side { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
 
-/* rotation bar */
-.rot-bar { display: flex; align-items: center; gap: 10px; }
-.rot-label { flex: 1; min-width: 0; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-.rot-label.flip .rot-big { animation: flip var(--dur-base) var(--ease); }
-@keyframes flip { from { opacity: 0; transform: translateY(8px) skewX(-8deg); } to { opacity: 1; transform: none; } }
-.rot-name { display: flex; flex-direction: column; min-width: 0; }
-.rot-big { font-size: var(--text-2xl); display: inline-block; }
+/* our setter's row (D20) and the quiz's case line */
+.ours-box { display: grid; gap: 6px; }
+.seg-ours .seg-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.seg-sub { margin: 0; font-size: var(--text-sm); color: var(--color-muted); }
 .rot-sub { font-size: var(--text-xs); color: var(--color-muted); font-weight: 550; line-height: 1.2; }
-.minimap { display: grid; grid-template-columns: repeat(3, 26px); grid-auto-rows: 22px; gap: 3px; flex: none; }
-.mm { display: flex; align-items: baseline; justify-content: center; gap: 1px; border-radius: 4px; background: var(--color-base-300); color: var(--color-base-content); font-family: var(--font-display); font-style: italic; line-height: 22px; transform: skewX(-8deg); }
-.mm b { font-weight: 850; font-size: 12px; }
-.mm i { font-size: 9px; font-weight: 600; opacity: 0.75; }
-.mm.is-hi { outline: 2.5px solid var(--color-primary); outline-offset: 1px; }
 
 /* panel */
 .panel { background: var(--color-base-100); border-radius: var(--radius-lg); padding: 16px; min-height: 120px; display: flex; flex-direction: column; gap: 12px; }
@@ -297,8 +289,6 @@ p.rule-cite { margin-top: 2px; padding-left: 14px; font-size: var(--text-xs, 13p
   .bar .btn-sm { padding: 0; width: var(--size-target); }
 }
 @media (max-width: 359px) {
-  .minimap { grid-template-columns: repeat(3, 22px); grid-auto-rows: 20px; }
-  .rot-big { font-size: var(--text-xl); }
   .door { grid-template-columns: 92px 1fr; }
   .door-title { font-size: 21px; }
   .pips { gap: 3px; } .pip { width: 18px; height: 20px; }
