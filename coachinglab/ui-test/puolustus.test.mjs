@@ -642,11 +642,13 @@ test('the tool is named Puolustus, as the receive tool is Vastaanotto: start tit
   await page.close();
 });
 
-test('the Lentislabra page links Puolustus the way it links Vastaanotto', () => {
+// Owner 13 Dec: the tool isn't ready for the lab's real users, so Lentislabra doesn't link it
+// until the owner says so; the pages stay reachable by URL for review.
+test('the Lentislabra page links Vastaanotto but not Puolustus yet', () => {
   const hub = readFileSync(join(REPO, 'source/coachinglab/lentislabra/index.html'), 'utf8');
   const card = (slug, name) => new RegExp(`<a class="card" href="/coachinglab/lentislabra/${slug}/">\\s*\\{% include coachinglab-court\\.svg %\\}\\s*<div>\\s*<h2>${name}</h2>\\s*<p>[^<]+</p>\\s*<span class="cta">Avaa</span>`);
   assert.match(hub, card('vastaanotto', 'Vastaanotto'));
-  assert.match(hub, card('puolustus', 'Puolustus'));
+  assert.doesNotMatch(hub, /lentislabra\/puolustus/);
   assert.doesNotMatch(hub, /tulossa|coming soon/i);
 });
 
