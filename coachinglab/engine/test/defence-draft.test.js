@@ -3,7 +3,8 @@ import assert from 'node:assert/strict';
 import { ROLES } from '../src/index.js';
 import { formations, ROTATION_ORDER } from '../data/5-1.js';
 import { PLAYER_SIZE } from '../src/geometry.js';
-import { situations, DEFENCE_PLACE_BY_ROLE, defencePlace, STATUS, BLOCKER_MAX_Y, SLIDE_24_BACK_ROW, BLOCK_Y, versionsOf } from '../data/defence-draft.js';
+import { situations, DEFENCE_PLACE_BY_ROLE, defencePlace, STATUS, BLOCKER_MAX_Y, SLIDE_24_BACK_ROW, BLOCK_Y, versionsOf, SETTER_ROWS, setterRowOf } from '../data/defence-draft.js';
+import { defenceLineup } from '../src/defence.js';
 
 const PLACES = [1, 2, 3, 4, 5, 6];
 const BACK_ROW = new Set([5, 6, 1]);
@@ -388,4 +389,28 @@ test('audit 12 Dec: the free front player stands 1–1.7 m off the net on the fa
   const six = situations['hyokkays-3'].places[6];
   assert.equal(six.y, 6.5);
   assert.ok(inArea(six, six.area));
+});
+
+test('D20: within each setter row the three rotations give every role the same place and spot, in every version', () => {
+  assert.deepEqual([...SETTER_ROWS.front, ...SETTER_ROWS.back].sort(), [...ROTATION_ORDER].sort());
+  for (const rid of ROTATION_ORDER) {
+    const setter = formations[rid].players.find((p) => p.role === 'passari');
+    assert.equal(setterRowOf(rid), setter.place >= 2 && setter.place <= 4 ? 'front' : 'back', rid);
+  }
+  // a role and row names one player (the two middles and the two outsides are one per row)
+  const spots = (v, rid) => Object.fromEntries(defenceLineup(formations[rid].players, v.table)
+    .map((p) => { const s = v.places[p.defPlace]; return [`${p.role}/${p.row}`, { place: p.defPlace, x: s.x, y: s.y, blocker: !!s.blocker, area: s.area || null }]; }));
+  const differ = [];
+  for (const s of Object.values(situations)) {
+    for (const v of versionsOf(s)) {
+      for (const [row, rids] of Object.entries(SETTER_ROWS)) {
+        const first = spots(v, rids[0]);
+        assert.equal(Object.keys(first).length, 6, `${v.id} ${rids[0]}: six role/row keys`);
+        for (const rid of rids.slice(1)) {
+          try { assert.deepEqual(spots(v, rid), first); } catch { differ.push(`${v.id} ${row}: ${rid} ≠ ${rids[0]}`); }
+        }
+      }
+    }
+  }
+  assert.deepEqual(differ, []);
 });

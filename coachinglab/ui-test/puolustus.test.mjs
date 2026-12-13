@@ -17,7 +17,6 @@ import { fileURLToPath } from 'node:url';
 import { placesByRole, tappedPlace, inArea, judgeDefence } from '../engine/src/defence.js';
 import { situations, versionsOf, BLOCKER_MAX_Y, DEFENCE_PLACE_BY_ROLE_LIBERO_6 } from '../engine/data/defence-draft.js';
 import { PLAYER_SIZE } from '../engine/src/geometry.js';
-import { ROTATION_ORDER } from '../engine/data/5-1.js';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const REPO = join(HERE, '../..');
@@ -197,7 +196,7 @@ test('D11 M17 why here: the tabs are named by what the team plays, the playbook 
     assert.deepEqual((await group.getByRole('button').allInnerTexts()).map(text), want[id], id);
     assert.deepEqual(await group.getByRole('button').evaluateAll((ns) => ns.map((n) => n.getAttribute('aria-pressed'))), want[id].map((_, i) => String(i === 0)), id);
   }
-  const controls = text((await page.locator('.side .seg, .side .ver-box, .side .rot-bar, .side .team-box').allInnerTexts()).join(' '));
+  const controls = text((await page.locator('.side .seg, .side .ver-box, .side .ours-box, .side .team-box').allInnerTexts()).join(' '));
   assert.doesNotMatch(controls, /Pelikirja|LP Kangasala|\bdia\b|Perimetri/i);
   await page.close();
 });
@@ -599,21 +598,22 @@ test('M18 where do I stand by keyboard: the crosshair is drawn when the court ha
   await page.close();
 });
 
-test('W3 why here: changing the situation keeps the rotation and the selected player', async () => {
+const ours = (page, row) => page.getByRole('group', { name: 'Oma passari' }).getByRole('button', { name: row === 'front' ? 'Oma passari etukentällä' : 'Oma passari takakentällä' });
+
+test('W3 why here: changing the situation keeps the setter row and the selected player', async () => {
   const page = await open('miksi/hyokkays-4/');
-  await page.getByRole('button', { name: 'Seuraava rotaatio' }).click();
-  await page.getByRole('button', { name: 'Seuraava rotaatio' }).click();
-  assert.equal(await page.locator('.stage').getAttribute('data-rotation'), ROTATION_ORDER[2]);
+  await ours(page, 'front').click();
+  assert.equal(await page.locator('.stage').getAttribute('data-setter'), 'front');
   const s = situations['hyokkays-4'];
   await tapCourt(page, s.places[5]);
   const who = text(await page.locator('.who-role').innerText());
   await pickSituation(page, 'hyokkays-2');
-  assert.equal(await page.locator('.stage').getAttribute('data-rotation'), ROTATION_ORDER[2]);
+  assert.equal(await page.locator('.stage').getAttribute('data-setter'), 'front');
   assert.equal(text(await page.locator('.who-role').innerText()), who);
   assert.ok(page.url().endsWith('/miksi/hyokkays-2/'), page.url());
   await pickSituation(page, 'takakentta-6');
   await page.waitForFunction(() => document.querySelector('.stage').dataset.situation === 'takakentta-6');
-  assert.equal(await page.locator('.stage').getAttribute('data-rotation'), ROTATION_ORDER[2]);
+  assert.equal(await page.locator('.stage').getAttribute('data-setter'), 'front');
   assert.equal(text(await page.locator('.who-role').innerText()), who);
   assert.deepEqual(page.errors, []);
   await page.close();
@@ -703,12 +703,12 @@ test('D11 why here: the libero switch is not a version, so it brings no version 
   await page.close();
 });
 
-test('D12 with motion: changing rotation or situation mid-move leaves no error and no stuck move', async () => {
+test('D12 with motion: changing the setter row or situation mid-move leaves no error and no stuck move', async () => {
   const page = await open('miksi/hyokkays-4/', { motion: true, predict: true });
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
   await page.getByRole('button', { name: 'Näytä liike' }).click();
-  await page.getByRole('button', { name: 'Seuraava rotaatio' }).click();
+  await ours(page, 'front').click();
   await page.getByRole('switch', { name: 'Libero kuutospaikalla' }).click();
   await pickSituation(page, 'hyokkays-2', { predict: true });
   await page.waitForTimeout(900);
@@ -1060,16 +1060,18 @@ test('D18 where do I stand: after a set "Mihin liikut?" asks at once, the ball i
 test('D16 D19 the owner\'s screen (setter quiz, back-row attack from their 1, broken block, P at 2): both views put the same player in each spot; our 4 blocks alone on the ball, 3 off the net', async () => {
   const byRole = (page) => page.$$eval('.stage .c-plates .plate', (ns) => ns.map((n) => `${[...n.classList].find((c) => c.startsWith('role-'))}/${n.dataset.place}@${n.getAttribute('transform')}`).sort());
   const coach = await open('miksi/takakentta-1/');
-  for (let i = 0; i < 5; i++) await coach.getByRole('button', { name: 'Seuraava rotaatio' }).click();
-  assert.equal((await stageData(coach)).rotation, 'P2');
+  await ours(coach, 'front').click();
+  assert.equal((await stageData(coach)).setter, 'front');
   const want = await byRole(coach);
   const s = situations['takakentta-1'];
   assert.ok(want.includes(`role-yleispelaaja/4@translate(${s.places[4].x} ${s.places[4].y})`), 'our outside blocks on the ball');
   assert.ok(want.includes(`role-keskipelaaja/3@translate(${s.places[3].x} ${s.places[3].y})`), 'the middle off the net');
   await coach.close();
-  const quiz = await open('missa/passari/', { seed: 133 });
+  // the first question: takakentta-1 (the situation's draw), our setter in the front row (the row's draw)
+  const ids = Object.keys(situations);
+  const quiz = await open('missa/passari/', { seed: 133, first: [(ids.indexOf('takakentta-1') + 0.5) / ids.length, 0.25] });
   const q = await question(quiz);
-  assert.deepEqual([q.situation, q.rotation], ['takakentta-1', 'P2']);
+  assert.deepEqual([q.situation, q.setter], ['takakentta-1', 'front']);
   await tapCourt(quiz, q.v.places[q.expected]);
   const got = await byRole(quiz);
   // the asked player (the setter) is drawn as the answer; everyone else exactly as in the coach view
@@ -1105,4 +1107,42 @@ test('audit 12 Dec: an "aina" role line comes with slide 17\'s own caveat beside
   assert.deepEqual([b.at, b.y], ['setter', -1.5]);
   assert.deepEqual(page.errors, []);
   await page.close();
+});
+
+test('D20 owner 13 Dec: one two-way setter choice, no rotation arrows; switching swaps only the setter and the opposite between 1 and 2; the libero switch stays apart; the quiz names the row', async () => {
+  const page = await open('miksi/hyokkays-4/');
+  assert.equal(await page.getByRole('button', { name: /rotaatio/i }).count(), 0);
+  const group = page.getByRole('group', { name: 'Oma passari' });
+  assert.deepEqual((await group.getByRole('button').allInnerTexts()).map(text), ['Etukentällä', 'Takakentällä']);
+  assert.equal(await ours(page, 'back').getAttribute('aria-pressed'), 'true');
+  assert.equal(text(await page.locator('.ours-box .seg-sub').innerText()), 'Passari pelaa ykköspaikalla ja hakkuri kakkospaikalla.');
+  const at = () => page.$$eval('.stage .c-plates .plate', (ns) => Object.fromEntries(ns.map((n) => [`${[...n.classList].find((c) => c.startsWith('role-'))}/${n.dataset.place}`, n.getAttribute('transform')])));
+  const before = await at();
+  await ours(page, 'front').click();
+  await page.waitForFunction(() => !('moving' in document.querySelector('.stage').dataset));
+  const after = await at();
+  assert.equal(text(await page.locator('.ours-box .seg-sub').innerText()), 'Passari pelaa kakkospaikalla ja hakkuri ykköspaikalla.');
+  assert.ok(before['role-passari/1'] && after['role-passari/2'] && before['role-hakkuri/2'] && after['role-hakkuri/1']);
+  const others = (o) => Object.entries(o).filter(([k]) => !/role-(passari|hakkuri)\//.test(k)).sort();
+  assert.deepEqual(others(after), others(before));
+  // the libero switch is its own control, outside the setter choice
+  assert.equal(await page.locator('.ours-box [role="switch"]').count(), 0);
+  assert.equal(await page.locator('.team-box').getByRole('switch', { name: 'Libero kuutospaikalla' }).count(), 1);
+  assert.deepEqual(page.errors, []);
+  await page.close();
+  const rows = new Set();
+  for (const seed of [1, 2, 3]) {
+    const quiz = await open('missa/hakkuri/', { seed });
+    for (let k = 0; k < 6; k++) {
+      const q = await question(quiz);
+      assert.ok(['front', 'back'].includes(q.setter));
+      rows.add(q.setter);
+      assert.equal(text(await quiz.locator('.ask-rot .rot-sub').innerText()), q.setter === 'front' ? 'Oma passari etukentällä' : 'Oma passari takakentällä');
+      await tapCourt(quiz, q.v.places[q.expected]);
+      await next(quiz);
+    }
+    assert.deepEqual(quiz.errors, []);
+    await quiz.close();
+  }
+  assert.deepEqual([...rows].sort(), ['back', 'front']);
 });

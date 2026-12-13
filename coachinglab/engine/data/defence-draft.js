@@ -707,6 +707,15 @@ export const DEFENCE_PLACE_BY_ROLE_LIBERO_6 = {
   pending: 'D9 C, owner-chosen; research: defence-systems.md §1c, §4 C',
 };
 
+// D20: in defence the rotations differ only by our setter's row (owner, 13 Dec: "the only
+// difference in general is whether the setter is front or backrow"). The table above goes by
+// role and row, and in a 5-1 every rotation with the setter in the same row puts the same
+// roles in each row, so its three rotations give the same places and spots (defence-draft.test.js).
+// The first rotation of each row is the one drawn: the setter at 2 (front row) or at 1 (back row).
+export const SETTER_ROWS = { front: ['P2', 'P3', 'P4'], back: ['P1', 'P6', 'P5'] };
+/** The setter's row ('front' | 'back') in a rotation id 'P1'–'P6'. */
+export const setterRowOf = (rid) => (SETTER_ROWS.front.includes(rid) ? 'front' : 'back');
+
 // ---------------------------------------------------------------------------
 // Versions (D9, D10): the playbook situation first, then its alternatives in
 // the order above (the slide 23 green set, A, B), then C, the libero at 6 with
