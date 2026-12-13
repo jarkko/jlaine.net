@@ -598,7 +598,7 @@ test('M18 where do I stand by keyboard: the crosshair is drawn when the court ha
   await page.close();
 });
 
-const ours = (page, row) => page.getByRole('group', { name: 'Oma passari' }).getByRole('button', { name: row === 'front' ? 'Oma passari etukentällä' : 'Oma passari takakentällä' });
+const ours = (page, row) => page.getByRole('group', { name: 'Oma passari' }).getByRole('button', { name: row === 'front' ? 'Etukentällä' : 'Takakentällä', exact: true });
 
 test('W3 why here: changing the situation keeps the setter row and the selected player', async () => {
   const page = await open('miksi/hyokkays-4/');
@@ -1112,6 +1112,9 @@ test('audit 12 Dec: an "aina" role line comes with slide 17\'s own caveat beside
 test('D20 owner 13 Dec: one two-way setter choice, no rotation arrows; switching swaps only the setter and the opposite between 1 and 2; the libero switch stays apart; the quiz names the row', async () => {
   const page = await open('miksi/hyokkays-4/');
   assert.equal(await page.getByRole('button', { name: /rotaatio/i }).count(), 0);
+  const pick = await open('missa/');
+  assert.doesNotMatch(await pick.locator('body').innerText(), /rotaatio/i);
+  await pick.close();
   const group = page.getByRole('group', { name: 'Oma passari' });
   assert.deepEqual((await group.getByRole('button').allInnerTexts()).map(text), ['Etukentällä', 'Takakentällä']);
   assert.equal(await ours(page, 'back').getAttribute('aria-pressed'), 'true');

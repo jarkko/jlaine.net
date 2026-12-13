@@ -314,7 +314,7 @@ function whyHere(sitId) {
     (k) => setSituation(gameSituation(null, k)));
   const subBox = h('div', { class: 'sub-box' });
   // D20: our setter's row, one two-way choice (owner, 13 Dec), with what it changes underneath
-  const oursSeg = seg(copy.ours.caption, SETTER_ROW_IDS.map((k) => ({ key: k, text: copy.ours[k], aria: copy.ours.line[k] })), (k) => setSetterRow(k), 'seg-ours');
+  const oursSeg = seg(copy.ours.caption, SETTER_ROW_IDS.map((k) => ({ key: k, text: copy.ours[k] })), (k) => setSetterRow(k), 'seg-ours');
   const oursSub = h('p', { class: 'seg-sub' });
   const oursBox = h('div', { class: 'ours-box' }, oursSeg.node, oursSub);
   const verBox = h('div', { class: 'ver-box' });

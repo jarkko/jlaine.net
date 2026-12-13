@@ -165,7 +165,7 @@ export const copy = {
   stand: {
     title: 'Missä pelaan?',
     pickRole: 'Valitse roolisi',
-    pickRoleSub: 'Kuusi kysymystä eri tilanteista ja rotaatioista.',
+    pickRoleSub: 'Kuusi kysymystä eri tilanteista.',
     // owner 12 Dec: the question says the moment and what is asked, so it reads on its own
     prompt: 'Mihin sijoitut ennen vastustajan passia?',
     moveTo: (n, high) => `Mihin liikut, kun vastustaja on passannut ${high ? 'korkean passin ' : ''}${PLACE_STEM[n]}paikalle?`,
