@@ -31,6 +31,8 @@ const SITE = {
   labHome: '/coachinglab/', // the hub's back link to the lab; null drops it
   labAssets: '/coachinglab/assets/', // the lab's shared font and base stylesheet
   analytics: { src: 'https://umami.monitoring.koivupiilo.fi/script.js', websiteId: '93d749fa-bc76-4365-8093-b1f7c01fbfe9', domains: 'jlaine.net' }, // null drops the tag
+  // the self-assessment's send button (a test questionnaire); null: no button, nothing is ever sent
+  submit: { endpoint: 'https://join.koivupiilo.fi/coachinglab-test/q/itsearviointi-testi', privacy: 'https://join.koivupiilo.fi/coachinglab-test/privacy' },
 };
 const json = (f) => JSON.parse(readFileSync(join(KB, f), 'utf8'));
 const DOCS = { harjoittelu: json('harjoittelu.json'), pelaaminen: json('pelaaminen.json'), valmennus: json('valmennus.json') };
@@ -60,6 +62,14 @@ const UI = {
     title: 'Itsearviointi',
     lede: 'Arvioi, kuinka usein nämä asiat näkyvät omissa harjoituksissasi. Jokaisen periaatteen jälkeen näet, mitä periaate sanoo ja miksi.',
     privacy: 'Vastauksia ei lähetetä minnekään eikä tallenneta palvelimelle. Ne ovat vain sivun osoitteessa omassa selaimessasi.',
+    privacySend: 'Vastaukset lähtevät Koivupiilolle vain, jos painat profiilissa Lähetä vastaukset -painiketta. Muuten ne ovat vain sivun osoitteessa omassa selaimessasi.',
+    privacyLink: 'Tietosuoja',
+    sendNote: 'Testi: voit lähettää vastauksesi Koivupiilon testikyselyyn.',
+    send: 'Lähetä vastaukset (testi)',
+    sending: 'Lähetetään…',
+    sent: 'Vastaukset lähetetty. Kiitos!',
+    sendError: 'Lähetys ei onnistunut. Yritä hetken päästä uudelleen.',
+    sendRetry: 'Yritä uudelleen',
     start: 'Aloita',
     stepOf: 'Periaate {i}/{n}',
     question: 'Kuinka usein tämä pitää paikkansa harjoituksissasi?',
@@ -241,6 +251,8 @@ for (const [k, raw] of Object.entries(LINK.versions ?? {})) {
 const newest = normV(LINK.versions?.[String(versionKeys.length)]);
 if (newest.s.length !== allStatements.size || newest.s.some((id) => !allStatements.has(id))) errors.push(`linkki.json: väittämät ovat muuttuneet; lisää uusi versio ${versionKeys.length + 1} (älä muuta vanhoja)`);
 if (JSON.stringify(newest.b) !== JSON.stringify(surveyShape)) errors.push(`linkki.json: taustakysymykset ovat muuttuneet; lisää uusi versio ${versionKeys.length + 1} (älä muuta vanhoja)`);
+
+if (SITE.submit && !['endpoint', 'privacy'].every((k) => /^https:\/\/[^\s"<>]+$/.test(SITE.submit[k] ?? ''))) errors.push('SITE.submit: endpoint ja privacy ovat https-osoitteita');
 
 const fail = () => { if (errors.length) { console.error(errors.join('\n')); process.exit(1); } };
 fail(); // the pages are built only from a valid base
@@ -424,7 +436,7 @@ build('itsearviointi/index.html', () => {
     <p class="lede">${esc(UI.sa.lede)}</p>
     <noscript><p class="lede">${esc(UI.sa.noscript)}</p></noscript>
   </div>
-  <script type="application/json" id="sa-data">${JSON.stringify({ ui: UI.sa, groups, link: { version: String(versionKeys.length), versions: Object.fromEntries(Object.entries(LINK.versions).map(([k, v]) => [k, normV(v)])) }, survey: { questions: SURVEY.questions.map((q) => ({ key: q.key, type: q.type, label: q.label, options: q.options.map((o) => ({ key: o.key, label: o.label, ...(o.exclusive ? { exclusive: true } : {}) })) })) }, count: { items: nItems, groups: groups.length } }).replace(/</g, '\\u003c')}</script>`,
+  <script type="application/json" id="sa-data">${JSON.stringify({ ui: UI.sa, groups, link: { version: String(versionKeys.length), versions: Object.fromEntries(Object.entries(LINK.versions).map(([k, v]) => [k, normV(v)])) }, submit: SITE.submit ?? null, survey: { questions: SURVEY.questions.map((q) => ({ key: q.key, type: q.type, label: q.label, options: q.options.map((o) => ({ key: o.key, label: o.label, ...(o.exclusive ? { exclusive: true } : {}) })) })) }, count: { items: nItems, groups: groups.length } }).replace(/</g, '\\u003c')}</script>`,
   });
 });
 

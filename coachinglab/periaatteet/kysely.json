@@ -1,5 +1,5 @@
 {
-  "about": "Itsearvioinnin taustakysymykset. Jokaisella kysymyksellä ja vaihtoehdolla on pysyvä avain, koska kysymykset siirtyvät myöhemmin tallentavaan kyselyyn yksi yhteen. Älä muuta olemassa olevan avaimen merkitystä: muuttunut kysymys tai vaihtoehto saa uuden avaimen. Vaihtoehdot ovat Lentopalloliiton omia nimiä, ja jokaisella listalla on lähde. Vastauksia ei tallenneta eikä lähetetä minnekään; ne ovat vain sivulla ja tuloslinkissä.",
+  "about": "Itsearvioinnin taustakysymykset. Jokaisella kysymyksellä ja vaihtoehdolla on pysyvä avain, koska kysymykset siirtyvät myöhemmin tallentavaan kyselyyn yksi yhteen. Älä muuta olemassa olevan avaimen merkitystä: muuttunut kysymys tai vaihtoehto saa uuden avaimen. Vaihtoehdot ovat Lentopalloliiton omia nimiä, ja jokaisella listalla on lähde. Vastaukset ovat sivulla ja tuloslinkissä, ja ne lähtevät eteenpäin vain, kun valmentaja painaa profiilin lähetyspainiketta (testi; osoite on generaattorin SITE.submit-asetuksessa).",
   "questions": [
     {
       "key": "ikaryhmat",
