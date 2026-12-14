@@ -212,9 +212,18 @@ const surveyOpen = new Set((SURVEY.openQuestions ?? []).flatMap((q) => q.about ?
   for (const q of SURVEY.questions ?? []) {
     if (!QKEY.test(q.key ?? '') || seen.has(q.key)) errors.push(`kysely.json: kysymyksen avain ”${q.key}” puuttuu, on väärän muotoinen tai toistuu`);
     seen.add(q.key);
-    if (!['single', 'multi'].includes(q.type)) errors.push(`kysely.json ${q.key}: tyypin pitää olla single tai multi`);
+    if (!['single', 'multi', 'text'].includes(q.type)) errors.push(`kysely.json ${q.key}: tyypin pitää olla single, multi tai text`);
     if (!q.label?.trim()) errors.push(`kysely.json ${q.key}: kysymys puuttuu`);
-    if (!q.options?.length || q.options.length > 30) errors.push(`kysely.json ${q.key}: vaihtoehtoja pitää olla 1–30`);
+    if (q.type === 'text') {
+      // a short free text: no options, a length limit, and optionally shown only when a choice is made
+      if (q.options) errors.push(`kysely.json ${q.key}: tekstikysymyksellä ei ole vaihtoehtoja`);
+      if (!Number.isInteger(q.maxLength) || q.maxLength < 1 || q.maxLength > 1000) errors.push(`kysely.json ${q.key}: maxLength on kokonaisluku 1–1000`);
+      if (q.showWhen) {
+        const parent = (SURVEY.questions ?? []).find((x) => x.key === q.showWhen.question);
+        if (!parent || !seen.has(parent.key) || parent.type === 'text' || !(parent.options ?? []).some((o) => o.key === q.showWhen.option && !o.exclusive)) errors.push(`kysely.json ${q.key}: showWhen viittaa aiempaan valintakysymykseen ja sen vaihtoehtoon`);
+      }
+    } else if (!q.options?.length || q.options.length > 30) errors.push(`kysely.json ${q.key}: vaihtoehtoja pitää olla 1–30`);
+    else if (q.maxLength !== undefined || q.showWhen !== undefined) errors.push(`kysely.json ${q.key}: maxLength ja showWhen kuuluvat vain tekstikysymykseen`);
     const oSeen = new Set();
     for (const o of q.options ?? []) {
       if (!OKEY.test(o.key ?? '') || oSeen.has(o.key)) errors.push(`kysely.json ${q.key}: vaihtoehdon avain ”${o.key}” puuttuu, on väärän muotoinen tai toistuu`);
@@ -436,7 +445,7 @@ build('itsearviointi/index.html', () => {
     <p class="lede">${esc(UI.sa.lede)}</p>
     <noscript><p class="lede">${esc(UI.sa.noscript)}</p></noscript>
   </div>
-  <script type="application/json" id="sa-data">${JSON.stringify({ ui: UI.sa, groups, link: { version: String(versionKeys.length), versions: Object.fromEntries(Object.entries(LINK.versions).map(([k, v]) => [k, normV(v)])) }, submit: SITE.submit ?? null, survey: { questions: SURVEY.questions.map((q) => ({ key: q.key, type: q.type, label: q.label, options: q.options.map((o) => ({ key: o.key, label: o.label, ...(o.exclusive ? { exclusive: true } : {}) })) })) }, count: { items: nItems, groups: groups.length } }).replace(/</g, '\\u003c')}</script>`,
+  <script type="application/json" id="sa-data">${JSON.stringify({ ui: UI.sa, groups, link: { version: String(versionKeys.length), versions: Object.fromEntries(Object.entries(LINK.versions).map(([k, v]) => [k, normV(v)])) }, submit: SITE.submit ?? null, survey: { questions: SURVEY.questions.map((q) => (q.type === 'text' ? { key: q.key, type: q.type, label: q.label, maxLength: q.maxLength, ...(q.showWhen ? { showWhen: q.showWhen } : {}) } : { key: q.key, type: q.type, label: q.label, options: q.options.map((o) => ({ key: o.key, label: o.label, ...(o.exclusive ? { exclusive: true } : {}) })) })) }, count: { items: nItems, groups: groups.length } }).replace(/</g, '\\u003c')}</script>`,
   });
 });
 
@@ -467,7 +476,7 @@ if (process.argv.includes('--own-text')) {
     for (const q of d.openQuestions ?? []) own.push(q.question);
   }
   for (const { item } of byId.values()) if (item.changed) own.push(item.changed.why);
-  own.push(SURVEY.about, ...SURVEY.questions.flatMap((q) => [q.label, ...q.options.map((o) => o.label), ...(q.sources ?? []).map((x) => x.note)]), ...(SURVEY.openQuestions ?? []).map((q) => q.question));
+  own.push(SURVEY.about, ...SURVEY.questions.flatMap((q) => [q.label, ...(q.options ?? []).map((o) => o.label), ...(q.sources ?? []).map((x) => x.note)]), ...(SURVEY.openQuestions ?? []).map((q) => q.question));
   own.push(json('lahteet.json').about, json('yhteydet.json').about, LINK.about, ...SOURCES.map((s) => s.checked).filter(Boolean), ...SOURCES.map((s) => s.changed?.why).filter(Boolean));
   process.stdout.write(`${own.join('\n')}\n`);
   process.exit(0);

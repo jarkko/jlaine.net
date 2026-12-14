@@ -1,5 +1,5 @@
 {
-  "about": "Itsearvioinnin tuloslinkin koodaus. Osoitteen loppu (#profiili-v2-…) sisältää ensin yhden merkin jokaista väittämää kohden version järjestyksessä: 1–4 asteikolta, 0 = ei koske minua ja x = vastaamatta. Sen jälkeen tulevat taustatiedot pisteillä erotettuina kysymys kerrallaan: yhden valinnan kysymyksessä vaihtoehdon järjestysnumero, monivalinnassa valittujen vaihtoehtojen bittimaski, kumpikin 36-kantaisena. Versio 1 sisältää vain väittämät. Kun väittämät tai taustakysymykset muuttuvat, lisää uusi versio äläkä muuta vanhoja, niin vanhat linkit aukeavat yhä: poistettujen kohtien vastaukset jäävät pois ja uudet kohdat näkyvät vastaamattomina.",
+  "about": "Itsearvioinnin tuloslinkin koodaus. Osoitteen loppu (#profiili-v2-…) sisältää ensin yhden merkin jokaista väittämää kohden version järjestyksessä: 1–4 asteikolta, 0 = ei koske minua ja x = vastaamatta. Sen jälkeen tulevat taustatiedot pisteillä erotettuina kysymys kerrallaan: yhden valinnan kysymyksessä vaihtoehdon järjestysnumero, monivalinnassa valittujen vaihtoehtojen bittimaski, kumpikin 36-kantaisena, ja vapaassa tekstissä teksti UTF-8-tavuina base64url-koodattuna (versiosta 3 alkaen). Versio 1 sisältää vain väittämät. Kun väittämät tai taustakysymykset muuttuvat, lisää uusi versio äläkä muuta vanhoja, niin vanhat linkit aukeavat yhä: poistettujen kohtien vastaukset jäävät pois ja uudet kohdat näkyvät vastaamattomina.",
   "versions": {
     "1": [
       "ia.har.p1.1",
@@ -166,6 +166,156 @@
             "aluevalmennus_kickoff",
             "ei_mitaan"
           ]
+        },
+        {
+          "key": "rooli",
+          "type": "multi",
+          "options": [
+            "vastuuvalmentaja",
+            "apuvalmentaja",
+            "taitovalmentaja"
+          ]
+        },
+        {
+          "key": "laji",
+          "type": "multi",
+          "options": [
+            "sisa",
+            "ranta"
+          ]
+        }
+      ]
+    },
+    "3": {
+      "statements": [
+        "ia.har.p1.1",
+        "ia.har.p1.2",
+        "ia.har.p1.3",
+        "ia.har.p2.1",
+        "ia.har.p2.2",
+        "ia.har.p2.3",
+        "ia.har.p3.1",
+        "ia.har.p3.2",
+        "ia.har.p3.3",
+        "ia.har.p4.1",
+        "ia.har.p4.2",
+        "ia.har.p4.3",
+        "ia.val.p1.1",
+        "ia.val.p1.2",
+        "ia.val.p1.3",
+        "ia.val.p1.4",
+        "ia.val.p2.1",
+        "ia.val.p2.2",
+        "ia.val.p2.3",
+        "ia.val.p3.1",
+        "ia.val.p3.2",
+        "ia.val.p3.3",
+        "ia.val.p3.4",
+        "ia.val.p4.1",
+        "ia.val.p4.2",
+        "ia.val.p4.3",
+        "ia.val.p5.1",
+        "ia.val.p5.2",
+        "ia.val.p5.3"
+      ],
+      "background": [
+        {
+          "key": "ikaryhmat",
+          "type": "multi",
+          "options": [
+            "u8_9",
+            "u10_11",
+            "u12_13",
+            "u14_15",
+            "u16_17",
+            "u18_20",
+            "aikuiset"
+          ]
+        },
+        {
+          "key": "sukupuolet",
+          "type": "multi",
+          "options": [
+            "tytot",
+            "pojat",
+            "naiset",
+            "miehet",
+            "seka"
+          ]
+        },
+        {
+          "key": "tasot",
+          "type": "multi",
+          "options": [
+            "aloittelija",
+            "harraste",
+            "kilpa",
+            "huippu"
+          ]
+        },
+        {
+          "key": "toimintaymparisto",
+          "type": "multi",
+          "options": [
+            "seura",
+            "alue",
+            "ykl",
+            "valmennuskeskus",
+            "maajoukkue"
+          ]
+        },
+        {
+          "key": "kokemus",
+          "type": "single",
+          "options": [
+            "alle_2",
+            "2_5",
+            "6_10",
+            "11_20",
+            "yli_20"
+          ]
+        },
+        {
+          "key": "alue",
+          "type": "single",
+          "options": [
+            "pohjois",
+            "lansi",
+            "lounais",
+            "etela",
+            "ita"
+          ]
+        },
+        {
+          "key": "koulutus",
+          "type": "multi",
+          "options": [
+            "lttv",
+            "llv",
+            "jlvt",
+            "lvt",
+            "hlvt",
+            "lbv",
+            "vat",
+            "veat",
+            "ei"
+          ]
+        },
+        {
+          "key": "osallistuminen",
+          "type": "multi",
+          "options": [
+            "tehotreeni",
+            "valmentajainfo",
+            "aluevalmennus_kickoff",
+            "muu",
+            "ei_mitaan"
+          ]
+        },
+        {
+          "key": "osallistuminen_muu",
+          "type": "text",
+          "options": []
         },
         {
           "key": "rooli",

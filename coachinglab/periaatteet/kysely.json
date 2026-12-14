@@ -1,5 +1,5 @@
 {
-  "about": "Itsearvioinnin taustakysymykset. Jokaisella kysymyksellä ja vaihtoehdolla on pysyvä avain, koska kysymykset siirtyvät myöhemmin tallentavaan kyselyyn yksi yhteen. Älä muuta olemassa olevan avaimen merkitystä: muuttunut kysymys tai vaihtoehto saa uuden avaimen. Vaihtoehdot ovat Lentopalloliiton omia nimiä, ja jokaisella listalla on lähde. Vastaukset ovat sivulla ja tuloslinkissä, ja ne lähtevät eteenpäin vain, kun valmentaja painaa profiilin lähetyspainiketta (testi; osoite on generaattorin SITE.submit-asetuksessa).",
+  "about": "Itsearvioinnin taustakysymykset. Kysymys on yksi valinta (single), monivalinta (multi) tai lyhyt vapaa teksti (text, enintään maxLength merkkiä; showWhen kertoo, minkä vaihtoehdon valinta tuo kentän näkyviin). Jokaisella kysymyksellä ja vaihtoehdolla on pysyvä avain, koska kysymykset siirtyvät myöhemmin tallentavaan kyselyyn yksi yhteen. Älä muuta olemassa olevan avaimen merkitystä: muuttunut kysymys tai vaihtoehto saa uuden avaimen. Vaihtoehdot ovat Lentopalloliiton omia nimiä, ja jokaisella listalla on lähde. Vastaukset ovat sivulla ja tuloslinkissä, ja ne lähtevät eteenpäin vain, kun valmentaja painaa profiilin lähetyspainiketta (testi; osoite on generaattorin SITE.submit-asetuksessa).",
   "questions": [
     {
       "key": "ikaryhmat",
@@ -7,46 +7,38 @@
       "label": "Ikäryhmät, joita valmennat",
       "options": [
         {
-          "key": "u9",
-          "label": "U9 (F)"
+          "key": "u8_9",
+          "label": "U8–9"
         },
         {
-          "key": "u11",
-          "label": "U11 (E)"
+          "key": "u10_11",
+          "label": "U10–11"
         },
         {
-          "key": "u13",
-          "label": "U13 (D)"
+          "key": "u12_13",
+          "label": "U12–13"
         },
         {
-          "key": "u15",
-          "label": "U15 (C)"
+          "key": "u14_15",
+          "label": "U14–15"
         },
         {
-          "key": "u17",
-          "label": "U17 (B)"
+          "key": "u16_17",
+          "label": "U16–17"
         },
         {
-          "key": "u20",
-          "label": "U20 (A)"
+          "key": "u18_20",
+          "label": "U18–20"
         },
         {
           "key": "aikuiset",
           "label": "Aikuiset"
-        },
-        {
-          "key": "masters",
-          "label": "Masters"
         }
       ],
       "sources": [
         {
-          "url": "https://www.lentopallo.fi/nuorten-sarjamaaraykset/",
-          "note": "Nuorten sarjamääräykset 2026–2027, 2 §: ikäluokat U20(A), U17(B), U15(C), U13(D), U11(E) ja U9(F) tytöille ja pojille."
-        },
-        {
-          "url": "https://www.lentopallo.fi/wp-content/uploads/2026/06/Kilpailusaannot-2026-2027-.pdf",
-          "note": "Kilpailusäännöt 2026–2027: masters-sarjat (M35–, N35–)."
+          "by": "Jarkko",
+          "note": "Jarkon päättämä jako (2026-12-14): kahden vuoden ikäryhmät ja aikuiset. Sama lista käy sisä- ja rantalentopalloon, vaikka sarjojen ikäluokat poikkeavat toisistaan (sisällä U9–U20, rannalla U12–U18)."
         }
       ]
     },
@@ -97,78 +89,26 @@
       "label": "Tasot, joita valmennat",
       "options": [
         {
-          "key": "mestaruusliiga",
-          "label": "Mestaruusliiga"
-        },
-        {
-          "key": "sarja1",
-          "label": "1-sarja"
-        },
-        {
-          "key": "liiga2",
-          "label": "2-liiga"
-        },
-        {
-          "key": "sarja2",
-          "label": "2-sarja"
-        },
-        {
-          "key": "alue_paikallis",
-          "label": "Alue- ja paikallissarjat"
-        },
-        {
-          "key": "nuoret_sm",
-          "label": "Nuorten SM-sarja (U20–U15)"
-        },
-        {
-          "key": "nuoret_1_2",
-          "label": "Nuorten 1- ja 2-sarja (U20–U15)"
-        },
-        {
-          "key": "u13_u11",
-          "label": "U13- ja U11-sarjat"
-        },
-        {
-          "key": "minilentis",
-          "label": "MiniLentis (U9)"
+          "key": "aloittelija",
+          "label": "Aloittelijat"
         },
         {
           "key": "harraste",
-          "label": "Harraste Cup"
+          "label": "Harrastajat"
         },
         {
-          "key": "masters",
-          "label": "Masters-sarjat"
+          "key": "kilpa",
+          "label": "Kilpaurheilu"
         },
         {
-          "key": "ranta_sm",
-          "label": "Rantalentopallon SM-kiertue"
-        },
-        {
-          "key": "ranta_jn",
-          "label": "Rantalentopallon JN-kiertueet"
+          "key": "huippu",
+          "label": "Huippu-urheilu"
         }
       ],
       "sources": [
         {
-          "url": "https://www.lentopallo.fi/wp-content/uploads/2026/06/Kilpailusaannot-2026-2027-.pdf",
-          "note": "Kilpailusäännöt 2026–2027, 6 §: sarjojen jako."
-        },
-        {
-          "url": "https://www.lentopallo.fi/wp-content/uploads/2026/09/30.9.2026-Sarjamaaraykset-2026-2027-1.pdf",
-          "note": "Sarjamääräykset 2026–2027: Mestaruusliiga, 1-sarja, naisten 2-liiga ja 2-sarja; niiden alla alue- ja paikallissarjat."
-        },
-        {
-          "url": "https://www.lentopallo.fi/nuorten-sarjamaaraykset/",
-          "note": "Nuorten sarjamääräykset 2026–2027: U20–U15 SM-, 1- ja 2-sarja; U13 ja U11 alueiden sarjat; U9 MiniLentis."
-        },
-        {
-          "url": "https://sivustot.lentopallo.fi/harrastaminen/",
-          "note": "Harraste Cup."
-        },
-        {
-          "url": "https://www.lentopallo.fi/sm-kiertueet/jnbv-kiertueet/",
-          "note": "Rantalentopallon SM-kiertueet ja JN-kiertueet."
+          "by": "Jarkko",
+          "note": "Jarkon päättämä nelijako (2026-12-14). Aiempi sarjanimiin perustunut lista oli liian yksityiskohtainen; ikäluokat ovat omassa kysymyksessään ja sisä- ja rantalentopallo omassaan."
         }
       ]
     },
@@ -348,11 +288,15 @@
         },
         {
           "key": "valmentajainfo",
-          "label": "Valmentajainfo"
+          "label": "Aluevalmennuksen avoin infotilaisuus seurojen valmentajille, pelaajille ja vanhemmille"
         },
         {
           "key": "aluevalmennus_kickoff",
-          "label": "Aluevalmennuksen kick off"
+          "label": "Aluevalmentajien vuosittainen aloitustilaisuus"
+        },
+        {
+          "key": "muu",
+          "label": "Muu, mikä?"
         },
         {
           "key": "ei_mitaan",
@@ -364,6 +308,26 @@
         {
           "by": "Jarkko",
           "note": "Jarkon hyväksymä kysymyslista (2026-12-14)."
+        },
+        {
+          "by": "Jarkko",
+          "note": "Valmentajainfo ja aluevalmennuksen kick off ovat alueryhmän omia tilaisuuksia, ja nimet ovat sen työpajaesityksestä. Vaihtoehdoissa tilaisuudet on kuvattu, jotta ne ymmärtää esitystä näkemättäkin: valmentajainfo on kaikille seurojen valmentajille, pelaajille ja vanhemmille avoin aluevalmennuksen infotilaisuus ja kick off aluevalmentajien vuosittainen aloitustilaisuus. Tehotreeni on U13-pelaajien aluevalmennustapahtuma, johon myös valmentajat osallistuvat."
+        }
+      ]
+    },
+    {
+      "key": "osallistuminen_muu",
+      "type": "text",
+      "label": "Muu tilaisuus",
+      "maxLength": 200,
+      "showWhen": {
+        "question": "osallistuminen",
+        "option": "muu"
+      },
+      "sources": [
+        {
+          "by": "Jarkko",
+          "note": "Vapaa teksti, joka näkyy, kun osallistumiskysymyksessä on valittu Muu, mikä?. Vastaus on oma avaimensa ja tyhjä kenttä jää pois."
         }
       ]
     },
@@ -420,21 +384,7 @@
       "about": [
         "osallistuminen"
       ],
-      "question": "Valmentajainfoa ja aluevalmennuksen kick offia ei löydy liiton eikä alueiden sivuilta. Tehotreenit ovat U13-pelaajien aluevalmennustapahtumia, joihin myös valmentajat osallistuvat. Lähimmät viralliset valmentajien tilaisuudet ovat Seurainfo ja Lasten ja nuorten lentopallon valmennusseminaari. Ovatko nimet oikein, ja lisätäänkö listaan Seurainfo tai valmennusseminaari?"
-    },
-    {
-      "id": "q.kysely-tasot",
-      "about": [
-        "tasot"
-      ],
-      "question": "Tasolista on koottu liiton sarjanimistä. Riittäisikö karkeampi jako, ja kuuluuko rantalentopallo samaan listaan?"
-    },
-    {
-      "id": "q.kysely-ranta-ikaluokat",
-      "about": [
-        "ikaryhmat"
-      ],
-      "question": "Rantalentopallon junioriluokat ovat U12, U14, U16 ja U18, eli eri kuin sisälentopallossa. Riittävätkö sisälentopallon ikäluokat molempiin lajeihin?"
+      "question": "Lähimmät liiton viralliset valmentajien tilaisuudet ovat Seurainfo ja Lasten ja nuorten lentopallon valmennusseminaari. Lisätäänkö ne listaan?"
     },
     {
       "id": "q.kysely-koulutus",
