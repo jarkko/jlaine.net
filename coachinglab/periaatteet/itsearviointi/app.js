@@ -1,12 +1,15 @@
 // Itsearviointi: the coach rates how often each behaviour shows in their practices, sees what the
 // principle says after answering it, and gets a profile per principle at the end. Data and copy
-// come from the page's #sa-data JSON (built by coachinglab/tools/periaatteet-pages.mjs); this file
+// come from the page's #sa-data JSON, or on a strict-CSP host from data.js run just before this
+// module (both built by coachinglab/tools/periaatteet-pages.mjs); this file
 // holds no Finnish. Nothing is stored, and nothing is sent unless the coach presses the send button
 // (a test questionnaire, set in the generator's SITE.submit). The answers live in memory and in the URL fragment
 // (#profiili-v2-3241x0…-1k.3), which never leaves the browser (the analytics tag excludes the hash). The
 // fragment is kept in sync with replaceState, so a reload, back and forward, a page the browser
 // dropped (as some do around the print dialog) and a copied link all bring the answers back.
-const DATA = JSON.parse(document.getElementById('sa-data').textContent);
+// No markup here carries a style attribute (a strict CSP blocks them): bar widths go in data-w and
+// are set through the style object after each render.
+const DATA = self.saData ?? JSON.parse(document.getElementById('sa-data').textContent);
 const { ui: UI, groups: GROUPS } = DATA;
 const app = document.getElementById('app');
 const N = GROUPS.length;
@@ -127,7 +130,7 @@ function principle(i) {
   const last = i === N - 1;
   return `<section class="step">
     <h1 class="vh">${esc(UI.title)}</h1>
-    <p class="progress"><span>${esc(fill(UI.stepOf, { i: i + 1, n: N }))}</span><span class="track" aria-hidden="true"><span class="fill" style="width:${((i + 1) / N) * 100}%"></span></span></p>
+    <p class="progress"><span>${esc(fill(UI.stepOf, { i: i + 1, n: N }))}</span><span class="track" aria-hidden="true"><span class="fill" data-w="${((i + 1) / N) * 100}"></span></span></p>
     <p class="step-doc">${esc(g.doc)}</p>
     <h2 tabindex="-1">${esc(g.label)}</h2>
     ${g.motto ? `<p class="motto">${esc(g.motto)}</p>` : ''}
@@ -156,7 +159,7 @@ function question(q) {
 function background() {
   return `<section class="step bg-step">
     <h1 class="vh">${esc(UI.title)}</h1>
-    <p class="progress"><span>${esc(UI.bgStep)}</span><span class="track" aria-hidden="true"><span class="fill" style="width:100%"></span></span></p>
+    <p class="progress"><span>${esc(UI.bgStep)}</span><span class="track" aria-hidden="true"><span class="fill" data-w="100"></span></span></p>
     <h2 tabindex="-1">${esc(UI.bgTitle)}</h2>
     <p class="bg-lede">${esc(UI.bgLede)}</p>
     ${SURVEY.map(question).join('')}
@@ -199,7 +202,7 @@ const saveText = (st) => (st === 'saving' ? UI.saving : st === 'saved' ? UI.save
 function saveLine() {
   if (!SUBMIT) return '';
   const st = saveState();
-  return `<p class="save" data-state="${st}"><span class="save-tag">${esc(UI.saveTag)}</span><span class="save-text" role="status" tabindex="-1">${esc(saveText(st))}</span>${showRetry(st) ? retryButton(st) : ''}</p>`;
+  return `<p class="save" data-state="${st}">${UI.saveTag ? `<span class="save-tag">${esc(UI.saveTag)}</span>` : ''}<span class="save-text" role="status" tabindex="-1">${esc(saveText(st))}</span>${showRetry(st) ? retryButton(st) : ''}</p>`;
 }
 // after an error the retry stays in place (disabled while a retry is saving) until saving succeeds
 const showRetry = (st) => st === 'error' || (st === 'saving' && save.failed);
@@ -255,7 +258,7 @@ function profile() {
     const lowItems = s?.low ? g.items.filter((it) => [1, 2].includes(answers.get(it.id))) : [];
     return `<li id="rivi-${g.unit}" class="${s?.low ? 'low' : ''}">
       <div class="row-head"><span class="row-name">${esc(g.label)}</span><span class="row-band">${esc(band)}</span></div>
-      <div class="meter" role="img" aria-label="${esc(band)}"><i style="width:${width}%"></i></div>
+      <div class="meter" role="img" aria-label="${esc(band)}"><i data-w="${width}"></i></div>
       ${s?.low ? `<p class="tag">${esc(UI.lowTag)}</p>
       <div class="low-items">${lowItems.length ? `<p>${esc(UI.lowItems)}</p><ul>${lowItems.map((it) => `<li>${esc(it.text)}</li>`).join('')}</ul>` : ''}
       ${extLink(g.href, UI.readMore)}</div>` : ''}
@@ -285,6 +288,7 @@ function render({ focus = true, notice = '' } = {}) {
   else if (step < N) app.innerHTML = principle(step);
   else if (step === BG) app.innerHTML = background();
   else app.innerHTML = profile();
+  app.querySelectorAll('[data-w]').forEach((el) => { el.style.width = `${el.dataset.w}%`; });
   if (focus) {
     window.scrollTo(0, 0);
     (app.querySelector('h2[tabindex]') || app.querySelector('h1'))?.focus({ preventScroll: true });
