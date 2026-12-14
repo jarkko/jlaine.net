@@ -1,8 +1,10 @@
 // Itsearviointi: the coach rates how often each behaviour shows in their practices, sees what the
 // principle says after answering it, and gets a profile per principle at the end. Data and copy
 // come from the page's #sa-data JSON (built by coachinglab/tools/periaatteet-pages.mjs); this file
-// holds no Finnish. Nothing is stored or sent: the answers live in memory only. Steps use the URL
-// hash so the browser's back button moves between steps without losing answers.
+// holds no Finnish. Nothing is stored or sent: the answers live in memory and in the URL fragment
+// (#profiili-v1-3241x0…), which never leaves the browser (the analytics tag excludes the hash). The
+// fragment is kept in sync with replaceState, so a reload, back and forward, a page the browser
+// dropped (as some do around the print dialog) and a copied link all bring the answers back.
 const DATA = JSON.parse(document.getElementById('sa-data').textContent);
 const { ui: UI, groups: GROUPS } = DATA;
 const app = document.getElementById('app');
@@ -11,6 +13,31 @@ const NA = 0;
 let answers = new Map(); // statement id -> 1..4, or NA
 let undoAnswers = null;
 let step = -1; // -1 intro, 0..N-1 a principle, N the profile
+// Result link: one character per statement in the order of a frozen, versioned list (1–4, 0 = not for
+// me, x = unanswered). An old link decodes with its own version's list: answers to removed statements
+// are dropped, new statements stay unanswered.
+const LINK = DATA.link;
+const CURRENT = new Set(GROUPS.flatMap((g) => g.items.map((it) => it.id)));
+const viewOf = (s) => (s < 0 ? 'alku' : s < N ? String(s + 1) : 'profiili');
+const encode = () => {
+  const code = LINK.versions[LINK.version].map((id) => (answers.has(id) ? String(answers.get(id)) : 'x')).join('').replace(/x+$/, '');
+  return code ? `-v${LINK.version}-${code}` : '';
+};
+const fragment = (s) => { const a = encode(); return s < 0 && !a ? '' : `#${viewOf(s)}${a}`; };
+const parse = (hash) => {
+  const m = /^#?([a-z0-9]+)(?:-v(\d+)-([0-4x]*))?$/.exec(hash);
+  const got = new Map();
+  if (!m) return { view: -1, answers: got };
+  const [, view, ver, code = ''] = m;
+  const ids = ver ? LINK.versions[ver] : null;
+  if (ids) [...code].forEach((c, i) => { if (c !== 'x' && CURRENT.has(ids[i])) got.set(ids[i], Number(c)); });
+  const n = Number(view);
+  return { view: view === 'profiili' ? N : Number.isInteger(n) && n >= 1 && n <= N ? n - 1 : -1, answers: got };
+};
+// Our own history entries carry a marker (no answers in it), so a fragment that comes from outside (a
+// pasted link in an open tab) can be told from one of our older entries.
+const OURS = { sa: 1 };
+const sync = (push = false) => history[push ? 'pushState' : 'replaceState'](OURS, '', `${location.pathname}${fragment(step)}`);
 
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const fill = (tpl, vars) => tpl.replace(/\{(\w+)\}/g, (_, k) => vars[k]);
@@ -40,7 +67,10 @@ function statement(it) {
     <legend>${esc(it.text)}</legend>
     <div class="scale">${opts}</div>
     <label class="na"><input type="radio" name="${name}" value="${NA}"${v === NA ? ' checked' : ''}>${esc(UI.na)}</label>
-    <p class="src"${answered(GROUPS[step]) ? '' : ' hidden'}><strong>${esc(UI.source)}</strong> ${it.sourceHtml}</p>
+    <div class="src"${answered(GROUPS[step]) ? '' : ' hidden'}>
+      <p><strong>${esc(UI.source)}</strong> ”${it.quoteHtml}”</p>
+      <a class="src-link" href="${it.crumbHref}" target="_blank" rel="noopener">${it.crumbHtml}<span class="vh"> ${esc(UI.newTab)}</span></a>
+    </div>
   </fieldset>`;
 }
 
@@ -100,10 +130,13 @@ function profile() {
     <p class="lede">${esc(UI.resultLede)}</p>
     <div class="summary">${summary}</div>
     ${docs.map((d) => `<h3 class="sec">${esc(d)}</h3><ul class="profile">${rows.filter((r) => r.g.doc === d).map(row).join('')}</ul>`).join('')}
+    <p class="link-note">${esc(UI.linkNote)}</p>
     <div class="actions">
+      <button type="button" class="btn btn-quiet" data-act="copy">${esc(UI.copyLink)}</button>
       <button type="button" class="btn btn-quiet" data-act="print">${esc(UI.print)}</button>
       <button type="button" class="btn btn-quiet" data-act="restart">${esc(UI.restart)}</button>
     </div>
+    <div class="copy-status" role="status"></div>
   </section>`;
 }
 
@@ -117,18 +150,28 @@ function render({ focus = true, notice = '' } = {}) {
   }
 }
 
-const hashFor = (s) => (s < 0 ? '' : s < N ? `#${s + 1}` : '#profiili');
-function go(s, { push = true } = {}) {
+function go(s) {
   step = s;
-  if (push) history.pushState({ step: s }, '', `${location.pathname}${hashFor(s)}`);
+  sync(true);
   render();
 }
-function fromHash() {
-  const h = location.hash.slice(1);
-  if (!answers.size) return -1; // nothing answered yet (a fresh load): always start at the intro
-  if (h === 'profiili') return N;
-  const n = Number(h);
-  return Number.isInteger(n) && n >= 1 && n <= N ? n - 1 : -1;
+
+let copyTimer;
+async function copyLink() {
+  const box = app.querySelector('.copy-status');
+  const url = `${location.origin}${location.pathname}${fragment(N)}`;
+  clearTimeout(copyTimer);
+  try {
+    await navigator.clipboard.writeText(url);
+    box.innerHTML = `<p>${esc(UI.copied)}</p>`;
+    copyTimer = setTimeout(() => { box.innerHTML = ''; }, 4000);
+  } catch {
+    // no clipboard (an insecure page, an old browser, a refused permission): show it to copy by hand
+    box.innerHTML = `<label for="copy-url">${esc(UI.copyFallback)}</label><input id="copy-url" class="copy-url" type="text" readonly value="${esc(url)}">`;
+    const input = box.querySelector('input');
+    input.focus();
+    input.select();
+  }
 }
 
 app.addEventListener('change', (e) => {
@@ -136,6 +179,7 @@ app.addEventListener('change', (e) => {
   if (!input) return;
   const id = input.closest('.stmt').dataset.id;
   answers.set(id, Number(input.value));
+  sync();
   const g = GROUPS[step];
   const wasOpen = app.querySelector('.why');
   if (answered(g)) {
@@ -168,11 +212,12 @@ app.addEventListener('click', (e) => {
   else if (act === 'next') go(step + 1);
   else if (act === 'back') go(step - 1);
   else if (act === 'print') window.print();
+  else if (act === 'copy') copyLink();
   else if (act === 'restart') {
     undoAnswers = answers;
     answers = new Map();
     step = -1;
-    history.pushState({ step: -1 }, '', location.pathname);
+    history.pushState(OURS, '', location.pathname);
     render({ notice: `<div class="notice" role="status"><p>${esc(UI.cleared)}</p><button type="button" class="btn btn-quiet" data-act="undo">${esc(UI.undo)}</button></div>` });
   } else if (act === 'undo' && undoAnswers) {
     answers = undoAnswers;
@@ -181,8 +226,21 @@ app.addEventListener('click', (e) => {
   }
 });
 
-window.addEventListener('popstate', () => { step = fromHash(); render(); });
+// Back and forward: the step comes from the entry's fragment. On our own entries the answers in
+// memory win (an older entry holds an older code) and the entry is rewritten to match; with nothing in
+// memory (just cleared) the fragment's answers come back. A fragment from outside (a pasted link)
+// brings its own answers.
+window.addEventListener('popstate', () => {
+  const p = parse(location.hash);
+  if (!answers.size || (history.state?.sa !== 1 && p.answers.size)) answers = p.answers;
+  step = answers.size ? p.view : -1; // with nothing answered there is only the intro
+  sync();
+  render();
+});
 
-// A fresh load has no answers, so it always opens at the intro.
-if (location.hash) history.replaceState({ step: -1 }, '', location.pathname);
+// A fresh load (a reload, a copied link, a page the browser dropped) restores what its fragment holds.
+const start = parse(location.hash);
+answers = start.answers;
+step = answers.size ? start.view : -1;
+sync();
 render({ focus: false });

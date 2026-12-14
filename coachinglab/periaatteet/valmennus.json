@@ -1,6 +1,6 @@
 {
   "doc": "valmennus",
-  "about": "Suomen Lentopalloliiton teksti kentissä title, subtitle, columns, name, heading, motto, lead ja text. Pohja on korjattu versio, ei sanatarkka kopio: jokaisessa korjatussa kohdassa on kenttä changed (alkuperäinen teksti, korjauspäivä ja syy). Muuta liiton tekstiä vain korjauksena, ja kirjaa korjaus kenttään changed. Oma johdettu tekstimme on vain derived-kentässä, ja jokainen johdettu kohta viittaa source-kentällä lähdekohdan id:hen. Viitteet ovat muodossa [@id] lähderekisteriin lahteet.json; ne näkyvät sivuilla samassa muodossa kuin alkuperäiset sulkuviitteet, joten pelkkä merkintätavan vaihto ei ole korjaus. Avoimet kysymykset Jarkolle ovat openQuestions-kentässä. Sivut: node tools/periaatteet-pages.mjs (coachinglab/).",
+  "about": "Suomen Lentopalloliiton teksti kentissä title, subtitle, columns, name, heading, motto, lead ja text. Pohja on korjattu versio, ei sanatarkka kopio: jokaisessa korjatussa kohdassa on kenttä changed (alkuperäinen teksti, korjauspäivä ja syy). Muuta liiton tekstiä vain korjauksena, ja kirjaa korjaus kenttään changed. Oma johdettu tekstimme on vain derived-kentässä, ja jokainen johdettu kohta viittaa source-kentällä lähdekohdan id:hen. Viitteet ovat muodossa [@id] lähderekisteriin lahteet.json; ne näkyvät sivuilla samassa muodossa kuin alkuperäiset sulkuviitteet, joten pelkkä merkintätavan vaihto ei ole korjaus. Viittaus toiseen periaatteeseen on muotoa [[id]]; sivut näyttävät sen linkkinä, jossa on periaatteen numero ja koko nimi. Johdetun väittämän quote on sanatarkka ote lähdekohdasta: virkkeet, joista väittämä on johdettu. Avoimet kysymykset Jarkolle ovat openQuestions-kentässä. Sivut: node tools/periaatteet-pages.mjs (coachinglab/).",
   "source": {
     "publisher": "Suomen Lentopalloliitto",
     "file": "Suomalaisen lentopallovalmennuksen periaatteet.docx",
@@ -195,13 +195,13 @@
       "note": {
         "id": "val.p3.huom",
         "lead": "HUOM.",
-        "text": "Periaatteet 3. ja 4. eivät ole toisiaan poissulkevia eikä vastakkaisia, vaan näiden ”kahden maailman” välillä pitää löytää paremmaksi lentopalloilijaksi tulemiseksi toisiaan tukeva jatkumo. Tiedämme, että pelaaminen tekee jo opituista taidoista pysyviä. Jos kuitenkin taidot ovat puutteellisia jatkoa ajatellen, pitää taitoja oppia lisää, syvemmin tai niitä pitää muuttaa. Tässä tarvitaan yksinkertaisempaa harjoitusympäristöä – kaikkea, mitä periaatteessa 3. on kerrottu – jossa määrätietoisesti opitaan taitoja paremmaksi ja pyritään viemään ne nopeasti kilpailuun eli 4. periaatteen kohtaan. Oppiminen ei myöskään lopu kilpailun alkaessa, vaan valmentaja voi jatkaa valmentamista kilpailun aikana, ja hänen pitääkin jatkaa sitä kysyen, ohjaten ja välillä jopa pysäyttäen kilpailun. Nämä kaksi osa-aluetta ovat siis molemmat tärkeitä elementtejä onnistuneessa lentopalloharjoituksessa.",
+        "text": "Periaatteet [[val.p3]] ja [[val.p4]] eivät ole toisiaan poissulkevia eikä vastakkaisia, vaan näiden ”kahden maailman” välillä pitää löytää paremmaksi lentopalloilijaksi tulemiseksi toisiaan tukeva jatkumo. Tiedämme, että pelaaminen tekee jo opituista taidoista pysyviä. Jos kuitenkin taidot ovat puutteellisia jatkoa ajatellen, pitää taitoja oppia lisää, syvemmin tai niitä pitää muuttaa. Tässä tarvitaan yksinkertaisempaa harjoitusympäristöä – kaikkea, mitä periaatteessa [[val.p3]] on kerrottu – jossa määrätietoisesti opitaan taitoja paremmaksi ja pyritään viemään ne nopeasti kilpailuun eli periaatteen [[val.p4]] kohtaan. Oppiminen ei myöskään lopu kilpailun alkaessa, vaan valmentaja voi jatkaa valmentamista kilpailun aikana, ja hänen pitääkin jatkaa sitä kysyen, ohjaten ja välillä jopa pysäyttäen kilpailun. Nämä kaksi osa-aluetta ovat siis molemmat tärkeitä elementtejä onnistuneessa lentopalloharjoituksessa.",
         "changed": {
           "from": {
             "text": "Periaatteet 3. ja 4. eivät ole toisia poissulkevia eikä vastakkaisia, vaan näiden ”kahden maailman” välillä pitää löytää paremmaksi lentopalloilijaksi tulemiseksi toisiaan tukeva jatkumo. Tiedämme, että pelaaminen tekee jo opituista taidoista pysyviä. Jos kuitenkin taidot ovat puutteellisia jatkoa ajatellen, pitää taitoja oppia lisää, syvemmin tai niitä pitää muuttaa. Tässä tarvitaan yksinkertaisempaa harjoitusympäristöä – kaikkea mitä periaatteessa 3. on kerrottu – jossa määrätietoisesti opitaan taitoja paremmaksi ja pyritään viemään ne nopeasti kilpailuun eli 4. periaatteen kohtaan. Oppiminen ei myöskään lopu kilpailun alkaessa, vaan valmentaja voi ja pitää jatkaa valmentamista kilpailun aikana kysyen, ohjaten ja välillä jopa pysäyttäen sen. Nämä kaksi osa-aluetta ovat siis molemmat tärkeitä elementtejä onnistuneessa lentopalloharjoituksessa."
           },
           "date": "2026-12-14",
-          "why": "Toisiaan poissulkevia. ”Voi ja pitää jatkaa”: pitää-verbi sai genetiivisubjektin (hänen pitääkin). Pilkku sivulauseen eteen: kaikkea, mitä."
+          "why": "Toisiaan poissulkevia. ”Voi ja pitää jatkaa”: pitää-verbi sai genetiivisubjektin (hänen pitääkin). Pilkku sivulauseen eteen: kaikkea, mitä. Viittaukset periaatteisiin 3 ja 4 ovat linkkejä, joissa näkyy periaatteen numero ja koko nimi (Jarkko)."
         }
       }
     },
@@ -274,13 +274,13 @@
         {
           "id": "val.p5.k5",
           "lead": "Sukupuolten erot.",
-          "text": "Tytöt ja pojat kypsyvät eri tahdissa. Tyttöjen pituuskasvu on nopeimmillaan keskimäärin noin kaksi vuotta aiemmin kuin poikien [@lloyd2015], joten kasvupyrähdys osuu tyttö- ja poikajoukkueissa eri ikävuosiin. Kuormitusta seurataan ja valintoja tehdään sen mukaan. Tyttöjen riski saada polven eturistisidevamma kasvaa murrosiässä. Siksi vammoja ehkäisevä harjoittelu (alastulot ja voima) kuuluu kaikkien junioreiden ja erityisesti tyttöjen ohjelmaan [@petushek2019].",
+          "text": "Tytöt ja pojat kypsyvät eri tahdissa. Tyttöjen pituuskasvu on nopeimmillaan keskimäärin noin kaksi vuotta aiemmin kuin poikien [@lloyd2015], joten kasvupyrähdys osuu tyttö- ja poikajoukkueissa eri ikävuosiin. Kuormitusta seurataan ja valintoja tehdään sen mukaan. Naisten riski saada polven eturistisidevamma on noin kolminkertainen miehiin verrattuna, ja vammoja ehkäisevä harjoittelu tehoaa parhaiten kouluiässä. Siksi vammoja ehkäisevä harjoittelu (alastulot ja voima) kuuluu kaikkien junioreiden ja erityisesti tyttöjen ohjelmaan [@petushek2019].",
           "changed": {
             "from": {
               "text": "Tytöt ja pojat kypsyvät eri tahdissa."
             },
             "date": "2026-12-14",
-            "why": "Kesken jäänyt kohta korvattu Jarkon tekstillä; viitteet Lloyd ym. 2015 ja Petushek ym. 2019. Sana ”tasapaino” poistettu, koska Petushek ym. 2019 ei tue sitä (Jarkko)."
+            "why": "Kesken jäänyt kohta korvattu Jarkon tekstillä; viitteet Lloyd ym. 2015 ja Petushek ym. 2019. Sana ”tasapaino” poistettu, koska Petushek ym. 2019 ei tue sitä (Jarkko). Lause tyttöjen riskistä murrosiässä korvattu Jarkon tekstillä, joka nojaa Petushekin ym. 2019 tuloksiin (Jarkko)."
           }
         }
       ]
@@ -292,87 +292,104 @@
       {
         "id": "ia.val.p1.1",
         "source": "val.p1.k1",
-        "text": "Pelaajat tietävät, kuka johtaa harjoitusta, miten päätökset tehdään ja mitä heiltä odotetaan."
+        "text": "Pelaajat tietävät, kuka johtaa harjoitusta, miten päätökset tehdään ja mitä heiltä odotetaan.",
+        "quote": "Pelaajat tietävät, kuka johtaa harjoitusta, miten päätökset tehdään ja mitä heiltä odotetaan."
       },
       {
         "id": "ia.val.p1.2",
         "source": "val.p1.k2",
-        "text": "Kerron pelaajille, miksi jotain tehdään."
+        "text": "Kerron pelaajille, miksi jotain tehdään.",
+        "quote": "Kerromme, miksi jotain tehdään."
       },
       {
         "id": "ia.val.p1.3",
         "source": "val.p1.k4",
-        "text": "Kun pelaaja tekee virheen yrittäessään, kohtelen virhettä oppimisen raaka-aineena enkä rangaistuksen syynä."
+        "text": "Kun pelaaja tekee virheen yrittäessään, kohtelen virhettä oppimisen raaka-aineena enkä rangaistuksen syynä.",
+        "quote": "Virheen saa tehdä yrittäessään. Virhe on oppimisen raaka-ainetta, ei rangaistuksen syy."
       },
       {
         "id": "ia.val.p1.4",
         "source": "val.p1.k5",
-        "text": "Huomaan ja sanoitan onnistumisia ja kehittymistä."
+        "text": "Huomaan ja sanoitan onnistumisia ja kehittymistä.",
+        "quote": "Huomaamme ja sanoitamme onnistumisia ja kehittymistä."
       },
       {
         "id": "ia.val.p2.1",
         "source": "val.p2.k1",
-        "text": "Harjoittelemme taitoja pelaamalla, pienpeleillä ja pelinomaisilla harjoitteilla."
+        "text": "Harjoittelemme taitoja pelaamalla, pienpeleillä ja pelinomaisilla harjoitteilla.",
+        "quote": "Peliä, pienpelejä ja pelinomaisia harjoitteita, joissa valmentaja ohjaa oppimista säännöillä ja rajoitteilla (esim. kenttäkoko, pelaajamäärä, pisteytys)."
       },
       {
         "id": "ia.val.p2.2",
         "source": "val.p2.k1",
-        "text": "Ohjaan oppimista säännöillä ja rajoitteilla, esimerkiksi kenttäkoolla, pelaajamäärällä tai pisteytyksellä."
+        "text": "Ohjaan oppimista säännöillä ja rajoitteilla, esimerkiksi kenttäkoolla, pelaajamäärällä tai pisteytyksellä.",
+        "quote": "Peliä, pienpelejä ja pelinomaisia harjoitteita, joissa valmentaja ohjaa oppimista säännöillä ja rajoitteilla (esim. kenttäkoko, pelaajamäärä, pisteytys)."
       },
       {
         "id": "ia.val.p2.3",
         "source": "val.p2.k2",
-        "text": "Kun harjoittelemme tekniikkaa erillään, vien sen mahdollisimman pian takaisin pelinomaiseen ympäristöön."
+        "text": "Kun harjoittelemme tekniikkaa erillään, vien sen mahdollisimman pian takaisin pelinomaiseen ympäristöön.",
+        "quote": "Erillisellä taitoharjoittelulla on paikkansa, erityisesti aloittelijoilla ja uutta tekniikkaa opeteltaessa tai sitä kerratessa. Se viedään kuitenkin mahdollisimman pian takaisin pelinomaiseen ympäristöön."
       },
       {
         "id": "ia.val.p3.1",
         "source": "val.p3.k1",
-        "text": "Pelaaja tietää, mitä harjoitteessa tavoitellaan ja mistä onnistumisen tunnistaa."
+        "text": "Pelaaja tietää, mitä harjoitteessa tavoitellaan ja mistä onnistumisen tunnistaa.",
+        "quote": "Pelaaja tietää, mitä harjoitteessa tavoitellaan ja mistä onnistumisen tunnistaa (demonstraatio, video)."
       },
       {
         "id": "ia.val.p3.2",
         "source": "val.p3.k3",
-        "text": "Annan palautetta sopivasti, en jatkuvasti."
+        "text": "Annan palautetta sopivasti, en jatkuvasti.",
+        "quote": "Palautetta sopivasti, ei jatkuvasti."
       },
       {
         "id": "ia.val.p3.3",
         "source": "val.p3.k4",
-        "text": "Pelaajat arvioivat myös itse omaa tekemistään."
+        "text": "Pelaajat arvioivat myös itse omaa tekemistään.",
+        "quote": "Pelaaja arvioi myös. Se kehittää itsearviointia ja tukee autonomiaa."
       },
       {
         "id": "ia.val.p3.4",
         "source": "val.p3.huom",
-        "text": "Jatkan valmentamista myös kilpailun aikana: kysyn, ohjaan ja välillä pysäytän kilpailun."
+        "text": "Jatkan valmentamista myös kilpailun aikana: kysyn, ohjaan ja välillä pysäytän kilpailun.",
+        "quote": "Oppiminen ei myöskään lopu kilpailun alkaessa, vaan valmentaja voi jatkaa valmentamista kilpailun aikana, ja hänen pitääkin jatkaa sitä kysyen, ohjaten ja välillä jopa pysäyttäen kilpailun."
       },
       {
         "id": "ia.val.p4.1",
         "source": "val.p4.k1",
-        "text": "Harjoituksessa on pisteytettyjä harjoitteita tai pelejä."
+        "text": "Harjoituksessa on pisteytettyjä harjoitteita tai pelejä.",
+        "quote": "Pisteytetyt harjoitteet ja pelit kuuluvat jokaiseen harjoitukseen kaikilla ikätasoilla."
       },
       {
         "id": "ia.val.p4.2",
         "source": "val.p4.k2",
-        "text": "Rakennan joukkueet ja pisteytyksen niin, että lopputulos on epävarma."
+        "text": "Rakennan joukkueet ja pisteytyksen niin, että lopputulos on epävarma.",
+        "quote": "Joukkueet ja pisteytys rakennetaan niin, että lopputulos on epävarma."
       },
       {
         "id": "ia.val.p4.3",
         "source": "val.p4.k3",
-        "text": "Kilpailun jälkeen puhumme siitä, mikä toimi ja mitä harjoittelemme seuraavaksi."
+        "text": "Kilpailun jälkeen puhumme siitä, mikä toimi ja mitä harjoittelemme seuraavaksi.",
+        "quote": "Kilpailun jälkeen puhutaan siitä, mikä toimi ja mitä harjoitellaan seuraavaksi, eikä vain siitä, kuka voitti."
       },
       {
         "id": "ia.val.p5.1",
         "source": "val.p5.k1",
-        "text": "Pituuskasvun aikana seuraan pelaajan kuormitusta ja hyppymääriä tarkemmin."
+        "text": "Pituuskasvun aikana seuraan pelaajan kuormitusta ja hyppymääriä tarkemmin.",
+        "quote": "Pituuskasvun aikana kuormitusta ja hyppymääriä seurataan tarkemmin, ja koordinaation hetkellinen heikkeneminen hyväksytään."
       },
       {
         "id": "ia.val.p5.2",
         "source": "val.p5.k2",
-        "text": "Tunnistan valinnoissa ja peliajassa suhteellisen iän vaikutuksen."
+        "text": "Tunnistan valinnoissa ja peliajassa suhteellisen iän vaikutuksen.",
+        "quote": "Valinnoissa ja peliajassa tunnistetaan suhteellisen iän vaikutus: vuoden alussa syntyneet näyttävät junioreissa usein lupaavammilta kuin he ovat [@cobley2009]."
       },
       {
         "id": "ia.val.p5.3",
         "source": "val.p5.k4",
-        "text": "Seuraan hyppykuormaa ja lepoa systemaattisesti."
+        "text": "Seuraan hyppykuormaa ja lepoa systemaattisesti.",
+        "quote": "Harjoitusmäärä kasvaa vähitellen, ja hyppykuormaa sekä lepoa seurataan systemaattisesti kaikilla tasoilla [@soligard2016]."
       }
     ],
     "note": "shortTitle on oma lyhenteemme sivujen linkkeihin; muu teksti on liiton."
@@ -400,13 +417,6 @@
         "lloyd2015"
       ],
       "question": "Lloyd ym. 2015 tukee noin kahden vuoden eroa vain välillisesti: sen määritelmissä lapsuus päättyy tytöillä 11 ja pojilla 13 vuoden iässä, ja sen tyttöjen ja poikien mallikuvissa nopein pituuskasvu on eri iässä. Suoraa lausetta kasvun huippuikien erosta siinä ei ole. Riittääkö tämä, vai haetaanko suora lähde?"
-    },
-    {
-      "id": "q.murrosika-riski",
-      "about": [
-        "val.p5.k5"
-      ],
-      "question": "Lause ”Tyttöjen riski saada polven eturistisidevamma kasvaa murrosiässä.” on ilman viitettä. Petushek ym. 2019 sanoo vain, että naisilla riski on noin kolminkertainen miehiin verrattuna ja että ehkäisy tehoaa nuorilla paremmin. Haetaanko lauseelle lähde?"
     }
   ]
 }

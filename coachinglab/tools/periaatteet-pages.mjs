@@ -5,7 +5,8 @@
 // The federation's text is in its own fields; the base is a corrected version, and a corrected item
 // carries `changed` (the original fields, the date and why). A claim cites the register by id,
 // [@wulf2013] or [@a; @b]; each page renders "(Wulf 2013)" inline and a source list of only the
-// sources it cites, each linked to its DOI. Our own text lives only under `derived`, and every derived
+// sources it cites, each linked to its DOI. A reference to another principle is [[val.p3]]; the pages render it
+// as a link with the principle's number and full title (and the document's name if it is another one). Our own text lives only under `derived`, and every derived
 // item names its source item's id. The pages are an unlinked draft for colleagues' comments:
 // noindex, sitemap: false, and nothing on the site links to them.
 // Checks: every item has a unique id under its document's prefix; every cross-link end, derived
@@ -24,11 +25,18 @@ import { fileURLToPath } from 'node:url';
 const HERE = dirname(fileURLToPath(import.meta.url));
 const KB = join(HERE, '../periaatteet');
 const OUT = join(HERE, '../../source/coachinglab/periaatteet');
-const BASE = '/coachinglab/periaatteet/';
+// Where the section is published. Every link inside the section is relative to the page, so the
+// built folder can move to another site or path as is; only these point outside it.
+const SITE = {
+  labHome: '/coachinglab/', // the hub's back link to the lab; null drops it
+  labAssets: '/coachinglab/assets/', // the lab's shared font and base stylesheet
+  analytics: { src: 'https://umami.monitoring.koivupiilo.fi/script.js', websiteId: '93d749fa-bc76-4365-8093-b1f7c01fbfe9', domains: 'jlaine.net' }, // null drops the tag
+};
 const json = (f) => JSON.parse(readFileSync(join(KB, f), 'utf8'));
 const DOCS = { harjoittelu: json('harjoittelu.json'), pelaaminen: json('pelaaminen.json'), valmennus: json('valmennus.json') };
 const LINKS = json('yhteydet.json').links;
 const SOURCES = json('lahteet.json').sources;
+const LINK = json('linkki.json'); // the self-assessment's result-link codes, one frozen list per version
 const PREFIX = { harjoittelu: 'har', pelaaminen: 'pel', valmennus: 'val' };
 const TEXT_FIELDS = ['text', 'lead', 'title', 'subtitle', 'motto', 'heading', 'name'];
 
@@ -51,7 +59,7 @@ const UI = {
   sa: {
     title: 'Itsearviointi',
     lede: 'Arvioi, kuinka usein nämä asiat näkyvät omissa harjoituksissasi. Jokaisen periaatteen jälkeen näet, mitä periaate sanoo ja miksi.',
-    privacy: 'Vastauksia ei tallenneta eikä lähetetä minnekään. Ne pysyvät vain tällä sivulla ja häviävät, kun suljet sen.',
+    privacy: 'Vastauksia ei lähetetä minnekään eikä tallenneta palvelimelle. Ne ovat vain sivun osoitteessa omassa selaimessasi.',
     start: 'Aloita',
     stepOf: 'Periaate {i}/{n}',
     question: 'Kuinka usein tämä pitää paikkansa harjoituksissasi?',
@@ -74,7 +82,11 @@ const UI = {
     lowTag: 'Kehityskohde',
     lowItems: 'Harvoin tai joskus:',
     notRated: 'Ei arvioitu',
-    print: 'Tulosta',
+    print: 'Tallenna tai tulosta',
+    copyLink: 'Kopioi linkki tuloksiin',
+    copied: 'Linkki kopioitu.',
+    copyFallback: 'Kopioi linkki tästä:',
+    linkNote: 'Linkki sisältää vastauksesi. Tallenna se, niin voit verrata tuloksia ensi vuonna.',
     restart: 'Aloita alusta',
     cleared: 'Vastaukset poistettiin.',
     undo: 'Palauta vastaukset',
@@ -132,6 +144,16 @@ for (const id of SRC.keys()) if (!citedAnywhere.has(id)) errors.push(`lähde ${i
 
 const unitOf = (id) => id.split('.').slice(0, 2).join('.');
 const docOf = (id) => byId.get(id)?.doc;
+// ---- references to other principles -----------------------------------------------------------
+const REF_RE = /\[\[([\w.-]+)\]\]/g;
+const BARE_PRINCIPLE = /\bperiaat\p{L}*\s+\d|\d+\.?\s*periaat|\bosa-alue\p{L}*\s+\d/iu;
+for (const { item } of byId.values()) {
+  for (const f of TEXT_FIELDS) {
+    if (typeof item[f] !== 'string') continue;
+    for (const [, ref] of item[f].matchAll(REF_RE)) if (!byId.has(ref) || ref.split('.').length !== 2) errors.push(`${item.id}: viittaus [[${ref}]] ei osoita periaatteeseen`);
+    if (BARE_PRINCIPLE.test(item[f].replace(REF_RE, ''))) errors.push(`${item.id}: periaatteen numero tekstissä ilman viittausta (käytä [[id]])`);
+  }
+}
 // ---- cross-links, derived items, open questions ----------------------------------------------
 const linkIds = new Set();
 for (const l of LINKS) {
@@ -150,9 +172,26 @@ for (const [doc, d] of Object.entries(DOCS)) {
     if (!byId.has(it.source)) errors.push(`${it.id}: lähdekohtaa ${it.source} ei ole`);
     else if (!SA_SOURCE.test(it.source)) errors.push(`${it.id}: lähdekohta ${it.source} ei ole miten näkyy -rivi eikä valmennusperiaatteen kohta`);
     if (!it.id.startsWith(`ia.${unitOf(it.source)}.`)) errors.push(`${it.id}: id ei vastaa lähdekohtaa ${it.source}`);
+    const src = byId.get(it.source)?.item;
+    if (src) {
+      const full = [src.lead, src.text].filter((x) => typeof x === 'string').join(' ');
+      if (it.quote !== undefined) { if (!full.includes(it.quote)) errors.push(`${it.id}: quote ei ole sanatarkka ote lähdekohdasta ${it.source}`); }
+      else if (typeof src.lead === 'string' || /[.!?]\s+\p{Lu}/u.test(src.text)) errors.push(`${it.id}: lähdekohdassa ${it.source} on useampi virke, joten väittämä tarvitsee quote-kentän`);
+    }
   }
   for (const q of d.openQuestions ?? []) for (const a of q.about) if (!byId.has(a) && !SRC.has(a)) errors.push(`${q.id}: tuntematon id ${a}`);
 }
+
+// result-link versions: 1..n, each a list of statement ids; the newest lists exactly today's statements
+const allStatements = new Set(Object.values(DOCS).flatMap((d) => (d.derived?.selfAssessment ?? []).map((it) => it.id)));
+const versionKeys = Object.keys(LINK.versions ?? {});
+if (!versionKeys.length || versionKeys.some((k, i) => k !== String(i + 1))) errors.push('linkki.json: versiot numeroidaan 1, 2, 3 …');
+for (const [k, list] of Object.entries(LINK.versions ?? {})) {
+  if (new Set(list).size !== list.length) errors.push(`linkki.json versio ${k}: sama väittämä kahdesti`);
+  for (const id of list) if (!/^ia\.(har|val)\.p\d\.\d+$/.test(id)) errors.push(`linkki.json versio ${k}: ${id} ei ole väittämän id`);
+}
+const newest = LINK.versions?.[String(versionKeys.length)] ?? [];
+if (newest.length !== allStatements.size || newest.some((id) => !allStatements.has(id))) errors.push(`linkki.json: väittämät ovat muuttuneet; lisää uusi versio ${versionKeys.length + 1} (älä muuta vanhoja)`);
 
 const fail = () => { if (errors.length) { console.error(errors.join('\n')); process.exit(1); } };
 fail(); // the pages are built only from a valid base
@@ -160,43 +199,54 @@ fail(); // the pages are built only from a valid base
 // ---- helpers --------------------------------------------------------------------------------
 const esc =(s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 let pageCites = new Set(); // the sources the page being built cites
-/** Escaped text with [@id] rendered as "(Wulf 2013)", each name linking to the page's source list. */
-const rich = (t) => esc(t).replace(CITE_RE, (_, ids) => `(${ids.split(';').map((x) => x.trim().slice(1)).map((id) => {
-  pageCites.add(id);
-  return `<a class="cite" href="#${id}">${esc(SRC.get(id)?.inText ?? id)}</a>`;
-}).join('; ')})`);
-const sourceItems = (ids) => {
-  const link = (s) => (s.doi ? `https://doi.org/${s.doi}` : s.url);
-  return SOURCES.filter((s) => ids.has(s.id)).map((s) => `<li id="${s.id}">${esc(s.apa).replace(/\*([^*]+)\*/g, '<i>$1</i>')} <a href="${esc(link(s))}">${esc(link(s))}</a></li>`).join('');
-};
-const sourceList = (heading) => (pageCites.size ? `  <section class="prose sources" id="lahteet"><h2>${esc(heading)}</h2><ul>${sourceItems(pageCites)}</ul></section>` : '');
+let curDoc = null; // the document whose text is being rendered
+let root = ''; // from the page being built to the section's folder: '' or '../'
+let refTab = false; // references open in a new tab (the self-assessment keeps its answers)
 const sentence = (s) => s.charAt(0) + s.slice(1).toLocaleLowerCase('fi');
-const hash = (f) => createHash('sha1').update(readFileSync(join(OUT, f))).digest('hex').slice(0, 10);
-const CSS = `${BASE}periaatteet.css?v=${hash('periaatteet.css')}`;
-const APP = `${BASE}itsearviointi/app.js?v=${hash('itsearviointi/app.js')}`;
-
-const href = (unit) => {
-  const { doc, item } = byId.get(unit);
-  const anchor = doc === 'pelaaminen' ? item.slug : unit.split('.')[1];
-  return `${BASE}${doc}/#${anchor}`;
+// every item has a stable anchor on its document's page: a unit its own (#p3, #pelin-lukeminen),
+// anything inside it its id with dashes (#val-p3-k2)
+const anchorOf = (id) => {
+  if (id.split('.').length > 2) return id.replace(/\./g, '-');
+  const { doc, item } = byId.get(id);
+  return doc === 'pelaaminen' ? item.slug : id.split('.')[1];
 };
+const href = (id) => `${root}${docOf(id)}/#${anchorOf(id)}`;
+const hub = () => root || './';
+const aid = (item) => ` id="${anchorOf(item.id)}"`;
 const unitLabel = (unit) => {
   const { item } = byId.get(unit);
   if (item.number !== undefined && item.name) return `${item.number} ${sentence(item.name)}`;
   if (item.number !== undefined) return `${item.number}. ${item.title}`;
   return item.heading;
 };
+/** "Valmennuksen periaatteet › 3. Määrätietoinen harjoittelu ja palaute" for the unit holding id */
+const crumb = (id) => `<span class="crumb-doc">${esc(DOCS[docOf(id)].shortTitle)} ›</span> ${esc(unitLabel(unitOf(id)))}`;
+/** Escaped text with [@id] rendered as "(Wulf 2013)", each name linking to the page's source list,
+ *  and [[val.p3]] as a link with the principle's number and title. */
+const rich = (t) => esc(t).replace(CITE_RE, (_, ids) => `(${ids.split(';').map((x) => x.trim().slice(1)).map((id) => {
+  pageCites.add(id);
+  return `<a class="cite" href="#${id}">${esc(SRC.get(id)?.inText ?? id)}</a>`;
+}).join('; ')})`).replace(REF_RE, (_, id) => `”<a class="ref" href="${href(id)}"${refTab ? ' target="_blank" rel="noopener"' : ''}>${docOf(id) === curDoc ? esc(unitLabel(id)) : crumb(id)}${refTab ? `<span class="vh"> ${esc(UI.sa.newTab)}</span>` : ''}</a>”`);
+const sourceItems = (ids) => {
+  const link = (s) => (s.doi ? `https://doi.org/${s.doi}` : s.url);
+  return SOURCES.filter((s) => ids.has(s.id)).map((s) => `<li id="${s.id}">${esc(s.apa).replace(/\*([^*]+)\*/g, '<i>$1</i>')} <a href="${esc(link(s))}">${esc(link(s))}</a></li>`).join('');
+};
+const sourceList = (heading) => (pageCites.size ? `  <section class="prose sources" id="lahteet"><h2>${esc(heading)}</h2><ul>${sourceItems(pageCites)}</ul></section>` : '');
+const hash = (f) => createHash('sha1').update(readFileSync(join(OUT, f))).digest('hex').slice(0, 10);
+const CSS = () => `${root}periaatteet.css?v=${hash('periaatteet.css')}`;
+const APP = () => `${root}itsearviointi/app.js?v=${hash('itsearviointi/app.js')}`;
+
 const order = [...byId.keys()];
 const seeAlso = (unit) => {
   const others = [...new Set(LINKS.flatMap((l) => (unitOf(l.a) === unit ? [unitOf(l.b)] : unitOf(l.b) === unit ? [unitOf(l.a)] : [])))];
   if (!others.length) return '';
   others.sort((x, y) => order.indexOf(x) - order.indexOf(y));
-  return `<aside class="see"><h3 class="label">${esc(UI.seeAlso)}</h3><ul>${others.map((o) => `<li><a href="${href(o)}"><span class="see-doc">${esc(DOCS[docOf(o)].shortTitle)}</span> ${esc(unitLabel(o))}</a></li>`).join('')}</ul></aside>`;
+  return `<aside class="see"><h3 class="label">${esc(UI.seeAlso)}</h3><ul>${others.map((o) => `<li><a href="${href(o)}">${crumb(o)}</a></li>`).join('')}</ul></aside>`;
 };
 const list = (items) => {
   if (!items.length) return '';
   const dashed = items.every((i) => /^\s*-/.test(i.text));
-  return `<ul${dashed ? ' class="plain"' : ''}>${items.map((i) => `<li>${rich(i.text)}${i.children ? list(i.children) : ''}</li>`).join('')}</ul>`;
+  return `<ul${dashed ? ' class="plain"' : ''}>${items.map((i) => `<li${aid(i)}>${rich(i.text)}${i.children ? list(i.children) : ''}</li>`).join('')}</ul>`;
 };
 const page = ({ title, body, extraHead = '', cls = '' }) => `---
 layout: null
@@ -213,11 +263,10 @@ sitemap: false
 <meta name="theme-color" content="#0e1424" media="(prefers-color-scheme: dark)">
 <title>${esc(title)}</title>
 <link rel="icon" href="data:,">
-<link rel="preload" href="/coachinglab/assets/Archivo.woff" as="font" type="font/woff" crossorigin>
-<link rel="stylesheet" href="/coachinglab/assets/lab.css">
-<link rel="stylesheet" href="${CSS}">
-<script defer data-cfasync="false" src="https://umami.monitoring.koivupiilo.fi/script.js" data-website-id="93d749fa-bc76-4365-8093-b1f7c01fbfe9" data-domains="jlaine.net"></script>
-${extraHead}</head>
+<link rel="preload" href="${SITE.labAssets}Archivo.woff" as="font" type="font/woff" crossorigin>
+<link rel="stylesheet" href="${SITE.labAssets}lab.css">
+<link rel="stylesheet" href="${CSS()}">
+${SITE.analytics ? `<script defer data-cfasync="false" src="${SITE.analytics.src}" data-website-id="${SITE.analytics.websiteId}" data-domains="${SITE.analytics.domains}" data-exclude-hash="true"></script>\n` : ''}${extraHead}</head>
 <body class="pp${cls ? ` ${cls}` : ''}">
 <main>
 ${body}
@@ -226,26 +275,25 @@ ${body}
 </body>
 </html>
 `;
-const header = (d, caps = false) => `  <a class="crumb" href="${BASE}">${esc(UI.crumb)}</a>
+const header = (d, caps = false) => `  <a class="crumb" href="${hub()}">${esc(UI.crumb)}</a>
   <h1 class="doc-title${caps ? ' caps' : ''}">${rich(d.title)}</h1>
   <p class="lede">${rich(d.subtitle)}</p>`;
 const toc = (entries) => `  <nav class="toc" aria-label="${esc(UI.contents)}"><h2 class="label">${esc(UI.contents)}</h2><ol>${entries.map(([h, n, t, caps]) => `<li><a href="${h}"><span class="num">${esc(n)}</span><span${caps ? ' class="caps"' : ''}>${esc(t)}</span></a></li>`).join('')}</ol></nav>`;
 
 // ---- pages ----------------------------------------------------------------------------------
 const pages = {};
-const build = (file, fn) => { pageCites = new Set(); pages[file] = fn(); };
+const build = (file, fn) => { pageCites = new Set(); root = '../'.repeat(file.split('/').length - 1); curDoc = file.split('/').length > 1 ? file.split('/')[0] : null; pages[file] = fn(); };
 const P = DOCS.pelaaminen, H = DOCS.harjoittelu, V = DOCS.valmennus;
 
 build('index.html', () => page({
   title: UI.hubTitle,
   cls: 'hub',
-  body: `  <a class="crumb" href="/coachinglab/">‹ Coaching Lab</a>
-  <h1>${esc(UI.hubTitle)}</h1>
+  body: `${SITE.labHome ? `  <a class="crumb" href="${SITE.labHome}">‹ Coaching Lab</a>\n` : ''}  <h1>${esc(UI.hubTitle)}</h1>
   <p class="lede">${esc(UI.hubLede)}</p>
   <ul class="docs">
-${['pelaaminen', 'harjoittelu', 'valmennus'].map((k) => `    <li><a class="doc-card" href="${BASE}${k}/"><span class="doc-card-title">${esc(sentence(DOCS[k].title))}</span><span class="doc-card-meta">${esc(UI.hubMeta[k])}</span></a></li>`).join('\n')}
+${['pelaaminen', 'harjoittelu', 'valmennus'].map((k) => `    <li><a class="doc-card" href="${k}/"><span class="doc-card-title">${esc(sentence(DOCS[k].title))}</span><span class="doc-card-meta">${esc(UI.hubMeta[k])}</span></a></li>`).join('\n')}
   </ul>
-  <a class="doc-card sa-card" href="${BASE}itsearviointi/"><span class="doc-card-title">${esc(UI.sa.title)}</span><span class="doc-card-meta">${esc(UI.saMeta)}</span><span class="cta">${esc(UI.open)}</span></a>`,
+  <a class="doc-card sa-card" href="itsearviointi/"><span class="doc-card-title">${esc(UI.sa.title)}</span><span class="doc-card-meta">${esc(UI.saMeta)}</span><span class="cta">${esc(UI.open)}</span></a>`,
 }));
 
 build('pelaaminen/index.html', () => {
@@ -253,8 +301,8 @@ build('pelaaminen/index.html', () => {
 ${toc(P.areas.map((a) => [`#${a.slug}`, a.number, a.name, true]))}
 ${P.areas.map((a) => `  <article class="unit" id="${a.slug}">
     <header class="unit-head"><span class="num">${esc(a.number)}</span><h2 class="caps">${rich(a.name)}</h2></header>
-    <div class="concept"><h3 class="label">${esc(P.columns.concept)}</h3>${a.concept.map((c, i) => (i === 0 && !c.children ? `<p class="slogan">${rich(c.text)}</p>` : `<p class="concept-more">${rich(c.text)}</p>${c.children ? list(c.children) : ''}`)).join('')}</div>
-    <section><h3 class="label">${esc(P.columns.key)}</h3>${a.key.map((k) => `<p class="key">${rich(k.text)}</p>${k.children ? list(k.children) : ''}`).join('')}</section>
+    <div class="concept"><h3 class="label">${esc(P.columns.concept)}</h3>${a.concept.map((c, i) => (i === 0 && !c.children ? `<p class="slogan"${aid(c)}>${rich(c.text)}</p>` : `<p class="concept-more"${aid(c)}>${rich(c.text)}</p>${c.children ? list(c.children) : ''}`)).join('')}</div>
+    <section><h3 class="label">${esc(P.columns.key)}</h3>${a.key.map((k) => `<p class="key"${aid(k)}>${rich(k.text)}</p>${k.children ? list(k.children) : ''}`).join('')}</section>
     <section><h3 class="label">${esc(P.columns.support)}</h3>${list(a.support)}</section>
     <section><h3 class="label">${esc(P.columns.drills)}</h3>${list(a.drills)}</section>
     ${seeAlso(a.id)}
@@ -262,7 +310,7 @@ ${P.areas.map((a) => `  <article class="unit" id="${a.slug}">
   return page({ title: sentence(P.title), body: `${body}\n${sourceList(UI.sources)}` });
 });
 
-const leadList = (items) => `${items.filter((i) => i.lead).map((i) => `<p class="key">${rich(i.text)}</p>`).join('')}${list(items.filter((i) => !i.lead))}`;
+const leadList = (items) => `${items.filter((i) => i.lead).map((i) => `<p class="key"${aid(i)}>${rich(i.text)}</p>`).join('')}${list(items.filter((i) => !i.lead))}`;
 build('harjoittelu/index.html', () => {
   const body = `${header(H)}
 ${toc(H.principles.map((p) => [`#p${p.number}`, `${p.number}.`, p.title]))}
@@ -276,24 +324,24 @@ ${H.principles.map((p) => `  <article class="unit" id="p${p.number}">
 });
 
 const point = (k) => `<strong>${rich(k.lead)}</strong> ${rich(k.text)}`;
-const points = (ps) => `${ps.filter((k) => k.bulleted === false).map((k) => `<p>${point(k)}</p>`).join('')}<ul>${ps.filter((k) => k.bulleted !== false).map((k) => `<li>${point(k)}</li>`).join('')}</ul>`;
+const points = (ps) => `${ps.filter((k) => k.bulleted === false).map((k) => `<p${aid(k)}>${point(k)}</p>`).join('')}<ul>${ps.filter((k) => k.bulleted !== false).map((k) => `<li${aid(k)}>${point(k)}</li>`).join('')}</ul>`;
 const srcHeading = V.sourcesHeading.replace(/:$/, '');
 build('valmennus/index.html', () => {
   const body = `${header(V)}
 ${toc([['#tarkoitus', '', V.purpose.heading], ['#ihmiskasitys', '', V.view.heading], ...V.principles.map((p) => [`#p${p.number}`, `${p.number}.`, p.title]), ['#lahteet', '', srcHeading]])}
-  <section class="prose" id="tarkoitus"><h2>${rich(V.purpose.heading)}</h2>${V.purpose.paragraphs.map((p) => `<p>${rich(p.text)}</p>`).join('')}</section>
+  <section class="prose" id="tarkoitus"><h2>${rich(V.purpose.heading)}</h2>${V.purpose.paragraphs.map((p) => `<p${aid(p)}>${rich(p.text)}</p>`).join('')}</section>
   <article class="unit" id="ihmiskasitys">
     <header class="unit-head"><h2>${rich(V.view.heading)}</h2></header>
-    ${V.view.paragraphs.map((p) => `<p class="intro">${rich(p.text)}</p>`).join('')}
+    ${V.view.paragraphs.map((p) => `<p class="intro"${aid(p)}>${rich(p.text)}</p>`).join('')}
     ${points(V.view.points)}
     ${seeAlso(V.view.id)}
   </article>
 ${V.principles.map((p) => `  <article class="unit" id="p${p.number}">
     <header class="unit-head"><span class="num">${p.number}</span><h2>${rich(p.title)}</h2></header>
     <p class="slogan motto">${rich(p.motto)}</p>
-    ${p.intro.map((i) => `<p class="intro">${rich(i.text)}</p>`).join('')}
+    ${p.intro.map((i) => `<p class="intro"${aid(i)}>${rich(i.text)}</p>`).join('')}
     ${points(p.points)}
-    ${p.note ? `<aside class="note"><p><strong>${rich(p.note.lead)}</strong> ${rich(p.note.text)}</p></aside>` : ''}
+    ${p.note ? `<aside class="note"${aid(p.note)}><p><strong>${rich(p.note.lead)}</strong> ${rich(p.note.text)}</p></aside>` : ''}
     ${seeAlso(p.id)}
   </article>`).join('\n')}`;
   return page({ title: V.title, body: `${body}\n${sourceList(srcHeading)}` });
@@ -301,13 +349,16 @@ ${V.principles.map((p) => `  <article class="unit" id="p${p.number}">
 
 // self-assessment: the app gets its data and copy as JSON (text pre-rendered to HTML here, with the
 // page's citations); app.js holds no Finnish
-const htmlOf = (id) => { const it = byId.get(id).item; return typeof it.lead === 'string' ? `${rich(it.lead)} ${rich(it.text)}` : rich(it.text); };
 const groups = [];
 build('itsearviointi/index.html', () => {
   for (const [doc, d] of [['harjoittelu', H], ['valmennus', V]]) {
     for (const p of d.principles) {
       pageCites = new Set(); // each step lists only the sources its own text cites
-      const items = d.derived.selfAssessment.filter((it) => unitOf(it.source) === p.id).map((it) => ({ id: it.id, text: it.text, sourceHtml: htmlOf(it.source) }));
+      curDoc = doc; refTab = true;
+      // the "Lähde" line: the sentence the statement comes from, and a link to its exact place
+      const items = d.derived.selfAssessment.filter((it) => unitOf(it.source) === p.id).map((it) => ({
+        id: it.id, text: it.text, quoteHtml: rich(it.quote ?? byId.get(it.source).item.text), crumbHtml: crumb(it.source), crumbHref: href(it.source),
+      }));
       if (!items.length) { errors.push(`${p.id}: periaatteella ei ole itsearviointiväittämiä`); continue; }
       const why = doc === 'harjoittelu' ? p.why.map((w) => ({ html: rich(w.text), lead: !!w.lead })) : p.intro.map((i) => ({ html: rich(i.text), lead: false }));
       groups.push({ unit: p.id, doc: d.title, docShort: d.shortTitle, label: `${p.number}. ${p.title}`, motto: p.motto ?? null, whyLabel: doc === 'harjoittelu' ? H.columns.why : null, why, href: href(p.id), items, sourcesHtml: sourceItems(pageCites) });
@@ -317,17 +368,29 @@ build('itsearviointi/index.html', () => {
   return page({
     title: UI.sa.title,
     cls: 'sa',
-    extraHead: `<script type="module" src="${APP}"></script>\n`,
-    body: `  <a class="crumb" href="${BASE}">${esc(UI.crumb)}</a>
+    extraHead: `<script type="module" src="${APP()}"></script>\n`,
+    body: `  <a class="crumb" href="${hub()}">${esc(UI.crumb)}</a>
   <div id="app">
     <h1>${esc(UI.sa.title)}</h1>
     <p class="lede">${esc(UI.sa.lede)}</p>
     <noscript><p class="lede">${esc(UI.sa.noscript)}</p></noscript>
   </div>
-  <script type="application/json" id="sa-data">${JSON.stringify({ ui: UI.sa, groups, count: { items: nItems, groups: groups.length } }).replace(/</g, '\\u003c')}</script>`,
+  <script type="application/json" id="sa-data">${JSON.stringify({ ui: UI.sa, groups, link: { version: String(versionKeys.length), versions: LINK.versions }, count: { items: nItems, groups: groups.length } }).replace(/</g, '\\u003c')}</script>`,
   });
 });
 
+refTab = false;
+// every item has its anchor on its document's page (open questions are notes for us, not page text)
+for (const [id, { doc }] of byId) if (!id.startsWith('q.') && !pages[`${doc}/index.html`].includes(` id="${anchorOf(id)}"`)) errors.push(`${id}: ankkuri #${anchorOf(id)} puuttuu sivulta ${doc}`);
+// portable: inside the section every link is relative; only SITE's addresses point outside it
+const outside = (url) => url === SITE.labHome || url === SITE.analytics?.src || (SITE.labAssets && url.startsWith(SITE.labAssets));
+for (const [file, html] of Object.entries(pages)) {
+  for (const [, url] of html.matchAll(/(?:href|src)="([^"]*)"/g)) {
+    if (url.startsWith('/') && !outside(url)) errors.push(`${file}: osoite ${url} ei ole suhteellinen`);
+  }
+}
+const app = readFileSync(join(OUT, 'itsearviointi/app.js'), 'utf8');
+if (/jlaine\.net|\/coachinglab\//.test(app.replace(/^\s*\/\/.*$/gm, ''))) errors.push('itsearviointi/app.js: kiinteä osoite');
 for (const [f, html] of Object.entries(pages)) if (/\{\{|\{%/.test(html.replace(/^---[\s\S]*?---\n/, ''))) errors.push(`${f}: Liquid-merkintä tekstissä`);
 
 // ---- output ---------------------------------------------------------------------------------
@@ -343,7 +406,7 @@ if (process.argv.includes('--own-text')) {
     for (const q of d.openQuestions ?? []) own.push(q.question);
   }
   for (const { item } of byId.values()) if (item.changed) own.push(item.changed.why);
-  own.push(json('lahteet.json').about, json('yhteydet.json').about, ...SOURCES.map((s) => s.checked).filter(Boolean), ...SOURCES.map((s) => s.changed?.why).filter(Boolean));
+  own.push(json('lahteet.json').about, json('yhteydet.json').about, LINK.about, ...SOURCES.map((s) => s.checked).filter(Boolean), ...SOURCES.map((s) => s.changed?.why).filter(Boolean));
   process.stdout.write(`${own.join('\n')}\n`);
   process.exit(0);
 }

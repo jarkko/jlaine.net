@@ -1,0 +1,36 @@
+{
+  "about": "Itsearvioinnin tuloslinkin koodaus. Osoitteen loppu (#profiili-v1-…) sisältää yhden merkin jokaista väittämää kohden version järjestyksessä: 1–4 asteikolta, 0 = ei koske minua ja x = vastaamatta. Kun väittämät muuttuvat, lisää uusi versio äläkä muuta vanhoja, niin vanhat linkit aukeavat yhä: poistettujen väittämien vastaukset jäävät pois ja uudet väittämät näkyvät vastaamattomina.",
+  "versions": {
+    "1": [
+      "ia.har.p1.1",
+      "ia.har.p1.2",
+      "ia.har.p1.3",
+      "ia.har.p2.1",
+      "ia.har.p2.2",
+      "ia.har.p2.3",
+      "ia.har.p3.1",
+      "ia.har.p3.2",
+      "ia.har.p3.3",
+      "ia.har.p4.1",
+      "ia.har.p4.2",
+      "ia.har.p4.3",
+      "ia.val.p1.1",
+      "ia.val.p1.2",
+      "ia.val.p1.3",
+      "ia.val.p1.4",
+      "ia.val.p2.1",
+      "ia.val.p2.2",
+      "ia.val.p2.3",
+      "ia.val.p3.1",
+      "ia.val.p3.2",
+      "ia.val.p3.3",
+      "ia.val.p3.4",
+      "ia.val.p4.1",
+      "ia.val.p4.2",
+      "ia.val.p4.3",
+      "ia.val.p5.1",
+      "ia.val.p5.2",
+      "ia.val.p5.3"
+    ]
+  }
+}
