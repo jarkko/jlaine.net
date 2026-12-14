@@ -32,7 +32,8 @@ const SITE = {
   labAssets: '/coachinglab/assets/', // the lab's shared font and base stylesheet
   analytics: { src: 'https://umami.monitoring.koivupiilo.fi/script.js', websiteId: '93d749fa-bc76-4365-8093-b1f7c01fbfe9', domains: 'jlaine.net' }, // null drops the tag
   // the self-assessment's send button (a test questionnaire); null: no button, nothing is ever sent
-  submit: { endpoint: 'https://join.koivupiilo.fi/coachinglab-test/q/itsearviointi-testi', privacy: 'https://join.koivupiilo.fi/coachinglab-test/privacy' },
+  // version: the questionnaire version the answers are validated against (sent in the body)
+  submit: { endpoint: 'https://join.koivupiilo.fi/coachinglab-test/q/itsearviointi-testi', version: 4, privacy: 'https://join.koivupiilo.fi/coachinglab-test/privacy' },
 };
 const json = (f) => JSON.parse(readFileSync(join(KB, f), 'utf8'));
 const DOCS = { harjoittelu: json('harjoittelu.json'), pelaaminen: json('pelaaminen.json'), valmennus: json('valmennus.json') };
@@ -62,14 +63,13 @@ const UI = {
     title: 'Itsearviointi',
     lede: 'Arvioi, kuinka usein nämä asiat näkyvät omissa harjoituksissasi. Jokaisen periaatteen jälkeen näet, mitä periaate sanoo ja miksi.',
     privacy: 'Vastauksia ei lähetetä minnekään eikä tallenneta palvelimelle. Ne ovat vain sivun osoitteessa omassa selaimessasi.',
-    privacySend: 'Vastaukset lähtevät Koivupiilolle vain, jos painat profiilissa Lähetä vastaukset -painiketta. Muuten ne ovat vain sivun osoitteessa omassa selaimessasi.',
+    privacySave: 'Kun lopuksi avaat profiilisi, vastauksesi tallennetaan nimettöminä.',
     privacyLink: 'Tietosuoja',
-    sendNote: 'Testi: voit lähettää vastauksesi Koivupiilon testikyselyyn.',
-    send: 'Lähetä vastaukset (testi)',
-    sending: 'Lähetetään…',
-    sent: 'Vastaukset lähetetty. Kiitos!',
-    sendError: 'Lähetys ei onnistunut. Yritä hetken päästä uudelleen.',
-    sendRetry: 'Yritä uudelleen',
+    saveTag: 'testikysely',
+    saving: 'Tallennetaan…',
+    saved: 'Vastaukset tallennettu',
+    saveError: 'Tallennus ei onnistunut.',
+    saveRetry: 'Yritä uudelleen',
     start: 'Aloita',
     stepOf: 'Periaate {i}/{n}',
     question: 'Kuinka usein tämä pitää paikkansa harjoituksissasi?',
@@ -253,6 +253,7 @@ if (newest.s.length !== allStatements.size || newest.s.some((id) => !allStatemen
 if (JSON.stringify(newest.b) !== JSON.stringify(surveyShape)) errors.push(`linkki.json: taustakysymykset ovat muuttuneet; lisää uusi versio ${versionKeys.length + 1} (älä muuta vanhoja)`);
 
 if (SITE.submit && !['endpoint', 'privacy'].every((k) => /^https:\/\/[^\s"<>]+$/.test(SITE.submit[k] ?? ''))) errors.push('SITE.submit: endpoint ja privacy ovat https-osoitteita');
+if (SITE.submit && !(Number.isInteger(SITE.submit.version) && SITE.submit.version >= 1)) errors.push('SITE.submit: version (kyselyn versio, kokonaisluku 1 tai suurempi) puuttuu');
 
 const fail = () => { if (errors.length) { console.error(errors.join('\n')); process.exit(1); } };
 fail(); // the pages are built only from a valid base
