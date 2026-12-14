@@ -195,13 +195,13 @@
       "note": {
         "id": "val.p3.huom",
         "lead": "HUOM.",
-        "text": "Periaatteet 3. ja 4. eivät ole toisiaan poissulkevia eikä vastakkaisia, vaan näiden ”kahden maailman” välillä pitää löytää paremmaksi lentopalloilijaksi tulemiseksi toisiaan tukeva jatkumo. Tiedämme, että pelaaminen tekee jo opituista taidoista pysyviä. Jos kuitenkin taidot ovat puutteellisia jatkoa ajatellen, pitää taitoja oppia lisää, syvemmin tai niitä pitää muuttaa. Tässä tarvitaan yksinkertaisempaa harjoitusympäristöä – kaikkea mitä periaatteessa 3. on kerrottu – jossa määrätietoisesti opitaan taitoja paremmaksi ja pyritään viemään ne nopeasti kilpailuun eli 4. periaatteen kohtaan. Oppiminen ei myöskään lopu kilpailun alkaessa, vaan valmentaja voi jatkaa valmentamista kilpailun aikana, ja hänen pitääkin jatkaa sitä kysyen, ohjaten ja välillä jopa pysäyttäen kilpailun. Nämä kaksi osa-aluetta ovat siis molemmat tärkeitä elementtejä onnistuneessa lentopalloharjoituksessa.",
+        "text": "Periaatteet 3. ja 4. eivät ole toisiaan poissulkevia eikä vastakkaisia, vaan näiden ”kahden maailman” välillä pitää löytää paremmaksi lentopalloilijaksi tulemiseksi toisiaan tukeva jatkumo. Tiedämme, että pelaaminen tekee jo opituista taidoista pysyviä. Jos kuitenkin taidot ovat puutteellisia jatkoa ajatellen, pitää taitoja oppia lisää, syvemmin tai niitä pitää muuttaa. Tässä tarvitaan yksinkertaisempaa harjoitusympäristöä – kaikkea, mitä periaatteessa 3. on kerrottu – jossa määrätietoisesti opitaan taitoja paremmaksi ja pyritään viemään ne nopeasti kilpailuun eli 4. periaatteen kohtaan. Oppiminen ei myöskään lopu kilpailun alkaessa, vaan valmentaja voi jatkaa valmentamista kilpailun aikana, ja hänen pitääkin jatkaa sitä kysyen, ohjaten ja välillä jopa pysäyttäen kilpailun. Nämä kaksi osa-aluetta ovat siis molemmat tärkeitä elementtejä onnistuneessa lentopalloharjoituksessa.",
         "changed": {
           "from": {
             "text": "Periaatteet 3. ja 4. eivät ole toisia poissulkevia eikä vastakkaisia, vaan näiden ”kahden maailman” välillä pitää löytää paremmaksi lentopalloilijaksi tulemiseksi toisiaan tukeva jatkumo. Tiedämme, että pelaaminen tekee jo opituista taidoista pysyviä. Jos kuitenkin taidot ovat puutteellisia jatkoa ajatellen, pitää taitoja oppia lisää, syvemmin tai niitä pitää muuttaa. Tässä tarvitaan yksinkertaisempaa harjoitusympäristöä – kaikkea mitä periaatteessa 3. on kerrottu – jossa määrätietoisesti opitaan taitoja paremmaksi ja pyritään viemään ne nopeasti kilpailuun eli 4. periaatteen kohtaan. Oppiminen ei myöskään lopu kilpailun alkaessa, vaan valmentaja voi ja pitää jatkaa valmentamista kilpailun aikana kysyen, ohjaten ja välillä jopa pysäyttäen sen. Nämä kaksi osa-aluetta ovat siis molemmat tärkeitä elementtejä onnistuneessa lentopalloharjoituksessa."
           },
           "date": "2026-12-14",
-          "why": "Toisiaan poissulkevia. ”Voi ja pitää jatkaa”: pitää-verbi sai genetiivisubjektin (hänen pitääkin)."
+          "why": "Toisiaan poissulkevia. ”Voi ja pitää jatkaa”: pitää-verbi sai genetiivisubjektin (hänen pitääkin). Pilkku sivulauseen eteen: kaikkea, mitä."
         }
       }
     },
@@ -400,14 +400,6 @@
         "lloyd2015"
       ],
       "question": "Lloyd ym. 2015 tukee noin kahden vuoden eroa vain välillisesti: sen määritelmissä lapsuus päättyy tytöillä 11 ja pojilla 13 vuoden iässä, ja sen tyttöjen ja poikien mallikuvissa nopein pituuskasvu on eri iässä. Suoraa lausetta kasvun huippuikien erosta siinä ei ole. Riittääkö tämä, vai haetaanko suora lähde?"
-    },
-    {
-      "id": "q.tasapaino",
-      "about": [
-        "val.p5.k5",
-        "petushek2019"
-      ],
-      "question": "Petushek ym. 2019 tukee alastuloja ja alaraajojen voimaa, mutta tasapainoharjoitteet eivät sen aineistossa tehostaneet eturistisidevammojen ehkäisyä. Poistetaanko sana ”tasapaino”, vai haetaanko sille oma lähde?"
     },
     {
       "id": "q.murrosika-riski",
