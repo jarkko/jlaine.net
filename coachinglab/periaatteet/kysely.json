@@ -1,5 +1,5 @@
 {
-  "about": "Itsearvioinnin taustakysymykset. Kysymys on yksi valinta (single), monivalinta (multi) tai lyhyt vapaa teksti (text, enintään maxLength merkkiä; showWhen kertoo, minkä vaihtoehdon valinta tuo kentän näkyviin). Jokaisella kysymyksellä ja vaihtoehdolla on pysyvä avain, koska kysymykset siirtyvät myöhemmin tallentavaan kyselyyn yksi yhteen. Älä muuta olemassa olevan avaimen merkitystä: muuttunut kysymys tai vaihtoehto saa uuden avaimen. Vaihtoehdot ovat Lentopalloliiton omia nimiä, ja jokaisella listalla on lähde. Vastaukset ovat sivulla ja tuloslinkissä, ja ne lähtevät eteenpäin vain, kun valmentaja painaa profiilin lähetyspainiketta (testi; osoite on generaattorin SITE.submit-asetuksessa).",
+  "about": "Itsearvioinnin taustakysymykset. Kysymys on yksi valinta (single) tai monivalinta (multi). Jokaisella kysymyksellä ja vaihtoehdolla on pysyvä avain, koska kysymykset siirtyvät myöhemmin tallentavaan kyselyyn yksi yhteen. Älä muuta olemassa olevan avaimen merkitystä: muuttunut kysymys tai vaihtoehto saa uuden avaimen. Vaihtoehdot ovat Lentopalloliiton omia nimiä, ja jokaisella listalla on lähde. Vastaukset ovat sivulla ja tuloslinkissä, ja ne lähtevät eteenpäin vain, kun valmentaja painaa profiilin lähetyspainiketta (testi; osoite on generaattorin SITE.submit-asetuksessa).",
   "questions": [
     {
       "key": "ikaryhmat",
@@ -38,7 +38,7 @@
       "sources": [
         {
           "by": "Jarkko",
-          "note": "Jarkon päättämä jako (2026-12-14): kahden vuoden ikäryhmät ja aikuiset. Sama lista käy sisä- ja rantalentopalloon, vaikka sarjojen ikäluokat poikkeavat toisistaan (sisällä U9–U20, rannalla U12–U18)."
+          "note": "Jarkon päättämä jako (2026-12-14): kahden vuoden ikäryhmät ja aikuiset. Sama lista koskee sekä sisälentopalloa että beach volleyta, vaikka sarjojen ikäluokat poikkeavat toisistaan (sisälentopallossa U9–U20, beach volleyssä U12–U18)."
         }
       ]
     },
@@ -92,7 +92,7 @@
       "sources": [
         {
           "by": "Jarkko",
-          "note": "Jarkon päättämä nelijako (2026-12-14). Aiempi sarjanimiin perustunut lista oli liian yksityiskohtainen; ikäluokat ovat omassa kysymyksessään ja sisä- ja rantalentopallo omassaan."
+          "note": "Jarkon päättämä nelijako (2026-12-14). Aiempi sarjanimiin perustunut lista oli liian yksityiskohtainen; ikäluokat ovat omassa kysymyksessään, samoin laji (sisälentopallo tai beach volley)."
         }
       ]
     },
@@ -272,10 +272,6 @@
         {
           "key": "aluevalmennus_kickoff",
           "label": "Aluevalmentajien vuosittainen aloitustilaisuus"
-        },
-        {
-          "key": "muu",
-          "label": "Muu, mikä?"
         }
       ],
       "sources": [
@@ -289,23 +285,11 @@
         },
         {
           "by": "Jarkko",
-          "note": "Liiton Seurainfoa ja Lasten ja nuorten lentopallon valmennusseminaaria ei lisätä listaan (2026-12-14): tilaisuuksia on loputtomasti, ja Muu, mikä? kattaa ne."
-        }
-      ]
-    },
-    {
-      "key": "osallistuminen_muu",
-      "type": "text",
-      "label": "Muu tilaisuus",
-      "maxLength": 200,
-      "showWhen": {
-        "question": "osallistuminen",
-        "option": "muu"
-      },
-      "sources": [
+          "note": "Liiton Seurainfoa ja Lasten ja nuorten lentopallon valmennusseminaaria ei lisätä listaan (2026-12-14): tilaisuuksia on loputtomasti."
+        },
         {
           "by": "Jarkko",
-          "note": "Vapaa teksti, joka näkyy, kun osallistumiskysymyksessä on valittu Muu, mikä?. Vastaus on oma avaimensa ja tyhjä kenttä jää pois."
+          "note": "Kysymys mittaa, missä valmentaja on kuullut periaatteista, joten vapaata Muu-vaihtoehtoa ei ole (2026-12-14)."
         }
       ]
     },
@@ -321,23 +305,23 @@
         {
           "key": "apuvalmentaja",
           "label": "Apuvalmentaja"
-        },
-        {
-          "key": "taitovalmentaja",
-          "label": "Taitovalmentaja"
         }
       ],
       "sources": [
         {
           "by": "Jarkko",
           "note": "Jarkon hyväksymä kysymyslista (2026-12-14)."
+        },
+        {
+          "by": "Jarkko",
+          "note": "Taitovalmentaja poistettiin vaihtoehdoista (2026-12-14): nimikettä ei tunnisteta."
         }
       ]
     },
     {
       "key": "laji",
       "type": "multi",
-      "label": "Sisä- vai rantalentopallo",
+      "label": "Sisälentopallo vai beach volley",
       "options": [
         {
           "key": "sisa",
@@ -345,7 +329,7 @@
         },
         {
           "key": "ranta",
-          "label": "Rantalentopallo"
+          "label": "Beach volley"
         }
       ],
       "sources": [
