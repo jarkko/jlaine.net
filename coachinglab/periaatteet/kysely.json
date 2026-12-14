@@ -312,6 +312,10 @@
         {
           "by": "Jarkko",
           "note": "Valmentajainfo ja aluevalmennuksen kick off ovat alueryhmän omia tilaisuuksia, ja nimet ovat sen työpajaesityksestä. Vaihtoehdoissa tilaisuudet on kuvattu, jotta ne ymmärtää esitystä näkemättäkin: valmentajainfo on kaikille seurojen valmentajille, pelaajille ja vanhemmille avoin aluevalmennuksen infotilaisuus ja kick off aluevalmentajien vuosittainen aloitustilaisuus. Tehotreeni on U13-pelaajien aluevalmennustapahtuma, johon myös valmentajat osallistuvat."
+        },
+        {
+          "by": "Jarkko",
+          "note": "Liiton Seurainfoa ja Lasten ja nuorten lentopallon valmennusseminaaria ei lisätä listaan (2026-12-14): tilaisuuksia on loputtomasti, ja Muu, mikä? kattaa ne."
         }
       ]
     },
@@ -379,13 +383,6 @@
     }
   ],
   "openQuestions": [
-    {
-      "id": "q.kysely-tapahtumat",
-      "about": [
-        "osallistuminen"
-      ],
-      "question": "Lähimmät liiton viralliset valmentajien tilaisuudet ovat Seurainfo ja Lasten ja nuorten lentopallon valmennusseminaari. Lisätäänkö ne listaan?"
-    },
     {
       "id": "q.kysely-koulutus",
       "about": [
