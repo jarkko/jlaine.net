@@ -73,6 +73,15 @@ const UI = {
     newTab: '(avautuu uuteen välilehteen)',
     next: 'Seuraava periaate',
     finish: 'Näytä profiili',
+    bgNext: 'Jatka',
+    bgStep: 'Lopuksi',
+    bgTitle: 'Taustatiedot',
+    bgLede: 'Vastaaminen on vapaaehtoista. Voit myös jättää kysymykset väliin ja siirtyä suoraan profiiliin.',
+    bgMulti: 'Valitse kaikki sopivat.',
+    bgSingle: 'Valitse yksi.',
+    bgClear: 'Poista valinta',
+    bgEdit: 'Muokkaa taustatietoja',
+    bgAdd: 'Lisää taustatiedot',
     back: 'Edellinen',
     resultTitle: 'Profiilisi',
     resultLede: 'Pylväs näyttää, kuinka usein periaatteen asiat näkyvät harjoituksissasi keskimäärin.',
@@ -182,16 +191,56 @@ for (const [doc, d] of Object.entries(DOCS)) {
   for (const q of d.openQuestions ?? []) for (const a of q.about) if (!byId.has(a) && !SRC.has(a)) errors.push(`${q.id}: tuntematon id ${a}`);
 }
 
-// result-link versions: 1..n, each a list of statement ids; the newest lists exactly today's statements
+// background questions (kysely.json): stable keys, since they map one to one onto a stored
+// questionnaire later; every list has a source or an open question about it
+const SURVEY = json('kysely.json');
+const QKEY = /^[a-z][a-z0-9_]*$/;
+const OKEY = /^[a-z0-9][a-z0-9_]*$/;
+const surveyOpen = new Set((SURVEY.openQuestions ?? []).flatMap((q) => q.about ?? []));
+{
+  const seen = new Set();
+  for (const q of SURVEY.questions ?? []) {
+    if (!QKEY.test(q.key ?? '') || seen.has(q.key)) errors.push(`kysely.json: kysymyksen avain ”${q.key}” puuttuu, on väärän muotoinen tai toistuu`);
+    seen.add(q.key);
+    if (!['single', 'multi'].includes(q.type)) errors.push(`kysely.json ${q.key}: tyypin pitää olla single tai multi`);
+    if (!q.label?.trim()) errors.push(`kysely.json ${q.key}: kysymys puuttuu`);
+    if (!q.options?.length || q.options.length > 30) errors.push(`kysely.json ${q.key}: vaihtoehtoja pitää olla 1–30`);
+    const oSeen = new Set();
+    for (const o of q.options ?? []) {
+      if (!OKEY.test(o.key ?? '') || oSeen.has(o.key)) errors.push(`kysely.json ${q.key}: vaihtoehdon avain ”${o.key}” puuttuu, on väärän muotoinen tai toistuu`);
+      oSeen.add(o.key);
+      if (!o.label?.trim()) errors.push(`kysely.json ${q.key}.${o.key}: vaihtoehdon teksti puuttuu`);
+      if (o.exclusive && q.type !== 'multi') errors.push(`kysely.json ${q.key}.${o.key}: exclusive kuuluu vain monivalintaan`);
+    }
+    const sourced = (q.sources ?? []).length && q.sources.every((x) => (x.url || x.by) && x.note);
+    if (!sourced && !surveyOpen.has(q.key)) errors.push(`kysely.json ${q.key}: lähde puuttuu eikä listasta ole avointa kysymystä`);
+  }
+  for (const q of SURVEY.openQuestions ?? []) for (const k of q.about ?? []) if (!seen.has(k)) errors.push(`kysely.json ${q.id}: tuntematon kysymys ${k}`);
+  for (const v of [...(SURVEY.questions ?? []).flatMap((q) => [q.label, ...(q.options ?? []).map((o) => o.label)])]) if (/\{\{|\{%/.test(v ?? '')) errors.push(`kysely.json: Liquid-merkintä tekstissä ${v}`);
+}
+
+// result-link versions 1..n: version 1 is a list of statement ids, later ones { statements, background };
+// the newest lists exactly today's statements and background questions
+const normV = (v) => (Array.isArray(v) ? { s: v, b: [] } : { s: v?.statements ?? [], b: v?.background ?? [] });
+const surveyShape = (SURVEY.questions ?? []).map((q) => ({ key: q.key, type: q.type, options: (q.options ?? []).map((o) => o.key) }));
 const allStatements = new Set(Object.values(DOCS).flatMap((d) => (d.derived?.selfAssessment ?? []).map((it) => it.id)));
 const versionKeys = Object.keys(LINK.versions ?? {});
 if (!versionKeys.length || versionKeys.some((k, i) => k !== String(i + 1))) errors.push('linkki.json: versiot numeroidaan 1, 2, 3 …');
-for (const [k, list] of Object.entries(LINK.versions ?? {})) {
+const typeOf = new Map(surveyShape.map((q) => [q.key, q.type]));
+for (const [k, raw] of Object.entries(LINK.versions ?? {})) {
+  const { s: list, b } = normV(raw);
   if (new Set(list).size !== list.length) errors.push(`linkki.json versio ${k}: sama väittämä kahdesti`);
   for (const id of list) if (!/^ia\.(har|val)\.p\d\.\d+$/.test(id)) errors.push(`linkki.json versio ${k}: ${id} ei ole väittämän id`);
+  if (new Set(b.map((q) => q.key)).size !== b.length) errors.push(`linkki.json versio ${k}: sama taustakysymys kahdesti`);
+  for (const q of b) {
+    if (new Set(q.options).size !== q.options.length) errors.push(`linkki.json versio ${k} ${q.key}: sama vaihtoehto kahdesti`);
+    if (typeOf.has(q.key) && typeOf.get(q.key) !== q.type) errors.push(`linkki.json versio ${k} ${q.key}: kysymyksen tyyppi on vaihtunut; anna sille uusi avain`);
+    typeOf.set(q.key, q.type);
+  }
 }
-const newest = LINK.versions?.[String(versionKeys.length)] ?? [];
-if (newest.length !== allStatements.size || newest.some((id) => !allStatements.has(id))) errors.push(`linkki.json: väittämät ovat muuttuneet; lisää uusi versio ${versionKeys.length + 1} (älä muuta vanhoja)`);
+const newest = normV(LINK.versions?.[String(versionKeys.length)]);
+if (newest.s.length !== allStatements.size || newest.s.some((id) => !allStatements.has(id))) errors.push(`linkki.json: väittämät ovat muuttuneet; lisää uusi versio ${versionKeys.length + 1} (älä muuta vanhoja)`);
+if (JSON.stringify(newest.b) !== JSON.stringify(surveyShape)) errors.push(`linkki.json: taustakysymykset ovat muuttuneet; lisää uusi versio ${versionKeys.length + 1} (älä muuta vanhoja)`);
 
 const fail = () => { if (errors.length) { console.error(errors.join('\n')); process.exit(1); } };
 fail(); // the pages are built only from a valid base
@@ -375,7 +424,7 @@ build('itsearviointi/index.html', () => {
     <p class="lede">${esc(UI.sa.lede)}</p>
     <noscript><p class="lede">${esc(UI.sa.noscript)}</p></noscript>
   </div>
-  <script type="application/json" id="sa-data">${JSON.stringify({ ui: UI.sa, groups, link: { version: String(versionKeys.length), versions: LINK.versions }, count: { items: nItems, groups: groups.length } }).replace(/</g, '\\u003c')}</script>`,
+  <script type="application/json" id="sa-data">${JSON.stringify({ ui: UI.sa, groups, link: { version: String(versionKeys.length), versions: Object.fromEntries(Object.entries(LINK.versions).map(([k, v]) => [k, normV(v)])) }, survey: { questions: SURVEY.questions.map((q) => ({ key: q.key, type: q.type, label: q.label, options: q.options.map((o) => ({ key: o.key, label: o.label, ...(o.exclusive ? { exclusive: true } : {}) })) })) }, count: { items: nItems, groups: groups.length } }).replace(/</g, '\\u003c')}</script>`,
   });
 });
 
@@ -406,6 +455,7 @@ if (process.argv.includes('--own-text')) {
     for (const q of d.openQuestions ?? []) own.push(q.question);
   }
   for (const { item } of byId.values()) if (item.changed) own.push(item.changed.why);
+  own.push(SURVEY.about, ...SURVEY.questions.flatMap((q) => [q.label, ...q.options.map((o) => o.label), ...(q.sources ?? []).map((x) => x.note)]), ...(SURVEY.openQuestions ?? []).map((q) => q.question));
   own.push(json('lahteet.json').about, json('yhteydet.json').about, LINK.about, ...SOURCES.map((s) => s.checked).filter(Boolean), ...SOURCES.map((s) => s.changed?.why).filter(Boolean));
   process.stdout.write(`${own.join('\n')}\n`);
   process.exit(0);
@@ -416,7 +466,7 @@ if (process.argv.includes('--check')) {
   if (stale.length) { console.error(`vanhentuneet sivut (aja ilman --check): ${stale.join(', ')}`); process.exit(1); }
   const changed = [...byId.values()].filter((x) => x.item.changed).length;
   const questions = Object.values(DOCS).reduce((n, d) => n + (d.openQuestions?.length ?? 0), 0);
-  console.error(`ok. Kohdat: ${byId.size}. Lähteet: ${SRC.size}. Ristiviittaukset: ${LINKS.length}. Väittämät: ${nItems}, periaatteet: ${groups.length}. Korjaukset: ${changed}. Avoimet kysymykset: ${questions}.`);
+  console.error(`ok. Kohdat: ${byId.size}. Lähteet: ${SRC.size}. Ristiviittaukset: ${LINKS.length}. Väittämät: ${nItems}, periaatteet: ${groups.length}. Korjaukset: ${changed}. Avoimet kysymykset: ${questions}. Taustakysymykset: ${SURVEY.questions.length}, avoimet: ${(SURVEY.openQuestions ?? []).length}. Linkin versio: ${versionKeys.length}.`);
   process.exit(0);
 }
 for (const [f, html] of Object.entries(pages)) {

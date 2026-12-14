@@ -1,0 +1,447 @@
+{
+  "about": "Itsearvioinnin taustakysymykset. Jokaisella kysymyksellä ja vaihtoehdolla on pysyvä avain, koska kysymykset siirtyvät myöhemmin tallentavaan kyselyyn yksi yhteen. Älä muuta olemassa olevan avaimen merkitystä: muuttunut kysymys tai vaihtoehto saa uuden avaimen. Vaihtoehdot ovat Lentopalloliiton omia nimiä, ja jokaisella listalla on lähde. Vastauksia ei tallenneta eikä lähetetä minnekään; ne ovat vain sivulla ja tuloslinkissä.",
+  "questions": [
+    {
+      "key": "ikaryhmat",
+      "type": "multi",
+      "label": "Ikäryhmät, joita valmennat",
+      "options": [
+        {
+          "key": "u9",
+          "label": "U9 (F)"
+        },
+        {
+          "key": "u11",
+          "label": "U11 (E)"
+        },
+        {
+          "key": "u13",
+          "label": "U13 (D)"
+        },
+        {
+          "key": "u15",
+          "label": "U15 (C)"
+        },
+        {
+          "key": "u17",
+          "label": "U17 (B)"
+        },
+        {
+          "key": "u20",
+          "label": "U20 (A)"
+        },
+        {
+          "key": "aikuiset",
+          "label": "Aikuiset"
+        },
+        {
+          "key": "masters",
+          "label": "Masters"
+        }
+      ],
+      "sources": [
+        {
+          "url": "https://www.lentopallo.fi/nuorten-sarjamaaraykset/",
+          "note": "Nuorten sarjamääräykset 2026–2027, 2 §: ikäluokat U20(A), U17(B), U15(C), U13(D), U11(E) ja U9(F) tytöille ja pojille."
+        },
+        {
+          "url": "https://www.lentopallo.fi/wp-content/uploads/2026/06/Kilpailusaannot-2026-2027-.pdf",
+          "note": "Kilpailusäännöt 2026–2027: masters-sarjat (M35–, N35–)."
+        }
+      ]
+    },
+    {
+      "key": "sukupuolet",
+      "type": "multi",
+      "label": "Sukupuolet, joita valmennat",
+      "options": [
+        {
+          "key": "tytot",
+          "label": "Tytöt"
+        },
+        {
+          "key": "pojat",
+          "label": "Pojat"
+        },
+        {
+          "key": "naiset",
+          "label": "Naiset"
+        },
+        {
+          "key": "miehet",
+          "label": "Miehet"
+        },
+        {
+          "key": "seka",
+          "label": "Sekajoukkueet"
+        }
+      ],
+      "sources": [
+        {
+          "url": "https://www.lentopallo.fi/nuorten-sarjamaaraykset/",
+          "note": "Nuorten sarjat: tytöt ja pojat. Aikuisten sarjat: naiset ja miehet."
+        },
+        {
+          "url": "https://www.lentopallo.fi/minilentopallosaannot/",
+          "note": "Minisäännöt 2026–2027: U13- ja U11-joukkueet voivat olla tyttö-, poika- tai sekajoukkueita."
+        },
+        {
+          "url": "https://sivustot.lentopallo.fi/harrastaminen/saantokirja-mixti/",
+          "note": "Harraste MIXTI on sekajoukkuesarja."
+        }
+      ]
+    },
+    {
+      "key": "tasot",
+      "type": "multi",
+      "label": "Tasot, joita valmennat",
+      "options": [
+        {
+          "key": "mestaruusliiga",
+          "label": "Mestaruusliiga"
+        },
+        {
+          "key": "sarja1",
+          "label": "1-sarja"
+        },
+        {
+          "key": "liiga2",
+          "label": "2-liiga"
+        },
+        {
+          "key": "sarja2",
+          "label": "2-sarja"
+        },
+        {
+          "key": "alue_paikallis",
+          "label": "Alue- ja paikallissarjat"
+        },
+        {
+          "key": "nuoret_sm",
+          "label": "Nuorten SM-sarja (U20–U15)"
+        },
+        {
+          "key": "nuoret_1_2",
+          "label": "Nuorten 1- ja 2-sarja (U20–U15)"
+        },
+        {
+          "key": "u13_u11",
+          "label": "U13- ja U11-sarjat"
+        },
+        {
+          "key": "minilentis",
+          "label": "MiniLentis (U9)"
+        },
+        {
+          "key": "harraste",
+          "label": "Harraste Cup"
+        },
+        {
+          "key": "masters",
+          "label": "Masters-sarjat"
+        },
+        {
+          "key": "ranta_sm",
+          "label": "Rantalentopallon SM-kiertue"
+        },
+        {
+          "key": "ranta_jn",
+          "label": "Rantalentopallon JN-kiertueet"
+        }
+      ],
+      "sources": [
+        {
+          "url": "https://www.lentopallo.fi/wp-content/uploads/2026/06/Kilpailusaannot-2026-2027-.pdf",
+          "note": "Kilpailusäännöt 2026–2027, 6 §: sarjojen jako."
+        },
+        {
+          "url": "https://www.lentopallo.fi/wp-content/uploads/2026/09/30.9.2026-Sarjamaaraykset-2026-2027-1.pdf",
+          "note": "Sarjamääräykset 2026–2027: Mestaruusliiga, 1-sarja, naisten 2-liiga ja 2-sarja; niiden alla alue- ja paikallissarjat."
+        },
+        {
+          "url": "https://www.lentopallo.fi/nuorten-sarjamaaraykset/",
+          "note": "Nuorten sarjamääräykset 2026–2027: U20–U15 SM-, 1- ja 2-sarja; U13 ja U11 alueiden sarjat; U9 MiniLentis."
+        },
+        {
+          "url": "https://sivustot.lentopallo.fi/harrastaminen/",
+          "note": "Harraste Cup."
+        },
+        {
+          "url": "https://www.lentopallo.fi/sm-kiertueet/jnbv-kiertueet/",
+          "note": "Rantalentopallon SM-kiertueet ja JN-kiertueet."
+        }
+      ]
+    },
+    {
+      "key": "toimintaymparisto",
+      "type": "multi",
+      "label": "Toimintaympäristö",
+      "options": [
+        {
+          "key": "seura",
+          "label": "Seura"
+        },
+        {
+          "key": "alue",
+          "label": "Aluevalmennus"
+        },
+        {
+          "key": "ykl",
+          "label": "Yläkoululeiritys (YKL)"
+        },
+        {
+          "key": "valmennuskeskus",
+          "label": "Valmennuskeskus"
+        },
+        {
+          "key": "maajoukkue",
+          "label": "Maajoukkue"
+        }
+      ],
+      "sources": [
+        {
+          "by": "Jarkko",
+          "note": "Jarkon hyväksymä kysymyslista (2026-12-14)."
+        },
+        {
+          "url": "https://www.lentopallo.fi/valmennus/",
+          "note": "Liiton valmennuksen tasot: aluevalmennus, yläkouluvalmennus, juniorimaajoukkueet ja ammattivalmentajuus."
+        },
+        {
+          "url": "https://www.lentopallo.fi/valmennus/ylakoululeiritys/",
+          "note": "YKL on yläkoululeiritys."
+        },
+        {
+          "url": "https://www.lentopallo.fi/wp-content/uploads/2026/09/30.9.2026-Sarjamaaraykset-2026-2027-1.pdf",
+          "note": "Sarjamääräykset 2026–2027, 10.4.3: valmennuskeskukset."
+        }
+      ]
+    },
+    {
+      "key": "kokemus",
+      "type": "single",
+      "label": "Valmennuskokemus vuosina",
+      "options": [
+        {
+          "key": "alle_2",
+          "label": "Alle 2"
+        },
+        {
+          "key": "2_5",
+          "label": "2–5"
+        },
+        {
+          "key": "6_10",
+          "label": "6–10"
+        },
+        {
+          "key": "11_20",
+          "label": "11–20"
+        },
+        {
+          "key": "yli_20",
+          "label": "Yli 20"
+        }
+      ],
+      "sources": [
+        {
+          "by": "Jarkko",
+          "note": "Jarkon hyväksymä kysymyslista (2026-12-14)."
+        }
+      ]
+    },
+    {
+      "key": "alue",
+      "type": "single",
+      "label": "Alue",
+      "options": [
+        {
+          "key": "pohjois",
+          "label": "Pohjois-Suomi"
+        },
+        {
+          "key": "lansi",
+          "label": "Länsi-Suomi"
+        },
+        {
+          "key": "lounais",
+          "label": "Lounais-Suomi"
+        },
+        {
+          "key": "etela",
+          "label": "Etelä-Suomi"
+        },
+        {
+          "key": "ita",
+          "label": "Itä-Suomi"
+        }
+      ],
+      "sources": [
+        {
+          "url": "https://www.lentopallo.fi/alueet/",
+          "note": "Lentopalloliiton viisi aluetta."
+        }
+      ]
+    },
+    {
+      "key": "koulutus",
+      "type": "multi",
+      "label": "Valmentajakoulutus",
+      "options": [
+        {
+          "key": "lttv",
+          "label": "Lentopallon tekniikka- ja taitovalmennus (LTTV, ent. TK tai TTK)"
+        },
+        {
+          "key": "llv",
+          "label": "Lasten lentopallovalmennus (LLV)"
+        },
+        {
+          "key": "jlvt",
+          "label": "Juniorilentopallon valmentajatutkinto (JLVT, ent. 1-taso)"
+        },
+        {
+          "key": "lvt",
+          "label": "Lentopallon valmentajatutkinto (LVT, ent. 2-taso)"
+        },
+        {
+          "key": "hlvt",
+          "label": "Huippulentopallon valmentajatutkinto (HLVT, ent. 3-taso)"
+        },
+        {
+          "key": "lbv",
+          "label": "Lasten beach volley valmennus (LBV)"
+        },
+        {
+          "key": "vat",
+          "label": "Valmentajan ammattitutkinto (VAT)"
+        },
+        {
+          "key": "veat",
+          "label": "Valmentajan erikoisammattitutkinto (VEAT)"
+        },
+        {
+          "key": "ei",
+          "label": "Ei valmentajakoulutusta",
+          "exclusive": true
+        }
+      ],
+      "sources": [
+        {
+          "url": "https://www.lentopallo.fi/koulutukset/",
+          "note": "Liiton koulutukset 2026–2027 ja niiden aiemmat nimet (ent. …)."
+        },
+        {
+          "url": "https://www.lentopallo.fi/uutiset/lentopallon-valmentajakoulutus-kohdennetumman-ja-pitkajanteisemman-osaamisen-kehittymisen-tukena/",
+          "note": "Valmentajakoulutuksen uudistus 23.3.2026; HLVT:stä jatketaan palloilulajien VAT- ja VEAT-koulutukseen."
+        }
+      ]
+    },
+    {
+      "key": "osallistuminen",
+      "type": "multi",
+      "label": "Osallistuminen tällä kaudella",
+      "options": [
+        {
+          "key": "tehotreeni",
+          "label": "Tehotreeni"
+        },
+        {
+          "key": "valmentajainfo",
+          "label": "Valmentajainfo"
+        },
+        {
+          "key": "aluevalmennus_kickoff",
+          "label": "Aluevalmennuksen kick off"
+        },
+        {
+          "key": "ei_mitaan",
+          "label": "En mihinkään näistä",
+          "exclusive": true
+        }
+      ],
+      "sources": [
+        {
+          "by": "Jarkko",
+          "note": "Jarkon hyväksymä kysymyslista (2026-12-14)."
+        }
+      ]
+    },
+    {
+      "key": "rooli",
+      "type": "multi",
+      "label": "Rooli",
+      "options": [
+        {
+          "key": "vastuuvalmentaja",
+          "label": "Vastuuvalmentaja"
+        },
+        {
+          "key": "apuvalmentaja",
+          "label": "Apuvalmentaja"
+        },
+        {
+          "key": "taitovalmentaja",
+          "label": "Taitovalmentaja"
+        }
+      ],
+      "sources": [
+        {
+          "by": "Jarkko",
+          "note": "Jarkon hyväksymä kysymyslista (2026-12-14)."
+        }
+      ]
+    },
+    {
+      "key": "laji",
+      "type": "multi",
+      "label": "Sisä- vai rantalentopallo",
+      "options": [
+        {
+          "key": "sisa",
+          "label": "Sisälentopallo"
+        },
+        {
+          "key": "ranta",
+          "label": "Rantalentopallo"
+        }
+      ],
+      "sources": [
+        {
+          "by": "Jarkko",
+          "note": "Jarkon hyväksymä kysymyslista (2026-12-14)."
+        }
+      ]
+    }
+  ],
+  "openQuestions": [
+    {
+      "id": "q.kysely-tapahtumat",
+      "about": [
+        "osallistuminen"
+      ],
+      "question": "Valmentajainfoa ja aluevalmennuksen kick offia ei löydy liiton eikä alueiden sivuilta. Tehotreenit ovat U13-pelaajien aluevalmennustapahtumia, joihin myös valmentajat osallistuvat. Lähimmät viralliset valmentajien tilaisuudet ovat Seurainfo ja Lasten ja nuorten lentopallon valmennusseminaari. Ovatko nimet oikein, ja lisätäänkö listaan Seurainfo tai valmennusseminaari?"
+    },
+    {
+      "id": "q.kysely-tasot",
+      "about": [
+        "tasot"
+      ],
+      "question": "Tasolista on koottu liiton sarjanimistä. Riittäisikö karkeampi jako, ja kuuluuko rantalentopallo samaan listaan?"
+    },
+    {
+      "id": "q.kysely-ranta-ikaluokat",
+      "about": [
+        "ikaryhmat"
+      ],
+      "question": "Rantalentopallon junioriluokat ovat U12, U14, U16 ja U18, eli eri kuin sisälentopallossa. Riittävätkö sisälentopallon ikäluokat molempiin lajeihin?"
+    },
+    {
+      "id": "q.kysely-koulutus",
+      "about": [
+        "koulutus"
+      ],
+      "question": "Listassa ovat nykyiset koulutukset aiempine nimineen sekä VAT ja VEAT. Vanhaa I-tason ohjaajakoulutusta ja Volley-VAT:tä ei ole listassa omina vaihtoehtoinaan. Tarvitaanko niitä?"
+    }
+  ]
+}
