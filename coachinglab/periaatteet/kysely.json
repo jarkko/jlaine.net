@@ -259,7 +259,7 @@
     {
       "key": "osallistuminen",
       "type": "multi",
-      "label": "Osallistuminen tällä kaudella",
+      "label": "Olen osallistunut seuraaviin tällä kaudella",
       "options": [
         {
           "key": "tehotreeni",
