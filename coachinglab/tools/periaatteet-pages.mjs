@@ -104,6 +104,7 @@ const UI = {
     print: 'Tallenna tai tulosta',
     copyLink: 'Kopioi linkki tuloksiin',
     copied: 'Linkki kopioitu.',
+    copiedButton: 'Linkki kopioitu',
     copyFallback: 'Kopioi linkki tästä:',
     linkNote: 'Linkki sisältää vastauksesi. Tallenna se, niin voit verrata tuloksia ensi vuonna.',
     restart: 'Aloita alusta',
