@@ -271,11 +271,12 @@ function profile() {
     ${bgSummary()}
     <p class="link-note">${esc(UI.linkNote)}</p>
     <div class="actions">
-      <button type="button" class="btn btn-quiet" data-act="copy">${esc(UI.copyLink)}</button>
+      <button type="button" class="btn btn-quiet btn-swap" data-act="copy"><span class="swap-a">${esc(UI.copyLink)}</span><span class="swap-b" aria-hidden="true">✓ ${esc(UI.copiedButton)}</span></button>
       <button type="button" class="btn btn-quiet" data-act="print">${esc(UI.print)}</button>
       <button type="button" class="btn btn-quiet" data-act="restart">${esc(UI.restart)}</button>
     </div>
-    <div class="copy-status" role="status"></div>
+    <p class="vh copy-live" role="status"></p>
+    <div class="copy-fallback"></div>
   </section>`;
 }
 
@@ -298,14 +299,22 @@ function go(s) {
 }
 
 let copyTimer;
+// Copied: the button's own label says so for two seconds (both labels share one grid cell, so the
+// width never jumps; the original label stays in the accessibility tree), and a hidden live region
+// announces it.
 async function copyLink() {
-  const box = app.querySelector('.copy-status');
+  const btn = app.querySelector('[data-act=copy]');
+  const live = app.querySelector('.copy-live');
+  const box = app.querySelector('.copy-fallback');
   const url = `${location.origin}${location.pathname}${fragment(PROFILE)}`;
   clearTimeout(copyTimer);
   try {
     await navigator.clipboard.writeText(url);
-    box.innerHTML = `<p>${esc(UI.copied)}</p>`;
-    copyTimer = setTimeout(() => { box.innerHTML = ''; }, 4000);
+    box.innerHTML = '';
+    btn.classList.add('is-done');
+    live.textContent = '';
+    setTimeout(() => { live.textContent = UI.copied; }, 50);
+    copyTimer = setTimeout(() => { btn.classList.remove('is-done'); live.textContent = ''; }, 2000);
   } catch {
     // no clipboard (an insecure page, an old browser, a refused permission): show it to copy by hand
     box.innerHTML = `<label for="copy-url">${esc(UI.copyFallback)}</label><input id="copy-url" class="copy-url" type="text" readonly value="${esc(url)}">`;

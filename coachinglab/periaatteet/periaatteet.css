@@ -161,10 +161,18 @@ span.caps { display: inline-block; }
 
 /* result link */
 .link-note { margin: 0 0 12px; font-size: 15px; color: var(--muted); }
-.copy-status:empty { display: none; }
-.copy-status { margin: 12px 0 0; font-weight: 650; }
-.copy-status p { margin: 0; }
-.copy-status label { display: block; margin: 0 0 6px; }
+/* a button whose label changes for a moment ("✓ Linkki kopioitu"): both labels in one cell, so the
+   button is as wide as the longer one and never jumps */
+.btn-swap { display: inline-grid; justify-items: center; }
+.btn-swap > span { grid-area: 1 / 1; transition: opacity 0.15s; }
+.btn-swap .swap-b { opacity: 0; }
+.btn-swap.is-done .swap-a { opacity: 0; }
+.btn-swap.is-done .swap-b { opacity: 1; }
+@media (prefers-reduced-motion: reduce) { .btn-swap > span { transition: none; } }
+/* without a clipboard: the link to copy by hand, in line with the text above the buttons */
+.copy-fallback:empty { display: none; }
+.copy-fallback { margin: 12px 0 0; max-width: 40rem; }
+.copy-fallback label { display: block; margin: 0 0 6px; font-size: 15px; color: var(--muted); }
 .copy-url { width: 100%; box-sizing: border-box; font: inherit; font-size: 15px; font-weight: 400; color: var(--ink); background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; }
 .copy-url:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
 
@@ -217,7 +225,7 @@ span.caps { display: inline-block; }
   html, body { background: #fff; }
   body { padding: 0; font-size: 10.5pt; line-height: 1.4; display: block; }
   .pp main, .pp footer { max-width: none; }
-  .crumb, .toc, .see, .step-nav, .actions, .notice, .privacy, .link-note, .copy-status, .bg-edit, .save { display: none !important; }
+  .crumb, .toc, .see, .step-nav, .actions, .notice, .privacy, .link-note, .copy-fallback, .bg-edit, .save { display: none !important; }
   .bg-summary { break-inside: avoid; margin-top: 8pt; }
   .bg-summary dl > div { padding: 4pt 0; }
   .doc-title { font-size: 22pt; }
