@@ -129,7 +129,14 @@
         },
         {
           "id": "har.p3.why.3",
-          "text": "Johdonmukainen, tavoitteellinen ja varioitu toistaminen tukevat kehitystä."
+          "text": "Johdonmukainen, tavoitteellinen ja varioitu toistaminen tukee kehitystä.",
+          "changed": {
+            "from": {
+              "text": "Johdonmukainen, tavoitteellinen ja varioitu toistaminen tukevat kehitystä."
+            },
+            "date": "2026-12-14",
+            "why": "Kongruenssi: toistaminen tukee."
+          }
         },
         {
           "id": "har.p3.why.4",
@@ -155,7 +162,14 @@
         },
         {
           "id": "har.p3.how.3",
-          "text": "Harjoitukselle 1–2 selkeää ydintavoitetta, mitkä ohjaavat valmennustoiminnan kaikkia tasoja."
+          "text": "Harjoitukselle 1–2 selkeää ydintavoitetta, jotka ohjaavat valmennustoiminnan kaikkia tasoja.",
+          "changed": {
+            "from": {
+              "text": "Harjoitukselle 1–2 selkeää ydintavoitetta, mitkä ohjaavat valmennustoiminnan kaikkia tasoja."
+            },
+            "date": "2026-12-14",
+            "why": "Relatiivipronomini: jotka."
+          }
         },
         {
           "id": "har.p3.how.4",

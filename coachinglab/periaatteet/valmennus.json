@@ -149,19 +149,26 @@
           "id": "val.p3.k1",
           "lead": "Selkeä tavoite ja mittari.",
           "text": "Pelaaja tietää, mitä harjoitteessa tavoitellaan ja mistä onnistumisen tunnistaa (demonstraatio, video).",
-          "bulleted": false
+          "bulleted": true,
+          "changed": {
+            "from": {
+              "bulleted": false
+            },
+            "date": "2026-12-14",
+            "why": "Luettelomerkki kuten viereisissä kohdissa."
+          }
         },
         {
           "id": "val.p3.k2",
           "lead": "Ulkoinen fokus [@wulf2013].",
-          "text": "Paitsi uuden tekniikan (pallokosketus) opettelu- tai muuttamisvaiheen alussa, jossa ohjeet vartalon osista on tarpeellisia.",
+          "text": "Paitsi uuden tekniikan (pallokosketus) opettelu- tai muuttamisvaiheen alussa, jossa ohjeet vartalon osista ovat tarpeellisia.",
           "changed": {
             "from": {
               "lead": "Ulkoinen fokus.",
               "text": "Paitsi uuden tekniikan (pallokosketus) opettelu- tai muuttamisvaiheen alussa, jossa ohjeet vartalon osista on tarpeellisia."
             },
             "date": "2026-12-14",
-            "why": "Lähdeluettelon Wulf 2013 viitattu ulkoiseen fokukseen (Jarkko). Viite on otsikossa, koska katsaus tukee ulkoista fokusta mutta ei kohdan poikkeusta."
+            "why": "Lähdeluettelon Wulf 2013 viitattu ulkoiseen fokukseen (Jarkko). Viite on otsikossa, koska katsaus tukee ulkoista fokusta mutta ei kohdan poikkeusta. Kongruenssi: ohjeet ovat."
           }
         },
         {
@@ -188,7 +195,14 @@
       "note": {
         "id": "val.p3.huom",
         "lead": "HUOM.",
-        "text": "Periaatteet 3. ja 4. eivät ole toisia poissulkevia eikä vastakkaisia, vaan näiden ”kahden maailman” välillä pitää löytää paremmaksi lentopalloilijaksi tulemiseksi toisiaan tukeva jatkumo. Tiedämme, että pelaaminen tekee jo opituista taidoista pysyviä. Jos kuitenkin taidot ovat puutteellisia jatkoa ajatellen, pitää taitoja oppia lisää, syvemmin tai niitä pitää muuttaa. Tässä tarvitaan yksinkertaisempaa harjoitusympäristöä – kaikkea mitä periaatteessa 3. on kerrottu – jossa määrätietoisesti opitaan taitoja paremmaksi ja pyritään viemään ne nopeasti kilpailuun eli 4. periaatteen kohtaan. Oppiminen ei myöskään lopu kilpailun alkaessa, vaan valmentaja voi ja pitää jatkaa valmentamista kilpailun aikana kysyen, ohjaten ja välillä jopa pysäyttäen sen. Nämä kaksi osa-aluetta ovat siis molemmat tärkeitä elementtejä onnistuneessa lentopalloharjoituksessa."
+        "text": "Periaatteet 3. ja 4. eivät ole toisiaan poissulkevia eikä vastakkaisia, vaan näiden ”kahden maailman” välillä pitää löytää paremmaksi lentopalloilijaksi tulemiseksi toisiaan tukeva jatkumo. Tiedämme, että pelaaminen tekee jo opituista taidoista pysyviä. Jos kuitenkin taidot ovat puutteellisia jatkoa ajatellen, pitää taitoja oppia lisää, syvemmin tai niitä pitää muuttaa. Tässä tarvitaan yksinkertaisempaa harjoitusympäristöä – kaikkea mitä periaatteessa 3. on kerrottu – jossa määrätietoisesti opitaan taitoja paremmaksi ja pyritään viemään ne nopeasti kilpailuun eli 4. periaatteen kohtaan. Oppiminen ei myöskään lopu kilpailun alkaessa, vaan valmentaja voi jatkaa valmentamista kilpailun aikana, ja hänen pitääkin jatkaa sitä kysyen, ohjaten ja välillä jopa pysäyttäen kilpailun. Nämä kaksi osa-aluetta ovat siis molemmat tärkeitä elementtejä onnistuneessa lentopalloharjoituksessa.",
+        "changed": {
+          "from": {
+            "text": "Periaatteet 3. ja 4. eivät ole toisia poissulkevia eikä vastakkaisia, vaan näiden ”kahden maailman” välillä pitää löytää paremmaksi lentopalloilijaksi tulemiseksi toisiaan tukeva jatkumo. Tiedämme, että pelaaminen tekee jo opituista taidoista pysyviä. Jos kuitenkin taidot ovat puutteellisia jatkoa ajatellen, pitää taitoja oppia lisää, syvemmin tai niitä pitää muuttaa. Tässä tarvitaan yksinkertaisempaa harjoitusympäristöä – kaikkea mitä periaatteessa 3. on kerrottu – jossa määrätietoisesti opitaan taitoja paremmaksi ja pyritään viemään ne nopeasti kilpailuun eli 4. periaatteen kohtaan. Oppiminen ei myöskään lopu kilpailun alkaessa, vaan valmentaja voi ja pitää jatkaa valmentamista kilpailun aikana kysyen, ohjaten ja välillä jopa pysäyttäen sen. Nämä kaksi osa-aluetta ovat siis molemmat tärkeitä elementtejä onnistuneessa lentopalloharjoituksessa."
+          },
+          "date": "2026-12-14",
+          "why": "Toisiaan poissulkevia. ”Voi ja pitää jatkaa”: pitää-verbi sai genetiivisubjektin (hänen pitääkin)."
+        }
       }
     },
     {
@@ -260,13 +274,13 @@
         {
           "id": "val.p5.k5",
           "lead": "Sukupuolten erot.",
-          "text": "Tytöt ja pojat kypsyvät eri tahdissa. Tyttöjen pituuskasvu on nopeimmillaan keskimäärin noin kaksi vuotta aiemmin kuin poikien [@lloyd2015], joten kasvupyrähdys osuu tyttö- ja poikajoukkueissa eri ikävuosiin. Kuormitusta seurataan ja valintoja tehdään sen mukaan. Tyttöjen riski saada polven eturistisidevamma kasvaa murrosiässä. Siksi vammoja ehkäisevä harjoittelu (alastulot, tasapaino ja voima) kuuluu kaikkien junioreiden ja erityisesti tyttöjen ohjelmaan [@petushek2019].",
+          "text": "Tytöt ja pojat kypsyvät eri tahdissa. Tyttöjen pituuskasvu on nopeimmillaan keskimäärin noin kaksi vuotta aiemmin kuin poikien [@lloyd2015], joten kasvupyrähdys osuu tyttö- ja poikajoukkueissa eri ikävuosiin. Kuormitusta seurataan ja valintoja tehdään sen mukaan. Tyttöjen riski saada polven eturistisidevamma kasvaa murrosiässä. Siksi vammoja ehkäisevä harjoittelu (alastulot ja voima) kuuluu kaikkien junioreiden ja erityisesti tyttöjen ohjelmaan [@petushek2019].",
           "changed": {
             "from": {
               "text": "Tytöt ja pojat kypsyvät eri tahdissa."
             },
             "date": "2026-12-14",
-            "why": "Kesken jäänyt kohta korvattu Jarkon tekstillä; viitteet Lloyd ym. 2015 ja Petushek ym. 2019."
+            "why": "Kesken jäänyt kohta korvattu Jarkon tekstillä; viitteet Lloyd ym. 2015 ja Petushek ym. 2019. Sana ”tasapaino” poistettu, koska Petushek ym. 2019 ei tue sitä (Jarkko)."
           }
         }
       ]

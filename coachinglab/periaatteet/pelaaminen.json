@@ -63,7 +63,14 @@
         },
         {
           "id": "pel.01.drills.4",
-          "text": "Pelit alkavat syötöllä ja syötöstä voi myös saada tupla tai miinuspisteitä tavoitteiden mukaan."
+          "text": "Pelit alkavat syötöllä ja syötöstä voi myös saada tupla- tai miinuspisteitä tavoitteiden mukaan.",
+          "changed": {
+            "from": {
+              "text": "Pelit alkavat syötöllä ja syötöstä voi myös saada tupla tai miinuspisteitä tavoitteiden mukaan."
+            },
+            "date": "2026-12-14",
+            "why": "Yhdysmerkki: tupla- tai miinuspisteitä."
+          }
         }
       ]
     },
@@ -103,7 +110,14 @@
         },
         {
           "id": "pel.02.support.5",
-          "text": "Et tiedä onko sinun vai ei, pelaa se!"
+          "text": "Et tiedä, onko sinun vai ei, pelaa se!",
+          "changed": {
+            "from": {
+              "text": "Et tiedä onko sinun vai ei, pelaa se!"
+            },
+            "date": "2026-12-14",
+            "why": "Pilkku sivulauseen eteen."
+          }
         }
       ],
       "drills": [
@@ -491,11 +505,25 @@
           "children": [
             {
               "id": "pel.09.key.2.1",
-              "text": "- Huuda/tilaa passi"
+              "text": "Huuda/tilaa passi",
+              "changed": {
+                "from": {
+                  "text": "- Huuda/tilaa passi"
+                },
+                "date": "2026-12-14",
+                "why": "Kaksinkertainen luettelomerkki poistettu."
+              }
             },
             {
               "id": "pel.09.key.2.2",
-              "text": "- Huuda monta torjujaa"
+              "text": "Huuda monta torjujaa",
+              "changed": {
+                "from": {
+                  "text": "- Huuda monta torjujaa"
+                },
+                "date": "2026-12-14",
+                "why": "Kaksinkertainen luettelomerkki poistettu."
+              }
             }
           ]
         }
@@ -513,7 +541,14 @@
           "children": [
             {
               "id": "pel.09.drills.1.1",
-              "text": "Tehokkaat siirtymät esim. jatkopallohyökkäämisessä (käänny-juokse, hae vauhti-hyökkää) ja torjunta- ja puolustuspaikolle siirtymisessä."
+              "text": "Tehokkaat siirtymät esim. jatkopallohyökkäämisessä (käänny-juokse, hae vauhti-hyökkää) ja torjunta- ja puolustuspaikoille siirtymisessä.",
+              "changed": {
+                "from": {
+                  "text": "Tehokkaat siirtymät esim. jatkopallohyökkäämisessä (käänny-juokse, hae vauhti-hyökkää) ja torjunta- ja puolustuspaikolle siirtymisessä."
+                },
+                "date": "2026-12-14",
+                "why": "Taivutus: torjunta- ja puolustuspaikoille."
+              }
             },
             {
               "id": "pel.09.drills.1.2",

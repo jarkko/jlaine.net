@@ -112,6 +112,11 @@ for (const s of SOURCES) {
   SRC.set(s.id, s);
   if (!s.inText || !s.apa) errors.push(`lähde ${s.id}: inText tai apa puuttuu`);
   if (!s.doi && !s.url) errors.push(`lähde ${s.id}: DOI tai URL puuttuu`);
+  if (s.changed) {
+    const { from, date, why } = s.changed;
+    if (!from || typeof from !== 'object' || !Object.keys(from).length || !date || !why) errors.push(`lähde ${s.id}: changed tarvitsee from-kentät, date ja why`);
+    else for (const k of Object.keys(from)) if (!(k in s)) errors.push(`lähde ${s.id}: changed.from.${k} ei ole lähteen kenttä`);
+  }
 }
 const CITE_RE = /\[(@[\w-]+(?:;\s*@[\w-]+)*)\]/g;
 const citesIn = (t) => [...t.matchAll(CITE_RE)].flatMap((m) => m[1].split(';').map((x) => x.trim().slice(1)));
@@ -338,7 +343,7 @@ if (process.argv.includes('--own-text')) {
     for (const q of d.openQuestions ?? []) own.push(q.question);
   }
   for (const { item } of byId.values()) if (item.changed) own.push(item.changed.why);
-  own.push(json('lahteet.json').about, json('yhteydet.json').about, ...SOURCES.map((s) => s.checked).filter(Boolean));
+  own.push(json('lahteet.json').about, json('yhteydet.json').about, ...SOURCES.map((s) => s.checked).filter(Boolean), ...SOURCES.map((s) => s.changed?.why).filter(Boolean));
   process.stdout.write(`${own.join('\n')}\n`);
   process.exit(0);
 }
