@@ -1,16 +1,74 @@
 // Itsearviointi: the coach rates how often each behaviour shows in their practices, sees what the
 // principle says after answering it, and gets a profile per principle at the end. Data and copy
 // come from the page's #sa-data JSON (built by coachinglab/tools/periaatteet-pages.mjs); this file
-// holds no Finnish. Nothing is stored or sent: the answers live in memory only. Steps use the URL
-// hash so the browser's back button moves between steps without losing answers.
+// holds no Finnish. Nothing is stored or sent: the answers live in memory and in the URL fragment
+// (#profiili-v2-3241x0…-1k.3), which never leaves the browser (the analytics tag excludes the hash). The
+// fragment is kept in sync with replaceState, so a reload, back and forward, a page the browser
+// dropped (as some do around the print dialog) and a copied link all bring the answers back.
 const DATA = JSON.parse(document.getElementById('sa-data').textContent);
 const { ui: UI, groups: GROUPS } = DATA;
 const app = document.getElementById('app');
 const N = GROUPS.length;
 const NA = 0;
+const SURVEY = DATA.survey.questions;
+const BG = N; // the optional background step comes after the principles
+const PROFILE = N + 1;
 let answers = new Map(); // statement id -> 1..4, or NA
-let undoAnswers = null;
-let step = -1; // -1 intro, 0..N-1 a principle, N the profile
+let bg = new Map(); // background question key -> option key (single) or a Set of option keys (multi)
+let undo = null;
+let step = -1; // -1 intro, 0..N-1 a principle, BG the background, PROFILE the profile
+const has = () => answers.size > 0 || bg.size > 0;
+// Result link: #<view>-v<version>-<ratings>-<background>. Ratings: one character per statement in the
+// order of a frozen, versioned list (1–4, 0 = not for me, x = unanswered). Background: one token per
+// question in the version's order, joined with dots: a single choice as its option's position (base
+// 36, from 1), a multiple choice as a bit mask over the version's options (base 36). An old link
+// decodes with its own version's lists: answers to removed statements, questions and options are
+// dropped, new ones stay unanswered.
+const LINK = DATA.link;
+const CURRENT = new Set(GROUPS.flatMap((g) => g.items.map((it) => it.id)));
+const CURQ = new Map(SURVEY.map((q) => [q.key, { type: q.type, keys: new Set(q.options.map((o) => o.key)) }]));
+const viewOf = (s) => (s < 0 ? 'alku' : s < N ? String(s + 1) : s === BG ? 'taustatiedot' : 'profiili');
+const encode = () => {
+  const V = LINK.versions[LINK.version];
+  const code = V.s.map((id) => (answers.has(id) ? String(answers.get(id)) : 'x')).join('').replace(/x+$/, '');
+  const bcode = V.b.map((q) => {
+    const v = bg.get(q.key);
+    if (v === undefined) return '';
+    if (q.type === 'single') return (q.options.indexOf(v) + 1).toString(36);
+    return q.options.reduce((m, o, i) => (v.has(o) ? m + 2 ** i : m), 0).toString(36);
+  }).join('.').replace(/\.+$/, '');
+  return code || bcode ? `-v${LINK.version}-${code}${bcode ? `-${bcode}` : ''}` : '';
+};
+const fragment = (s) => { const a = encode(); return s < 0 && !a ? '' : `#${viewOf(s)}${a}`; };
+const parse = (hash) => {
+  const m = /^#?([a-z0-9]+)(?:-v(\d+)-([0-4x]*)(?:-([0-9a-z.]*))?)?$/.exec(hash);
+  const got = new Map();
+  const gotBg = new Map();
+  if (!m) return { view: -1, answers: got, bg: gotBg };
+  const [, view, ver, code = '', bcode = ''] = m;
+  const V = ver ? LINK.versions[ver] : null;
+  if (V) {
+    [...code].forEach((c, i) => { if (c !== 'x' && CURRENT.has(V.s[i])) got.set(V.s[i], Number(c)); });
+    bcode.split('.').forEach((tok, i) => {
+      const q = V.b[i];
+      const cur = q && CURQ.get(q.key);
+      const n = parseInt(tok, 36);
+      if (!cur || cur.type !== q.type || !(n > 0)) return;
+      if (q.type === 'single') {
+        if (cur.keys.has(q.options[n - 1])) gotBg.set(q.key, q.options[n - 1]);
+      } else {
+        const set = new Set(q.options.filter((o, j) => Math.floor(n / 2 ** j) % 2 === 1 && cur.keys.has(o)));
+        if (set.size) gotBg.set(q.key, set);
+      }
+    });
+  }
+  const n = Number(view);
+  return { view: view === 'profiili' ? PROFILE : view === 'taustatiedot' ? BG : Number.isInteger(n) && n >= 1 && n <= N ? n - 1 : -1, answers: got, bg: gotBg };
+};
+// Our own history entries carry a marker (no answers in it), so a fragment that comes from outside (a
+// pasted link in an open tab) can be told from one of our older entries.
+const OURS = { sa: 1 };
+const sync = (push = false) => history[push ? 'pushState' : 'replaceState'](OURS, '', `${location.pathname}${fragment(step)}`);
 
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const fill = (tpl, vars) => tpl.replace(/\{(\w+)\}/g, (_, k) => vars[k]);
@@ -40,7 +98,10 @@ function statement(it) {
     <legend>${esc(it.text)}</legend>
     <div class="scale">${opts}</div>
     <label class="na"><input type="radio" name="${name}" value="${NA}"${v === NA ? ' checked' : ''}>${esc(UI.na)}</label>
-    <p class="src"${answered(GROUPS[step]) ? '' : ' hidden'}><strong>${esc(UI.source)}</strong> ${it.sourceHtml}</p>
+    <div class="src"${answered(GROUPS[step]) ? '' : ' hidden'}>
+      <p><strong>${esc(UI.source)}</strong> ”${it.quoteHtml}”</p>
+      <a class="src-link" href="${it.crumbHref}" target="_blank" rel="noopener">${it.crumbHtml}<span class="vh"> ${esc(UI.newTab)}</span></a>
+    </div>
   </fieldset>`;
 }
 
@@ -70,9 +131,45 @@ function principle(i) {
     <div class="reveal" aria-live="polite">${reveal(g)}</div>
     <div class="step-nav">
       <button type="button" class="btn btn-quiet" data-act="back">${esc(UI.back)}</button>
-      <button type="button" class="btn btn-primary" data-act="next">${esc(last ? UI.finish : UI.next)}</button>
+      <button type="button" class="btn btn-primary" data-act="next">${esc(last ? UI.bgNext : UI.next)}</button>
     </div>
   </section>`;
+}
+
+function question(q) {
+  const v = bg.get(q.key);
+  const multi = q.type === 'multi';
+  const opts = q.options.map((o) => `<label class="choice"><input type="${multi ? 'checkbox' : 'radio'}" name="bg-${q.key}" value="${esc(o.key)}"${o.exclusive ? ' data-exclusive' : ''}${(multi ? v?.has(o.key) : v === o.key) ? ' checked' : ''}><span>${esc(o.label)}</span></label>`).join('');
+  return `<fieldset class="bgq" data-key="${q.key}" data-type="${q.type}" aria-describedby="hint-${q.key}">
+    <legend>${esc(q.label)}</legend>
+    <p class="bg-hint" id="hint-${q.key}">${esc(multi ? UI.bgMulti : UI.bgSingle)}</p>
+    <div class="choices">${opts}</div>
+    ${multi ? '' : `<button type="button" class="btn-text" data-act="clear"${v ? '' : ' hidden'}>${esc(UI.bgClear)}</button>`}
+  </fieldset>`;
+}
+
+function background() {
+  return `<section class="step bg-step">
+    <h1 class="vh">${esc(UI.title)}</h1>
+    <p class="progress"><span>${esc(UI.bgStep)}</span><span class="track" aria-hidden="true"><span class="fill" style="width:100%"></span></span></p>
+    <h2 tabindex="-1">${esc(UI.bgTitle)}</h2>
+    <p class="bg-lede">${esc(UI.bgLede)}</p>
+    ${SURVEY.map(question).join('')}
+    <div class="step-nav">
+      <button type="button" class="btn btn-quiet" data-act="back">${esc(UI.back)}</button>
+      <button type="button" class="btn btn-primary" data-act="next">${esc(UI.finish)}</button>
+    </div>
+  </section>`;
+}
+
+function bgSummary() {
+  const label = (q, k) => q.options.find((o) => o.key === k)?.label ?? '';
+  const rows = SURVEY.filter((q) => bg.has(q.key)).map((q) => {
+    const v = bg.get(q.key);
+    return `<div><dt>${esc(q.label)}</dt><dd>${esc(q.type === 'multi' ? q.options.filter((o) => v.has(o.key)).map((o) => o.label).join(', ') : label(q, v))}</dd></div>`;
+  }).join('');
+  return `${rows ? `<section class="bg-summary"><h3 class="sec">${esc(UI.bgTitle)}</h3><dl>${rows}</dl></section>` : ''}
+    <p class="bg-edit"><button type="button" class="btn btn-quiet" data-act="bg">${esc(rows ? UI.bgEdit : UI.bgAdd)}</button></p>`;
 }
 
 function profile() {
@@ -100,16 +197,21 @@ function profile() {
     <p class="lede">${esc(UI.resultLede)}</p>
     <div class="summary">${summary}</div>
     ${docs.map((d) => `<h3 class="sec">${esc(d)}</h3><ul class="profile">${rows.filter((r) => r.g.doc === d).map(row).join('')}</ul>`).join('')}
+    ${bgSummary()}
+    <p class="link-note">${esc(UI.linkNote)}</p>
     <div class="actions">
+      <button type="button" class="btn btn-quiet" data-act="copy">${esc(UI.copyLink)}</button>
       <button type="button" class="btn btn-quiet" data-act="print">${esc(UI.print)}</button>
       <button type="button" class="btn btn-quiet" data-act="restart">${esc(UI.restart)}</button>
     </div>
+    <div class="copy-status" role="status"></div>
   </section>`;
 }
 
 function render({ focus = true, notice = '' } = {}) {
   if (step < 0) app.innerHTML = intro(notice);
   else if (step < N) app.innerHTML = principle(step);
+  else if (step === BG) app.innerHTML = background();
   else app.innerHTML = profile();
   if (focus) {
     window.scrollTo(0, 0);
@@ -117,25 +219,54 @@ function render({ focus = true, notice = '' } = {}) {
   }
 }
 
-const hashFor = (s) => (s < 0 ? '' : s < N ? `#${s + 1}` : '#profiili');
-function go(s, { push = true } = {}) {
+function go(s) {
   step = s;
-  if (push) history.pushState({ step: s }, '', `${location.pathname}${hashFor(s)}`);
+  sync(true);
   render();
 }
-function fromHash() {
-  const h = location.hash.slice(1);
-  if (!answers.size) return -1; // nothing answered yet (a fresh load): always start at the intro
-  if (h === 'profiili') return N;
-  const n = Number(h);
-  return Number.isInteger(n) && n >= 1 && n <= N ? n - 1 : -1;
+
+let copyTimer;
+async function copyLink() {
+  const box = app.querySelector('.copy-status');
+  const url = `${location.origin}${location.pathname}${fragment(PROFILE)}`;
+  clearTimeout(copyTimer);
+  try {
+    await navigator.clipboard.writeText(url);
+    box.innerHTML = `<p>${esc(UI.copied)}</p>`;
+    copyTimer = setTimeout(() => { box.innerHTML = ''; }, 4000);
+  } catch {
+    // no clipboard (an insecure page, an old browser, a refused permission): show it to copy by hand
+    box.innerHTML = `<label for="copy-url">${esc(UI.copyFallback)}</label><input id="copy-url" class="copy-url" type="text" readonly value="${esc(url)}">`;
+    const input = box.querySelector('input');
+    input.focus();
+    input.select();
+  }
 }
 
 app.addEventListener('change', (e) => {
-  const input = e.target.closest('input[type=radio]');
+  const input = e.target.closest('input');
   if (!input) return;
+  const q = input.closest('.bgq');
+  if (q) {
+    const key = q.dataset.key;
+    if (q.dataset.type === 'multi') {
+      // an exclusive choice ("no training", "none of these") clears the others, and the others clear it
+      if (input.checked) {
+        const ex = input.hasAttribute('data-exclusive');
+        q.querySelectorAll('input:checked').forEach((i) => { if (i !== input && (ex || i.hasAttribute('data-exclusive'))) i.checked = false; });
+      }
+      const set = new Set([...q.querySelectorAll('input:checked')].map((i) => i.value));
+      if (set.size) bg.set(key, set); else bg.delete(key);
+    } else {
+      bg.set(key, input.value);
+      q.querySelector('[data-act=clear]').hidden = false;
+    }
+    sync();
+    return;
+  }
   const id = input.closest('.stmt').dataset.id;
   answers.set(id, Number(input.value));
+  sync();
   const g = GROUPS[step];
   const wasOpen = app.querySelector('.why');
   if (answered(g)) {
@@ -168,21 +299,44 @@ app.addEventListener('click', (e) => {
   else if (act === 'next') go(step + 1);
   else if (act === 'back') go(step - 1);
   else if (act === 'print') window.print();
-  else if (act === 'restart') {
-    undoAnswers = answers;
+  else if (act === 'copy') copyLink();
+  else if (act === 'bg') go(BG);
+  else if (act === 'clear') {
+    const q = btn.closest('.bgq');
+    q.querySelectorAll('input').forEach((i) => { i.checked = false; });
+    bg.delete(q.dataset.key);
+    btn.hidden = true;
+    q.querySelector('input').focus(); // the button is gone; keep focus in the question
+    sync();
+  } else if (act === 'restart') {
+    undo = { answers, bg };
     answers = new Map();
+    bg = new Map();
     step = -1;
-    history.pushState({ step: -1 }, '', location.pathname);
+    history.pushState(OURS, '', location.pathname);
     render({ notice: `<div class="notice" role="status"><p>${esc(UI.cleared)}</p><button type="button" class="btn btn-quiet" data-act="undo">${esc(UI.undo)}</button></div>` });
-  } else if (act === 'undo' && undoAnswers) {
-    answers = undoAnswers;
-    undoAnswers = null;
-    go(N);
+  } else if (act === 'undo' && undo) {
+    ({ answers, bg } = undo);
+    undo = null;
+    go(PROFILE);
   }
 });
 
-window.addEventListener('popstate', () => { step = fromHash(); render(); });
+// Back and forward: the step comes from the entry's fragment. On our own entries the answers in
+// memory win (an older entry holds an older code) and the entry is rewritten to match; with nothing in
+// memory (just cleared) the fragment's answers come back. A fragment from outside (a pasted link)
+// brings its own answers.
+window.addEventListener('popstate', () => {
+  const p = parse(location.hash);
+  if (!has() || (history.state?.sa !== 1 && (p.answers.size || p.bg.size))) ({ answers, bg } = p);
+  step = has() ? p.view : -1; // with nothing answered there is only the intro
+  sync();
+  render();
+});
 
-// A fresh load has no answers, so it always opens at the intro.
-if (location.hash) history.replaceState({ step: -1 }, '', location.pathname);
+// A fresh load (a reload, a copied link, a page the browser dropped) restores what its fragment holds.
+const start = parse(location.hash);
+({ answers, bg } = start);
+step = has() ? start.view : -1;
+sync();
 render({ focus: false });
