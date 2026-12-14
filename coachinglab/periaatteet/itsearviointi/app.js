@@ -72,7 +72,8 @@ const parse = (hash) => {
 // Our own history entries carry a marker (no answers in it), so a fragment that comes from outside (a
 // pasted link in an open tab) can be told from one of our older entries.
 const OURS = { sa: 1 };
-const sync = (push = false) => history[push ? 'pushState' : 'replaceState'](OURS, '', `${location.pathname}${fragment(step)}`);
+const entry = () => (save.sentKey ? { ...OURS, sent: save.sentKey } : OURS);
+const sync = (push = false) => history[push ? 'pushState' : 'replaceState'](entry(), '', `${location.pathname}${fragment(step)}`);
 
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const fill = (tpl, vars) => tpl.replace(/\{(\w+)\}/g, (_, k) => vars[k]);
@@ -89,7 +90,7 @@ function intro(notice = '') {
   return `${notice}<div class="sa-intro">
     <h1>${esc(UI.title)}</h1>
     <p class="lede">${esc(UI.lede)}</p>
-    <p class="privacy">${SUBMIT ? `${esc(UI.privacySend)} <a href="${esc(SUBMIT.privacy)}" target="_blank" rel="noopener">${esc(UI.privacyLink)}<span class="vh"> ${esc(UI.newTab)}</span></a>` : esc(UI.privacy)}</p>
+    <p class="privacy">${SUBMIT ? `${esc(UI.privacySave)} <a href="${esc(SUBMIT.privacy)}" target="_blank" rel="noopener">${esc(UI.privacyLink)}<span class="vh"> ${esc(UI.newTab)}</span></a>` : esc(UI.privacy)}</p>
     <button type="button" class="btn btn-primary" data-act="start">${esc(UI.start)}</button>
   </div>`;
 }
@@ -176,9 +177,13 @@ function bgSummary() {
     <p class="bg-edit"><button type="button" class="btn btn-quiet" data-act="bg">${esc(rows ? UI.bgEdit : UI.bgAdd)}</button></p>`;
 }
 
-// Sending (a test): only on the button, one request at a time, and the same answers only once. The
-// state lives outside the markup so a re-render (back, forward, an edit) shows it unchanged.
-let send = { state: 'idle', sentKey: null }; // idle | sending | error; sentKey: the payload last sent
+// Saving (a test questionnaire): finishing saves. The answers go to SUBMIT.endpoint when the coach
+// opens the profile after answering in this page (the finish button, or the profile again after an
+// edit); a profile opened from a link or a reload saves nothing new. The same answers are never sent
+// twice: the last payload sent is kept in memory and in our history entries (history.state survives a
+// reload), never in storage. Saving never holds up the profile; its status is one line at the top.
+let save = { state: 'idle', sentKey: history.state?.sent ?? null }; // idle | saving | error
+let armed = false; // the coach has answered or finished in this page
 const payload = () => {
   const out = {};
   for (const [id, v] of answers) out[id.replace(/\./g, '_')] = String(v);
@@ -189,58 +194,52 @@ const payload = () => {
   }
   return out;
 };
-function sendBlock() {
+const saveState = () => (save.state !== 'idle' ? save.state : save.sentKey && save.sentKey === JSON.stringify(payload()) ? 'saved' : '');
+const saveText = (st) => (st === 'saving' ? UI.saving : st === 'saved' ? UI.saved : st === 'error' ? UI.saveError : '');
+function saveLine() {
   if (!SUBMIT) return '';
-  const key = JSON.stringify(payload());
-  const sent = send.state !== 'sending' && send.sentKey === key;
-  const busy = send.state === 'sending';
-  const status = sent ? UI.sent : send.state === 'error' ? UI.sendError : '';
-  const cls = sent ? ' is-sent' : send.state === 'error' ? ' is-error' : '';
-  return `<div class="send">
-      <p class="send-note">${esc(UI.sendNote)} <a href="${esc(SUBMIT.privacy)}" target="_blank" rel="noopener">${esc(UI.privacyLink)}<span class="vh"> ${esc(UI.newTab)}</span></a></p>
-      ${sent ? '' : `<button type="button" class="btn btn-primary" data-act="send"${busy ? ' aria-disabled="true" aria-busy="true"' : ''}>${esc(busy ? UI.sending : send.state === 'error' ? UI.sendRetry : UI.send)}</button>`}
-      <p class="send-status${cls}" role="status" tabindex="-1">${esc(status)}</p>
-    </div>`;
+  const st = saveState();
+  return `<p class="save" data-state="${st}"><span class="save-tag">${esc(UI.saveTag)}</span><span class="save-text" role="status" tabindex="-1">${esc(saveText(st))}</span>${showRetry(st) ? retryButton(st) : ''}</p>`;
+}
+// after an error the retry stays in place (disabled while a retry is saving) until saving succeeds
+const showRetry = (st) => st === 'error' || (st === 'saving' && save.failed);
+const retryButton = (st) => `<button type="button" class="btn-text save-retry" data-act="save"${st === 'saving' ? ' aria-disabled="true"' : ''}>${esc(UI.saveRetry)}</button>`;
+// update the line in place: the status region stays in the page so its new text is announced, and a
+// focused retry button keeps focus (or hands it to the status once it is gone)
+function refreshSave() {
+  const line = app.querySelector('.save');
+  if (!line) return;
+  const st = saveState();
+  line.dataset.state = st;
+  const text = line.querySelector('.save-text');
+  text.textContent = saveText(st);
+  const retry = line.querySelector('.save-retry');
+  if (showRetry(st) && !retry) line.insertAdjacentHTML('beforeend', retryButton(st));
+  if (showRetry(st) && retry) { if (st === 'saving') retry.setAttribute('aria-disabled', 'true'); else retry.removeAttribute('aria-disabled'); }
+  if (!showRetry(st) && retry) {
+    const hadFocus = document.activeElement === retry;
+    retry.remove();
+    if (hadFocus) text.focus();
+  }
 }
 async function submit() {
-  if (!SUBMIT || send.state === 'sending') return;
+  if (!SUBMIT || save.state === 'saving') return;
   const body = payload();
   const key = JSON.stringify(body);
-  if (send.sentKey === key || !Object.keys(body).length) return;
-  send = { ...send, state: 'sending' };
-  // update the button and the status in place: the focused button keeps focus, and the status region
-  // stays in the page so screen readers announce its new text
-  const refresh = () => {
-    const box = app.querySelector('.send');
-    if (!box) return;
-    const tmp = document.createElement('div');
-    tmp.innerHTML = sendBlock();
-    const status = box.querySelector('.send-status');
-    const fresh = tmp.querySelector('.send-status');
-    const cur = box.querySelector('[data-act=send]');
-    const next = tmp.querySelector('[data-act=send]');
-    status.className = fresh.className;
-    status.textContent = fresh.textContent;
-    if (cur && next) {
-      for (const a of ['aria-disabled', 'aria-busy']) { if (next.hasAttribute(a)) cur.setAttribute(a, 'true'); else cur.removeAttribute(a); }
-      cur.textContent = next.textContent;
-    } else if (cur) {
-      const hadFocus = document.activeElement === cur;
-      cur.remove();
-      if (hadFocus) status.focus(); // the button is gone once sent; focus the confirmation
-    } else if (next) status.before(next);
-  };
-  refresh();
+  if (save.sentKey === key || !Object.keys(body).length) return;
+  save = { ...save, state: 'saving' };
+  refreshSave();
   const abort = new AbortController();
   const timer = setTimeout(() => abort.abort(), 20000);
   let ok = false;
   try {
-    const res = await fetch(SUBMIT.endpoint, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify({ answers: body }), credentials: 'omit', signal: abort.signal });
+    const res = await fetch(SUBMIT.endpoint, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify({ version: SUBMIT.version, answers: body }), credentials: 'omit', signal: abort.signal });
     ok = res.ok && (await res.json().catch(() => null))?.status === 'received';
   } catch { ok = false; }
   clearTimeout(timer);
-  send = ok ? { state: 'idle', sentKey: key } : { ...send, state: 'error' };
-  refresh();
+  save = ok ? { state: 'idle', sentKey: key } : { ...save, state: 'error', failed: true };
+  if (ok) sync(); // the current entry remembers what was sent, for a reload
+  refreshSave();
 }
 
 function profile() {
@@ -265,11 +264,11 @@ function profile() {
   return `<section class="result">
     <h1 class="vh">${esc(UI.title)}</h1>
     <h2 tabindex="-1" class="result-title">${esc(UI.resultTitle)}</h2>
+    ${saveLine()}
     <p class="lede">${esc(UI.resultLede)}</p>
     <div class="summary">${summary}</div>
     ${docs.map((d) => `<h3 class="sec">${esc(d)}</h3><ul class="profile">${rows.filter((r) => r.g.doc === d).map(row).join('')}</ul>`).join('')}
     ${bgSummary()}
-    ${sendBlock()}
     <p class="link-note">${esc(UI.linkNote)}</p>
     <div class="actions">
       <button type="button" class="btn btn-quiet" data-act="copy">${esc(UI.copyLink)}</button>
@@ -289,6 +288,7 @@ function render({ focus = true, notice = '' } = {}) {
     window.scrollTo(0, 0);
     (app.querySelector('h2[tabindex]') || app.querySelector('h1'))?.focus({ preventScroll: true });
   }
+  if (step === PROFILE && armed) submit(); // finishing saves; the profile is already on screen
 }
 
 function go(s) {
@@ -318,6 +318,7 @@ async function copyLink() {
 app.addEventListener('change', (e) => {
   const input = e.target.closest('input');
   if (!input) return;
+  armed = true;
   const q = input.closest('.bgq');
   if (q) {
     const key = q.dataset.key;
@@ -368,11 +369,11 @@ app.addEventListener('click', (e) => {
   if (!btn) return;
   const act = btn.dataset.act;
   if (act === 'start') go(0);
-  else if (act === 'next') go(step + 1);
+  else if (act === 'next') { if (step + 1 === PROFILE) armed = true; go(step + 1); }
   else if (act === 'back') go(step - 1);
   else if (act === 'print') window.print();
   else if (act === 'copy') copyLink();
-  else if (act === 'send') submit();
+  else if (act === 'save') submit();
   else if (act === 'bg') go(BG);
   else if (act === 'clear') {
     const q = btn.closest('.bgq');
@@ -386,7 +387,7 @@ app.addEventListener('click', (e) => {
     answers = new Map();
     bg = new Map();
     step = -1;
-    history.pushState(OURS, '', location.pathname);
+    history.pushState(entry(), '', location.pathname);
     render({ notice: `<div class="notice" role="status"><p>${esc(UI.cleared)}</p><button type="button" class="btn btn-quiet" data-act="undo">${esc(UI.undo)}</button></div>` });
   } else if (act === 'undo' && undo) {
     ({ answers, bg } = undo);

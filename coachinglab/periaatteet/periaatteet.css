@@ -196,19 +196,19 @@ span.caps { display: inline-block; }
   .bg-summary dl > div { grid-template-columns: minmax(0, 1fr); }
 }
 
-/* sending to the test questionnaire */
-.send { margin: 8px 0 24px; padding: 16px; border: 1px solid var(--line); border-radius: 16px; background: var(--card); }
-.send-note { margin: 0 0 12px; font-size: 15px; color: var(--muted); }
-.send-note a { color: var(--ink); font-weight: 650; text-underline-offset: 3px; }
-.send .btn-primary[aria-disabled=true] { opacity: 0.7; cursor: progress; }
-.send-status:focus { outline: none; }
+/* saving to the test questionnaire: one quiet line under the profile title */
 .privacy a { color: var(--ink); font-weight: 650; text-underline-offset: 3px; }
-.send-status { margin: 0; font-weight: 650; }
-.send-status:empty { display: none; }
-.btn-primary + .send-status { margin-top: 12px; }
-.send-status.is-sent::before { content: '✓ '; }
-.send-status.is-error { color: #a3141a; }
-@media (prefers-color-scheme: dark) { .send-status.is-error { color: #ff9a8f; } }
+.save { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; margin: -4px 0 14px; font-size: 14px; font-weight: 600; color: var(--muted); }
+.save[data-state=""] { display: block; margin: 0; }
+.save[data-state=""] .save-tag { display: none; }
+.save-tag { padding: 1px 8px; border: 1px solid var(--line); border-radius: 999px; font-size: 12px; font-weight: 650; letter-spacing: 0.02em; }
+.save-text:focus { outline: none; }
+.save[data-state=saved] .save-text { color: var(--ink); }
+.save[data-state=saved] .save-text::before { content: '✓ '; }
+.save[data-state=error] .save-text { color: #a3141a; }
+@media (prefers-color-scheme: dark) { .save[data-state=error] .save-text { color: #ff9a8f; } }
+.save-retry { margin: 0; min-height: 32px; font-size: 14px; }
+.save-retry[aria-disabled=true] { opacity: 0.6; cursor: progress; }
 
 /* A4 print: light colours whatever the screen theme, no chrome */
 @media print {
@@ -217,7 +217,7 @@ span.caps { display: inline-block; }
   html, body { background: #fff; }
   body { padding: 0; font-size: 10.5pt; line-height: 1.4; display: block; }
   .pp main, .pp footer { max-width: none; }
-  .crumb, .toc, .see, .step-nav, .actions, .notice, .privacy, .link-note, .copy-status, .bg-edit, .send { display: none !important; }
+  .crumb, .toc, .see, .step-nav, .actions, .notice, .privacy, .link-note, .copy-status, .bg-edit, .save { display: none !important; }
   .bg-summary { break-inside: avoid; margin-top: 8pt; }
   .bg-summary dl > div { padding: 4pt 0; }
   .doc-title { font-size: 22pt; }
