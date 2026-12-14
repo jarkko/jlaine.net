@@ -16,7 +16,7 @@ const SUBMIT = DATA.submit; // { endpoint, privacy } or null: then nothing is ev
 const BG = N; // the optional background step comes after the principles
 const PROFILE = N + 1;
 let answers = new Map(); // statement id -> 1..4, or NA
-let bg = new Map(); // background question key -> option key (single) or a Set of option keys (multi)
+let bg = new Map(); // background question key -> option key (single), a Set of option keys (multi) or a string (text)
 let undo = null;
 let step = -1; // -1 intro, 0..N-1 a principle, BG the background, PROFILE the profile
 const has = () => answers.size > 0 || bg.size > 0;
@@ -28,7 +28,20 @@ const has = () => answers.size > 0 || bg.size > 0;
 // dropped, new ones stay unanswered.
 const LINK = DATA.link;
 const CURRENT = new Set(GROUPS.flatMap((g) => g.items.map((it) => it.id)));
-const CURQ = new Map(SURVEY.map((q) => [q.key, { type: q.type, keys: new Set(q.options.map((o) => o.key)) }]));
+const CURQ = new Map(SURVEY.map((q) => [q.key, { type: q.type, keys: new Set((q.options ?? []).map((o) => o.key)), max: q.maxLength }]));
+// a text question with showWhen lives inside its parent question, under the option that opens it, and
+// counts only while that option is chosen
+const TEXTS = SURVEY.filter((q) => q.type === 'text' && q.showWhen);
+const textFor = (pk, ok) => TEXTS.find((t) => t.showWhen.question === pk && t.showWhen.option === ok);
+const shown = (t) => {
+  if (!t.showWhen) return true;
+  const v = bg.get(t.showWhen.question);
+  return v instanceof Set ? v.has(t.showWhen.option) : v === t.showWhen.option;
+};
+const textOf = (q) => (shown(q) ? (bg.get(q.key) ?? '').trim() : '');
+// text in the link: UTF-8 bytes as base64url (no dots or padding, so it fits the dot-separated list)
+const b64e = (str) => btoa(String.fromCharCode(...new TextEncoder().encode(str))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+const b64d = (tok) => { try { return new TextDecoder('utf-8', { fatal: true }).decode(Uint8Array.from(atob(tok.replace(/-/g, '+').replace(/_/g, '/')), (c) => c.charCodeAt(0))); } catch { return ''; } };
 const viewOf = (s) => (s < 0 ? 'alku' : s < N ? String(s + 1) : s === BG ? 'taustatiedot' : 'profiili');
 const encode = () => {
   const V = LINK.versions[LINK.version];
@@ -36,6 +49,7 @@ const encode = () => {
   const bcode = V.b.map((q) => {
     const v = bg.get(q.key);
     if (v === undefined) return '';
+    if (q.type === 'text') return v && shown(SURVEY.find((x) => x.key === q.key) ?? q) ? b64e(v) : ''; // the version's entry has no showWhen
     if (q.type === 'single') return (q.options.indexOf(v) + 1).toString(36);
     return q.options.reduce((m, o, i) => (v.has(o) ? m + 2 ** i : m), 0).toString(36);
   }).join('.').replace(/\.+$/, '');
@@ -43,7 +57,7 @@ const encode = () => {
 };
 const fragment = (s) => { const a = encode(); return s < 0 && !a ? '' : `#${viewOf(s)}${a}`; };
 const parse = (hash) => {
-  const m = /^#?([a-z0-9]+)(?:-v(\d+)-([0-4x]*)(?:-([0-9a-z.]*))?)?$/.exec(hash);
+  const m = /^#?([a-z0-9]+)(?:-v(\d+)-([0-4x]*)(?:-([0-9A-Za-z._-]*))?)?$/.exec(hash);
   const got = new Map();
   const gotBg = new Map();
   if (!m) return { view: -1, answers: got, bg: gotBg };
@@ -54,8 +68,13 @@ const parse = (hash) => {
     bcode.split('.').forEach((tok, i) => {
       const q = V.b[i];
       const cur = q && CURQ.get(q.key);
+      if (cur && q.type === 'text' && cur.type === 'text' && tok) {
+        const t = b64d(tok).slice(0, cur.max);
+        if (t) gotBg.set(q.key, t);
+        return;
+      }
       const n = parseInt(tok, 36);
-      if (!cur || cur.type !== q.type || !(n > 0)) return;
+      if (!/^[0-9a-z]+$/.test(tok) || !cur || cur.type !== q.type || !(n > 0)) return;
       if (q.type === 'single') {
         if (cur.keys.has(q.options[n - 1])) gotBg.set(q.key, q.options[n - 1]);
       } else {
@@ -138,10 +157,22 @@ function principle(i) {
   </section>`;
 }
 
+function textField(t) {
+  return `<div class="choice-more" id="more-${t.key}"${shown(t) ? '' : ' hidden'}>
+      <label for="bg-${t.key}">${esc(t.label)}</label>
+      <input type="text" id="bg-${t.key}" class="bg-text" data-key="${t.key}" maxlength="${t.maxLength}" autocomplete="off" value="${esc(bg.get(t.key) ?? '')}">
+    </div>`;
+}
+
 function question(q) {
+  if (q.type === 'text') return q.showWhen ? '' : `<div class="bgq bgq-text">${textField(q)}</div>`; // a dependent one is drawn inside its parent
   const v = bg.get(q.key);
   const multi = q.type === 'multi';
-  const opts = q.options.map((o) => `<label class="choice"><input type="${multi ? 'checkbox' : 'radio'}" name="bg-${q.key}" value="${esc(o.key)}"${o.exclusive ? ' data-exclusive' : ''}${(multi ? v?.has(o.key) : v === o.key) ? ' checked' : ''}><span>${esc(o.label)}</span></label>`).join('');
+  const opts = q.options.map((o) => {
+    const t = textFor(q.key, o.key);
+    const checked = multi ? v?.has(o.key) : v === o.key;
+    return `<label class="choice"><input type="${multi ? 'checkbox' : 'radio'}" name="bg-${q.key}" value="${esc(o.key)}"${o.exclusive ? ' data-exclusive' : ''}${t ? ` aria-controls="more-${t.key}" aria-expanded="${checked ? 'true' : 'false'}"` : ''}${checked ? ' checked' : ''}><span>${esc(o.label)}</span></label>${t ? textField(t) : ''}`;
+  }).join('');
   return `<fieldset class="bgq" data-key="${q.key}" data-type="${q.type}" aria-describedby="hint-${q.key}">
     <legend>${esc(q.label)}</legend>
     <p class="bg-hint" id="hint-${q.key}">${esc(multi ? UI.bgMulti : UI.bgSingle)}</p>
@@ -166,9 +197,12 @@ function background() {
 
 function bgSummary() {
   const label = (q, k) => q.options.find((o) => o.key === k)?.label ?? '';
-  const rows = SURVEY.filter((q) => bg.has(q.key)).map((q) => {
+  // a chosen option with its own text shows the text in its place ("Muu tilaisuus: …")
+  const shownLabel = (q, o) => { const t = textFor(q.key, o.key); const x = t && textOf(t); return x ? `${t.label}: ${x}` : o.label; };
+  const rows = SURVEY.filter((q) => bg.has(q.key) && !(q.type === 'text' && (q.showWhen || !textOf(q)))).map((q) => {
     const v = bg.get(q.key);
-    return `<div><dt>${esc(q.label)}</dt><dd>${esc(q.type === 'multi' ? q.options.filter((o) => v.has(o.key)).map((o) => o.label).join(', ') : label(q, v))}</dd></div>`;
+    const text = q.type === 'text' ? textOf(q) : q.type === 'multi' ? q.options.filter((o) => v.has(o.key)).map((o) => shownLabel(q, o)).join(', ') : shownLabel(q, q.options.find((o) => o.key === v) ?? { label: label(q, v) });
+    return `<div><dt>${esc(q.label)}</dt><dd>${esc(text)}</dd></div>`;
   }).join('');
   return `${rows ? `<section class="bg-summary"><h3 class="sec">${esc(UI.bgTitle)}</h3><dl>${rows}</dl></section>` : ''}
     <p class="bg-edit"><button type="button" class="btn btn-quiet" data-act="bg">${esc(rows ? UI.bgEdit : UI.bgAdd)}</button></p>`;
@@ -183,6 +217,7 @@ const payload = () => {
   for (const q of SURVEY) {
     const v = bg.get(q.key);
     if (v === undefined) continue;
+    if (q.type === 'text') { const t = textOf(q); if (t) out[q.key] = t; continue; }
     out[q.key] = q.type === 'multi' ? q.options.filter((o) => v.has(o.key)).map((o) => o.key) : v;
   }
   return out;
@@ -313,9 +348,24 @@ async function copyLink() {
   }
 }
 
+// open or close the text fields that belong to this question's options (the text itself is kept, so
+// unticking by mistake loses nothing; it is sent and linked only while its option is chosen)
+function showTexts(q) {
+  q.querySelectorAll('.choice input[aria-controls]').forEach((i) => {
+    i.setAttribute('aria-expanded', i.checked ? 'true' : 'false');
+    document.getElementById(i.getAttribute('aria-controls')).hidden = !i.checked;
+  });
+}
+app.addEventListener('input', (e) => {
+  const input = e.target.closest('.bg-text');
+  if (!input) return;
+  const v = input.value.slice(0, CURQ.get(input.dataset.key).max);
+  if (v.trim()) bg.set(input.dataset.key, v); else bg.delete(input.dataset.key);
+  sync();
+});
 app.addEventListener('change', (e) => {
   const input = e.target.closest('input');
-  if (!input) return;
+  if (!input || input.classList.contains('bg-text')) return;
   const q = input.closest('.bgq');
   if (q) {
     const key = q.dataset.key;
@@ -325,12 +375,13 @@ app.addEventListener('change', (e) => {
         const ex = input.hasAttribute('data-exclusive');
         q.querySelectorAll('input:checked').forEach((i) => { if (i !== input && (ex || i.hasAttribute('data-exclusive'))) i.checked = false; });
       }
-      const set = new Set([...q.querySelectorAll('input:checked')].map((i) => i.value));
+      const set = new Set([...q.querySelectorAll('.choice input:checked')].map((i) => i.value));
       if (set.size) bg.set(key, set); else bg.delete(key);
     } else {
       bg.set(key, input.value);
       q.querySelector('[data-act=clear]').hidden = false;
     }
+    showTexts(q);
     sync();
     return;
   }
