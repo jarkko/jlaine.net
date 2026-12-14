@@ -1,0 +1,279 @@
+{
+  "doc": "harjoittelu",
+  "about": "Suomen Lentopalloliiton teksti kentissä title, subtitle, columns, name, heading, motto, lead ja text. Pohja on korjattu versio, ei sanatarkka kopio: jokaisessa korjatussa kohdassa on kenttä changed (alkuperäinen teksti, korjauspäivä ja syy). Muuta liiton tekstiä vain korjauksena, ja kirjaa korjaus kenttään changed. Oma johdettu tekstimme on vain derived-kentässä, ja jokainen johdettu kohta viittaa source-kentällä lähdekohdan id:hen. Viitteet ovat muodossa [@id] lähderekisteriin lahteet.json; ne näkyvät sivuilla samassa muodossa kuin alkuperäiset sulkuviitteet, joten pelkkä merkintätavan vaihto ei ole korjaus. Avoimet kysymykset Jarkolle ovat openQuestions-kentässä. Sivut: node tools/periaatteet-pages.mjs (coachinglab/).",
+  "source": {
+    "publisher": "Suomen Lentopalloliitto",
+    "file": "Suomalaisen lentopallon harjoittelun periaatteet.docx",
+    "created": "2026-12-07"
+  },
+  "shortTitle": "Harjoittelun periaatteet",
+  "title": "Suomalaisen lentopallon harjoittelun periaatteet",
+  "subtitle": "Pallo liikkeellä – peli läsnä – harjoittelukulttuuri tunnistettavana – tavoite kirkkaana",
+  "columns": {
+    "principle": "PERIAATE",
+    "why": "YDINAJATUS – MIKSI?",
+    "how": "MITEN NÄKYY HARJOITTELUSSA?"
+  },
+  "principles": [
+    {
+      "id": "har.p1",
+      "number": 1,
+      "title": "Saliaika on lentopalloa varten",
+      "why": [
+        {
+          "id": "har.p1.why.1",
+          "lead": true,
+          "text": "Maksimoimme lajinomaisen harjoittelun määrän ja laadun."
+        },
+        {
+          "id": "har.p1.why.2",
+          "text": "Runsas lajinomainen harjoittelu mahdollistaa oppimisen ja tehostaa sitä."
+        },
+        {
+          "id": "har.p1.why.3",
+          "text": "Harjoittelun ja pelaamisen aitous yhdistää havainnoinnin, päätöksenteon ja toiminnan. Pelkkä pelistä irrotettu liike ei kehitä reagoimista pelissä."
+        },
+        {
+          "id": "har.p1.why.4",
+          "text": "Harjoittelun tulee vastata pelin vaiheita ja vaatimuksia."
+        }
+      ],
+      "how": [
+        {
+          "id": "har.p1.how.1",
+          "lead": true,
+          "text": "Pallo liikkeellä, verkko mukana, pelin havainnointi ja päätöksenteko läsnä."
+        },
+        {
+          "id": "har.p1.how.2",
+          "text": "Harjoittelu alkaa jo ennen salivuoroa. Urheilullisuutta kehitetään ohjatusti ja johdonmukaisesti salin ulkopuolella, ja osana lentopalloa salissa."
+        },
+        {
+          "id": "har.p1.how.3",
+          "text": "Pallo liikkeelle heti, odottelu minimiin ja verkko mukana aina kun mahdollista."
+        },
+        {
+          "id": "har.p1.how.4",
+          "text": "Kokonaisvaltaiset suoritukset ovat osa peliä ja tehostavat oppimista."
+        },
+        {
+          "id": "har.p1.how.5",
+          "text": "Harjoittelemme pelin lukemista ja päätöksentekoa osana jokaista harjoitusta."
+        }
+      ]
+    },
+    {
+      "id": "har.p2",
+      "number": 2,
+      "title": "PELI – oppimisen perustana ja läsnä harjoittelussa",
+      "why": [
+        {
+          "id": "har.p2.why.1",
+          "lead": true,
+          "text": "Peli → harjoittelu ja oppiminen → peli."
+        },
+        {
+          "id": "har.p2.why.2",
+          "text": "Peli määrittää, mitä harjoittelemme."
+        },
+        {
+          "id": "har.p2.why.3",
+          "text": "Pelaaminen on oppimisen ja opettamisen keskeinen ympäristö."
+        },
+        {
+          "id": "har.p2.why.4",
+          "text": "Pelaaja oppii tunnistamaan tilanteita ja ratkaisemaan niitä."
+        },
+        {
+          "id": "har.p2.why.5",
+          "text": "Harjoittelun vaikuttavuus näkyy pelaajan ja pelaamisen kehittymisenä."
+        }
+      ],
+      "how": [
+        {
+          "id": "har.p2.how.1",
+          "lead": true,
+          "text": "Pelistä taitoon, taidosta parempaan peliin."
+        },
+        {
+          "id": "har.p2.how.2",
+          "text": "Opetetaan ja valmennetaan pelaamisen kautta ja sen sisällä."
+        },
+        {
+          "id": "har.p2.how.3",
+          "text": "Yhdistetään taitoharjoittelu aina pelaamiseen, jotta pelaaja ymmärtää taidon merkityksen pelissä."
+        },
+        {
+          "id": "har.p2.how.4",
+          "text": "Valmentaja ohjaa oppimista, mutta pelaaja havainnoi, päättää ja ratkaisee."
+        },
+        {
+          "id": "har.p2.how.5",
+          "text": "Pidetään tekniikka ja taktiikka aina tiiviisti yhdessä."
+        }
+      ]
+    },
+    {
+      "id": "har.p3",
+      "number": 3,
+      "title": "Harjoittele olennaista – johdonmukaisesti ja tavoitteellisesti",
+      "why": [
+        {
+          "id": "har.p3.why.1",
+          "lead": true,
+          "text": "Keskitymme asioihin, joilla on suurin vaikutus pelaamisen kehittymiseen ja tulokseen."
+        },
+        {
+          "id": "har.p3.why.2",
+          "text": "Syöttäminen, vastaanottaminen ja hyökkääminen ovat pelin keskeisiä osa-alueita."
+        },
+        {
+          "id": "har.p3.why.3",
+          "text": "Johdonmukainen, tavoitteellinen ja varioitu toistaminen tukevat kehitystä."
+        },
+        {
+          "id": "har.p3.why.4",
+          "text": "Yksinkertaiset ja toistettavat mallit ovat tehokkaita."
+        }
+      ],
+      "how": [
+        {
+          "id": "har.p3.how.1",
+          "lead": true,
+          "text": "Syöttö, vastaanotto ja hyökkäys (S–V–H) harjoittelun ytimessä, jokainen harjoite ja valmennusteko palvelee ydintavoitetta.",
+          "changed": {
+            "from": {
+              "text": "S–V–H harjoittelun ytimessä, jokainen harjoite ja valmennusteko palvelee ydintavoitetta."
+            },
+            "date": "2026-12-14",
+            "why": "Lyhenne S–V–H auki ensimmäisellä käyttökerralla."
+          }
+        },
+        {
+          "id": "har.p3.how.2",
+          "text": "Vähintään 2/3 harjoittelusta S–V–H-taitoihin."
+        },
+        {
+          "id": "har.p3.how.3",
+          "text": "Harjoitukselle 1–2 selkeää ydintavoitetta, mitkä ohjaavat valmennustoiminnan kaikkia tasoja."
+        },
+        {
+          "id": "har.p3.how.4",
+          "text": "Harjoitteiden valinta, organisointi, palaute ja ohjaaminen tukevat kaikki samaa ydintavoitetta ja pelaajan ja pelaamisen kehittymistä."
+        }
+      ]
+    },
+    {
+      "id": "har.p4",
+      "number": 4,
+      "title": "Tunnistettava suomalainen harjoittelukulttuuri",
+      "why": [
+        {
+          "id": "har.p4.why.1",
+          "lead": true,
+          "text": "Harjoittelemme tavoitteellisesti, kilpailemme kehittyäksemme ja uudistumme rohkeasti."
+        },
+        {
+          "id": "har.p4.why.2",
+          "text": "Laadukas ja pitkäjänteinen harjoittelu rakentaa osaamista."
+        },
+        {
+          "id": "har.p4.why.3",
+          "text": "Com-petere: yhdessä tavoittelemista. Kilpailu kehittää meitä yhdessä."
+        },
+        {
+          "id": "har.p4.why.4",
+          "text": "Yhteiset periaatteet ja toimintatavat luovat tunnistettavan kulttuurin."
+        }
+      ],
+      "how": [
+        {
+          "id": "har.p4.how.1",
+          "lead": true,
+          "text": "Harjoittelemme tosissamme, kilpailemme yhdessä ja kehitämme uteliaasti uutta."
+        },
+        {
+          "id": "har.p4.how.2",
+          "text": "Kilpailu on harjoittelumme terve kivijalka."
+        },
+        {
+          "id": "har.p4.how.3",
+          "text": "Vaadimme yrittämistä ja keskittymistä, sekä rohkaisemme uteliaisuuteen ja virheistä oppimiseen."
+        },
+        {
+          "id": "har.p4.how.4",
+          "text": "Kehitämme toimintaamme uteliaasti, rohkeasti kokeillen ja yhdessä oppien."
+        },
+        {
+          "id": "har.p4.how.5",
+          "text": "Toimimme johdonmukaisesti ja turvallisesti, toisiamme kunnioittaen."
+        }
+      ]
+    }
+  ],
+  "derived": {
+    "selfAssessment": [
+      {
+        "id": "ia.har.p1.1",
+        "source": "har.p1.how.3",
+        "text": "Pallo on liikkeellä heti harjoituksen alusta, ja odottelua on mahdollisimman vähän."
+      },
+      {
+        "id": "ia.har.p1.2",
+        "source": "har.p1.how.3",
+        "text": "Verkko on mukana harjoitteissa aina, kun se on mahdollista."
+      },
+      {
+        "id": "ia.har.p1.3",
+        "source": "har.p1.how.5",
+        "text": "Pelaajat harjoittelevat pelin lukemista ja päätöksentekoa."
+      },
+      {
+        "id": "ia.har.p2.1",
+        "source": "har.p2.how.3",
+        "text": "Yhdistän taitoharjoittelun pelaamiseen, jotta pelaaja ymmärtää taidon merkityksen pelissä."
+      },
+      {
+        "id": "ia.har.p2.2",
+        "source": "har.p2.how.4",
+        "text": "Ohjaan oppimista, mutta pelaaja havainnoi, päättää ja ratkaisee itse."
+      },
+      {
+        "id": "ia.har.p2.3",
+        "source": "har.p2.how.5",
+        "text": "Pidän tekniikan ja taktiikan tiiviisti yhdessä."
+      },
+      {
+        "id": "ia.har.p3.1",
+        "source": "har.p3.how.2",
+        "text": "Käytän vähintään 2/3 harjoitusajasta syöttämiseen, vastaanottamiseen ja hyökkäämiseen."
+      },
+      {
+        "id": "ia.har.p3.2",
+        "source": "har.p3.how.3",
+        "text": "Asetan harjoitukselle 1–2 selkeää ydintavoitetta."
+      },
+      {
+        "id": "ia.har.p3.3",
+        "source": "har.p3.how.4",
+        "text": "Harjoitteiden valinta, organisointi, palaute ja ohjaaminen tukevat kaikki samaa ydintavoitetta."
+      },
+      {
+        "id": "ia.har.p4.1",
+        "source": "har.p4.how.3",
+        "text": "Vaadin pelaajilta yrittämistä ja keskittymistä."
+      },
+      {
+        "id": "ia.har.p4.2",
+        "source": "har.p4.how.3",
+        "text": "Rohkaisen pelaajia uteliaisuuteen ja virheistä oppimiseen."
+      },
+      {
+        "id": "ia.har.p4.3",
+        "source": "har.p4.how.4",
+        "text": "Kehitän toimintaani kokeilemalla rohkeasti uutta ja oppimalla yhdessä muiden kanssa."
+      }
+    ]
+  },
+  "openQuestions": []
+}

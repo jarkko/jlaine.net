@@ -1,0 +1,89 @@
+{
+  "about": "Ristiviittaukset kohtiin, joissa dokumentit puhuvat samasta asiasta. a ja b ovat kohtien id:t; topic on vain tekijöille, sitä ei näytetä sivuilla.",
+  "links": [
+    {
+      "id": "x.spesifisyys",
+      "a": "har.p1",
+      "b": "val.p2",
+      "topic": "specificity: game-like practice transfers to the game"
+    },
+    {
+      "id": "x.fyysinen",
+      "a": "har.p1.how.2",
+      "b": "val.p2.k3",
+      "topic": "physical training outside court time"
+    },
+    {
+      "id": "x.pelinluku",
+      "a": "har.p1.how.5",
+      "b": "pel.04",
+      "topic": "game reading and decision making in every practice"
+    },
+    {
+      "id": "x.havainto-toiminta",
+      "a": "pel.04.drills.5",
+      "b": "val.p2.intro.1",
+      "topic": "perception-action coupling in drills"
+    },
+    {
+      "id": "x.peli",
+      "a": "har.p2",
+      "b": "val.p2.k1",
+      "topic": "the game and small-sided games as the learning environment"
+    },
+    {
+      "id": "x.pelaaminen-harjoittelua",
+      "a": "har.p2.how.2",
+      "b": "val.p3.k6",
+      "topic": "coaching through and within play"
+    },
+    {
+      "id": "x.tavoite",
+      "a": "har.p3.how.3",
+      "b": "val.p3.k1",
+      "topic": "a clear goal for the practice and each drill"
+    },
+    {
+      "id": "x.svh-syottaminen",
+      "a": "har.p3.how.2",
+      "b": "pel.01",
+      "topic": "serve is one of S-V-H"
+    },
+    {
+      "id": "x.svh-vastaanottaminen",
+      "a": "har.p3.how.2",
+      "b": "pel.02",
+      "topic": "reception is one of S-V-H"
+    },
+    {
+      "id": "x.svh-hyokkaaminen",
+      "a": "har.p3.how.2",
+      "b": "pel.03",
+      "topic": "attack is one of S-V-H"
+    },
+    {
+      "id": "x.kilpailu",
+      "a": "har.p4",
+      "b": "val.p4",
+      "topic": "competition"
+    },
+    {
+      "id": "x.vaatiminen",
+      "a": "har.p4.how.3",
+      "b": "val.ihmiskasitys.k3",
+      "topic": "demanding effort and focus"
+    },
+    {
+      "id": "x.virheet",
+      "a": "har.p4.how.3",
+      "b": "val.p1.k4",
+      "topic": "learning from mistakes"
+    },
+    {
+      "id": "x.kysyminen",
+      "a": "pel.04.drills.1",
+      "b": "val.p3.huom",
+      "topic": "the coach keeps coaching during play by asking"
+    }
+  ]
+}

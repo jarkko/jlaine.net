@@ -1,0 +1,532 @@
+{
+  "doc": "pelaaminen",
+  "about": "Suomen Lentopalloliiton teksti kentissä title, subtitle, columns, name, heading, motto, lead ja text. Pohja on korjattu versio, ei sanatarkka kopio: jokaisessa korjatussa kohdassa on kenttä changed (alkuperäinen teksti, korjauspäivä ja syy). Muuta liiton tekstiä vain korjauksena, ja kirjaa korjaus kenttään changed. Oma johdettu tekstimme on vain derived-kentässä, ja jokainen johdettu kohta viittaa source-kentällä lähdekohdan id:hen. Viitteet ovat muodossa [@id] lähderekisteriin lahteet.json; ne näkyvät sivuilla samassa muodossa kuin alkuperäiset sulkuviitteet, joten pelkkä merkintätavan vaihto ei ole korjaus. Avoimet kysymykset Jarkolle ovat openQuestions-kentässä. Sivut: node tools/periaatteet-pages.mjs (coachinglab/).",
+  "source": {
+    "publisher": "Suomen Lentopalloliitto",
+    "file": "Suomalaisen lentopallon pelaamisen konseptit ja periaatteet.docx",
+    "created": "2026-12-07"
+  },
+  "shortTitle": "Pelaamisen konseptit ja periaatteet",
+  "title": "SUOMALAISEN LENTOPALLON PELAAMISEN KONSEPTIT JA PERIAATTEET",
+  "subtitle": "Pelikonseptit taidoittain – Suomilentiksen ”taito pelata” -kulmakivi käytännössä.",
+  "columns": {
+    "area": "PELIN OSA-ALUE",
+    "concept": "KONSEPTI / YDINSANOMA",
+    "key": "TÄRKEIN ASIA",
+    "support": "TÄYDENTÄVÄT ASIAT",
+    "drills": "NÄIN HARJOITELLAAN"
+  },
+  "areas": [
+    {
+      "id": "pel.01",
+      "number": "01",
+      "slug": "syottaminen",
+      "name": "SYÖTTÄMINEN",
+      "concept": [
+        {
+          "id": "pel.01.concept.1",
+          "text": "”LÖYDÄ OMA TYYLI, HALLITTU AGGRESSIIVISUUS!”"
+        }
+      ],
+      "key": [
+        {
+          "id": "pel.01.key.1",
+          "text": "Kohtuullinen riski: oma taitotaso suhteessa joukkueen tarpeeseen, vastustajan tasoon ja pelin tilanteeseen."
+        }
+      ],
+      "support": [
+        {
+          "id": "pel.01.support.1",
+          "text": "Löydä vahvuutesi: tyyli, nopeus ja vaihtelu"
+        },
+        {
+          "id": "pel.01.support.2",
+          "text": "Itsetuntemus: syötön riski suhteessa omaan itseluottamukseen ja pelin vaateeseen"
+        },
+        {
+          "id": "pel.01.support.3",
+          "text": "Sama rutiini ennen jokaista syöttöä"
+        }
+      ],
+      "drills": [
+        {
+          "id": "pel.01.drills.1",
+          "text": "Lentopallossa on 4 eri syöttötyyliä: Leija heitosta kierre tai leija sekä kierreheitosta kierre tai leija. Testaile ja kokeile kaikkia ja löydä sitten itsellesi parhaiten toimivat variaatiot. Harjoittele kovaa hyppysyöttöä jo mini-ikäisistä lähtien!"
+        },
+        {
+          "id": "pel.01.drills.2",
+          "text": "Syöttö-vastaanottopelit"
+        },
+        {
+          "id": "pel.01.drills.3",
+          "text": "Tietyllä vauhdilla tiettyyn alueeseen haluttu määrä onnistumisia – syöttöhaaste."
+        },
+        {
+          "id": "pel.01.drills.4",
+          "text": "Pelit alkavat syötöllä ja syötöstä voi myös saada tupla tai miinuspisteitä tavoitteiden mukaan."
+        }
+      ]
+    },
+    {
+      "id": "pel.02",
+      "number": "02",
+      "slug": "vastaanottaminen",
+      "name": "VASTAANOTTAMINEN",
+      "concept": [
+        {
+          "id": "pel.02.concept.1",
+          "text": "”NOSTA IRTI!” – ”KÄSIEN KULMA RATKAISEE!”"
+        }
+      ],
+      "key": [
+        {
+          "id": "pel.02.key.1",
+          "text": "Suora, käsien luoma kulma syötön lentoradalle – pallo irti verkosta."
+        }
+      ],
+      "support": [
+        {
+          "id": "pel.02.support.1",
+          "text": "Mitä kovempi syöttö, sitä enemmän nosto irti verkosta"
+        },
+        {
+          "id": "pel.02.support.2",
+          "text": "Mitä nuoremmat juniorit, sitä enemmän nosto irti verkosta"
+        },
+        {
+          "id": "pel.02.support.3",
+          "text": "Vasen sauma: parempi että molemmat menevät kuin ei kumpikaan"
+        },
+        {
+          "id": "pel.02.support.4",
+          "text": "Et tiedä, sisällä vai ulkona: pelaa se!"
+        },
+        {
+          "id": "pel.02.support.5",
+          "text": "Et tiedä onko sinun vai ei, pelaa se!"
+        }
+      ],
+      "drills": [
+        {
+          "id": "pel.02.drills.1",
+          "text": "Vastaanotto kohdealueelle 2–3 m irti verkosta -bonuspiste kilpailtaessa"
+        },
+        {
+          "id": "pel.02.drills.2",
+          "text": "Saumaharjoite: kaksi/kolme vastaanottajaa, syötöt saumaan, sopiminen ja reagointi"
+        },
+        {
+          "id": "pel.02.drills.3",
+          "text": "”Pelaa se” -harjoite: rajapallot pelataan aina, tuomio vasta jälkikäteen"
+        },
+        {
+          "id": "pel.02.drills.4",
+          "text": "Syöttö–vastaanotto -kilpailu pelillisenä 2vs2 / 3vs3 / 6vs6"
+        }
+      ]
+    },
+    {
+      "id": "pel.03",
+      "number": "03",
+      "slug": "hyokkaaminen",
+      "name": "HYÖKKÄÄMINEN",
+      "concept": [
+        {
+          "id": "pel.03.concept.1",
+          "text": "”HYÖKKÄÄ SEN PERUSTEELLA, MITÄ NÄET. JOS ET NÄE, HYÖDYNNÄ SITÄ MITÄ TIEDÄT.”"
+        }
+      ],
+      "key": [
+        {
+          "id": "pel.03.key.1",
+          "text": "Päättäväinen ratkaisu tilanteen mukaan – ei epäröintiä."
+        }
+      ],
+      "support": [
+        {
+          "id": "pel.03.support.1",
+          "text": "Laitahyökkääjät hyppäävät kentän sisäpuolelta"
+        },
+        {
+          "id": "pel.03.support.2",
+          "text": "Luo tilaa ja käytä tilaa"
+        },
+        {
+          "id": "pel.03.support.3",
+          "text": "Yhteinen tempo ja kieli passarin kanssa"
+        },
+        {
+          "id": "pel.03.support.4",
+          "text": "Hyökkäämiseen vaikuttaa:",
+          "children": [
+            {
+              "id": "pel.03.support.4.1",
+              "text": "Vastustajan torjuja(t)"
+            },
+            {
+              "id": "pel.03.support.4.2",
+              "text": "Vastustajan puolustajat"
+            },
+            {
+              "id": "pel.03.support.4.3",
+              "text": "Passin laatu"
+            },
+            {
+              "id": "pel.03.support.4.4",
+              "text": "Hyökkääjän lähestyminen"
+            }
+          ]
+        }
+      ],
+      "drills": [
+        {
+          "id": "pel.03.drills.1",
+          "text": "Hyökkäys torjuntaa vastaan: torjuja ottaa alussa selkeästi ja sitten myöhään tietyn suunnan ja hyökkääjä pyrkii lyömään tyhjään tilaan"
+        },
+        {
+          "id": "pel.03.drills.2",
+          "text": "Passari–hyökkääjä -parit: rytmit vastaanottohyökkäyksessä ja jatkopalloissa"
+        },
+        {
+          "id": "pel.03.drills.3",
+          "text": "Huono passi -harjoite: ratkaisu vaikeasta pallosta pisteytettynä"
+        },
+        {
+          "id": "pel.03.drills.4",
+          "text": "Tilan käyttö – jyrkkään tai syvälle, rajaan, väliin, viistoon, lyhyet"
+        },
+        {
+          "id": "pel.03.drills.5",
+          "text": "Torjunnan käsien käyttö – rajakäsistä, saumasta, heikointa torjujaa vastaan tai torjunnasta takaisin"
+        }
+      ]
+    },
+    {
+      "id": "pel.04",
+      "number": "04",
+      "slug": "pelin-lukeminen",
+      "name": "PELIN LUKEMINEN",
+      "concept": [
+        {
+          "id": "pel.04.concept.1",
+          "text": "”MITÄ TAPAHTUU SEURAAVAKSI?”"
+        },
+        {
+          "id": "pel.04.concept.2",
+          "text": "Mitä voi lukea ja päätellä:",
+          "children": [
+            {
+              "id": "pel.04.concept.2.1",
+              "text": "-Edellinen saman pelaajan lyönti/syöttö/rotaatio"
+            },
+            {
+              "id": "pel.04.concept.2.2",
+              "text": "-Pistetilanne erässä"
+            },
+            {
+              "id": "pel.04.concept.2.3",
+              "text": "-Vastustajan ajattelu, psyyke ja kehonkieli"
+            },
+            {
+              "id": "pel.04.concept.2.4",
+              "text": "- Tilanne: mitä pallorallissa tapahtuu esim. mihin passi vie hyökkääjän"
+            }
+          ]
+        }
+      ],
+      "key": [
+        {
+          "id": "pel.04.key.1",
+          "text": "Katso pelaajaa, joka koskee palloon seuraavaksi."
+        }
+      ],
+      "support": [
+        {
+          "id": "pel.04.support.1",
+          "text": "Tunnista toistuvat kuviot: passarin keho, hyökkääjän lähestyminen, vastaanoton laatu"
+        },
+        {
+          "id": "pel.04.support.2",
+          "text": "Ennakoi, valmistaudu"
+        },
+        {
+          "id": "pel.04.support.3",
+          "text": "Puhu havainnoista joukkueelle"
+        }
+      ],
+      "drills": [
+        {
+          "id": "pel.04.drills.1",
+          "text": "Valmentaja kysyy pelin aikana: ”minne seuraava pallo menee?”"
+        },
+        {
+          "id": "pel.04.drills.2",
+          "text": "Pelinlukuvideot: pallorallin keskellä näyttö pimeäksi – mitä tapahtuu (ja miksi?)"
+        },
+        {
+          "id": "pel.04.drills.3",
+          "text": "Pelilliset harjoitteet rajoitteilla, joissa oikea ennakointi tuo bonuspisteen."
+        },
+        {
+          "id": "pel.04.drills.4",
+          "text": "Tarkkailuvuoro: pelaaja seuraa yhtä vastustajaa ja raportoi kuviot"
+        },
+        {
+          "id": "pel.04.drills.5",
+          "text": "Harjoitteiden tulee aina kun mahdollista sisältää ympäristö-havainto-toiminta -ketju."
+        }
+      ]
+    },
+    {
+      "id": "pel.05",
+      "number": "05",
+      "slug": "passaaminen",
+      "name": "PASSAAMINEN",
+      "concept": [
+        {
+          "id": "pel.05.concept.1",
+          "text": "”ANTENNIEN SISÄLLÄ!”"
+        }
+      ],
+      "key": [
+        {
+          "id": "pel.05.key.1",
+          "text": "Nopea passi antennien sisään."
+        }
+      ],
+      "support": [
+        {
+          "id": "pel.05.support.1",
+          "text": "Pitkä matka voi olla lyhyt"
+        },
+        {
+          "id": "pel.05.support.2",
+          "text": "Liiku passin suuntaan: kaikki passaavat kuin passari"
+        },
+        {
+          "id": "pel.05.support.3",
+          "text": "Vaikea passi lähelle ja sisään"
+        }
+      ],
+      "drills": [
+        {
+          "id": "pel.05.drills.1",
+          "text": "Laitapassit antennien sisäpuolelle eri vastaanottopaikoista"
+        },
+        {
+          "id": "pel.05.drills.2",
+          "text": "Kaikki passaavat: toinen kosketus muille kuin passarille pelillisissä harjoitteissa"
+        },
+        {
+          "id": "pel.05.drills.3",
+          "text": "Vaikeat pallot (huono vastaanotto) → passi lähelle ja sisään, pisteytys"
+        }
+      ]
+    },
+    {
+      "id": "pel.06",
+      "number": "06",
+      "slug": "puolustaminen",
+      "name": "PUOLUSTAMINEN",
+      "concept": [
+        {
+          "id": "pel.06.concept.1",
+          "text": "”PAIKALLA, LUE PASSIA JA HYÖKKÄÄJÄÄ!”"
+        }
+      ],
+      "key": [
+        {
+          "id": "pel.06.key.1",
+          "text": "Pysähtyneenä ja tasapainossa lyöjän osumahetkellä."
+        }
+      ],
+      "support": [
+        {
+          "id": "pel.06.support.1",
+          "text": "Suojele kenttää – etenkin edestäsi"
+        },
+        {
+          "id": "pel.06.support.2",
+          "text": "Tasapainossa, pelaa kahdella kädellä"
+        },
+        {
+          "id": "pel.06.support.3",
+          "text": "Lue vastaanotto-passari-passi-hyökkääjä"
+        }
+      ],
+      "drills": [
+        {
+          "id": "pel.06.drills.1",
+          "text": "Pisteen menetys pelatessa, jos puolustaja ei paikalla lyöntihetkellä"
+        },
+        {
+          "id": "pel.06.drills.2",
+          "text": "Puolustus todellista hyökkääjää vastaan: luku passista ja lyöjästä"
+        },
+        {
+          "id": "pel.06.drills.3",
+          "text": "”Eteen ei hävitä” -harjoite: miinuspisteitä prioriteettialueille häviämisestä."
+        }
+      ]
+    },
+    {
+      "id": "pel.07",
+      "number": "07",
+      "slug": "torjuminen",
+      "name": "TORJUMINEN",
+      "concept": [
+        {
+          "id": "pel.07.concept.1",
+          "text": "”LUE MIHIN PASSI VIE HYÖKKÄÄJÄN!”"
+        },
+        {
+          "id": "pel.07.concept.2",
+          "text": "”TORJU PALLO KÄDET YHDESSÄ!”"
+        }
+      ],
+      "key": [
+        {
+          "id": "pel.07.key.1",
+          "text": "Kädet yhdessä: kapeat kädet ja työnnä verkon yli. Pelinluku: pallo-passari-pallo-hyökkääjä"
+        }
+      ],
+      "support": [
+        {
+          "id": "pel.07.support.1",
+          "text": "Ristiaskeltorjunta aina kun voit → pääset korkeammalle"
+        },
+        {
+          "id": "pel.07.support.2",
+          "text": "Ymmärrä taktiikka: milloin auttaa, milloin keskittyä yhteen pelaajaan"
+        },
+        {
+          "id": "pel.07.support.3",
+          "text": "Sulje rajat, kun pallo on irti verkosta"
+        }
+      ],
+      "drills": [
+        {
+          "id": "pel.07.drills.1",
+          "text": "Askeltekniikka: ristiaskel aina jos ehtii, käsitehostus ja kädet yhteen (Risti 2, Risti 3, Risti 5) tai jos ei ehdi, niin sivuaskelein (Sivuaskel 2, Sivulaukka 3)"
+        },
+        {
+          "id": "pel.07.drills.2",
+          "text": "Torjunta vs. hyökkääjä tilannepeleinä: taktiikka ennen palloa"
+        },
+        {
+          "id": "pel.07.drills.3",
+          "text": "Rajan sulkeminen: laitatorjujan sisäkäsi palloon"
+        },
+        {
+          "id": "pel.07.drills.4",
+          "text": "Kolme torjujaa: liikkuminen passin mukaan"
+        }
+      ]
+    },
+    {
+      "id": "pel.08",
+      "number": "08",
+      "slug": "varmistaminen",
+      "name": "VARMISTAMINEN",
+      "concept": [
+        {
+          "id": "pel.08.concept.1",
+          "text": "”OLE VALMIS”"
+        }
+      ],
+      "key": [
+        {
+          "id": "pel.08.key.1",
+          "text": "Valmiina – jokainen pallo voi tulla takaisin."
+        }
+      ],
+      "support": [
+        {
+          "id": "pel.08.support.1",
+          "text": "Yksi lähellä, yksi kaukana keskellä, muut täyttävät kentän"
+        },
+        {
+          "id": "pel.08.support.2",
+          "text": "Matala asento, kädet valmiina, katse torjujien käsiin"
+        },
+        {
+          "id": "pel.08.support.3",
+          "text": "Varmistus on joukkueen yhteinen vastuu"
+        }
+      ],
+      "drills": [
+        {
+          "id": "pel.08.drills.1",
+          "text": "Kierrätys ja varmistusaloitus 6 vs 6 drilliin"
+        },
+        {
+          "id": "pel.08.drills.2",
+          "text": "Varmistuspisteet pelissä: pelastettu varmistus = bonuspiste"
+        },
+        {
+          "id": "pel.08.drills.3",
+          "text": "Isot ja nopeat passit – kommunikaatio kuka menee lähelle ja kuka jää kauas."
+        }
+      ]
+    },
+    {
+      "id": "pel.09",
+      "number": "09",
+      "slug": "pallottoman-pelaajan-pelaaminen",
+      "name": "PALLOTTOMAN PELAAJAN PELAAMINEN",
+      "concept": [
+        {
+          "id": "pel.09.concept.1",
+          "text": "”OLE VALMIS – OLE AINA PELATTAVISSA”"
+        }
+      ],
+      "key": [
+        {
+          "id": "pel.09.key.1",
+          "text": "”Minulla on aina tehtävä.”"
+        },
+        {
+          "id": "pel.09.key.2",
+          "text": "Kommunikointi:",
+          "children": [
+            {
+              "id": "pel.09.key.2.1",
+              "text": "- Huuda/tilaa passi"
+            },
+            {
+              "id": "pel.09.key.2.2",
+              "text": "- Huuda monta torjujaa"
+            }
+          ]
+        }
+      ],
+      "support": [
+        {
+          "id": "pel.09.support.1",
+          "text": "Vaatii asennetta ja huomiointia"
+        }
+      ],
+      "drills": [
+        {
+          "id": "pel.09.drills.1",
+          "text": "Valmentaja havainnoi, vaatii ja antaa palautetta:",
+          "children": [
+            {
+              "id": "pel.09.drills.1.1",
+              "text": "Tehokkaat siirtymät esim. jatkopallohyökkäämisessä (käänny-juokse, hae vauhti-hyökkää) ja torjunta- ja puolustuspaikolle siirtymisessä."
+            },
+            {
+              "id": "pel.09.drills.1.2",
+              "text": "Pelaajien aktiivinen passien huutaminen ja hyökkääjän auttaminen hyökkäystilanteissa"
+            },
+            {
+              "id": "pel.09.drills.1.3",
+              "text": "Kaikkien pelaajien tulee aktiivisesti varmistaa"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "openQuestions": []
+}

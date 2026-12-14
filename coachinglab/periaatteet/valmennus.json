@@ -1,0 +1,406 @@
+{
+  "doc": "valmennus",
+  "about": "Suomen Lentopalloliiton teksti kentissä title, subtitle, columns, name, heading, motto, lead ja text. Pohja on korjattu versio, ei sanatarkka kopio: jokaisessa korjatussa kohdassa on kenttä changed (alkuperäinen teksti, korjauspäivä ja syy). Muuta liiton tekstiä vain korjauksena, ja kirjaa korjaus kenttään changed. Oma johdettu tekstimme on vain derived-kentässä, ja jokainen johdettu kohta viittaa source-kentällä lähdekohdan id:hen. Viitteet ovat muodossa [@id] lähderekisteriin lahteet.json; ne näkyvät sivuilla samassa muodossa kuin alkuperäiset sulkuviitteet, joten pelkkä merkintätavan vaihto ei ole korjaus. Avoimet kysymykset Jarkolle ovat openQuestions-kentässä. Sivut: node tools/periaatteet-pages.mjs (coachinglab/).",
+  "source": {
+    "publisher": "Suomen Lentopalloliitto",
+    "file": "Suomalaisen lentopallovalmennuksen periaatteet.docx",
+    "created": "2026-12-07"
+  },
+  "shortTitle": "Valmennuksen periaatteet",
+  "title": "Suomalaisen lentopallovalmennuksen periaatteet",
+  "subtitle": "Tutkimustietoon nojaava periaatepohja lapsista aikuisiin",
+  "purpose": {
+    "id": "val.tarkoitus",
+    "heading": "Tarkoitus",
+    "paragraphs": [
+      {
+        "id": "val.tarkoitus.1",
+        "text": "Nämä viisi periaatetta ohjaavat suomalaista lentopallon valmennusta lapsista aikuisiin: tyttöjä, poikia, naisia ja miehiä. Periaatteet ovat samat kaikille, mutta niiden painotus muuttuu pelaajan iän, kehitysvaiheen ja tason mukaan."
+      },
+      {
+        "id": "val.tarkoitus.2",
+        "text": "Pohja nojaa tutkimustietoon motivaatiosta, motorisesta oppimisesta, valmennusilmapiiristä ja urheilijan kehityksestä. Lähteet löytyvät dokumentin lopusta."
+      }
+    ]
+  },
+  "view": {
+    "id": "val.ihmiskasitys",
+    "heading": "Ihmiskäsitys",
+    "paragraphs": [
+      {
+        "id": "val.ihmiskasitys.1",
+        "text": "Jokaisen ihmisarvo on jakamaton, ja kohtelemme kaikkia kunnioittavasti. Pelaaja on oman toimintansa subjekti, ei vain valmennuksen kohde."
+      }
+    ],
+    "points": [
+      {
+        "id": "val.ihmiskasitys.k1",
+        "lead": "Psykologiset perustarpeet.",
+        "text": "Vahvistamme pelaajan kokemusta kyvykkyydestä, autonomiasta ja yhteenkuuluvuudesta. Itseohjautuvuusteorian mukaan nämä kolme tarvetta selittävät sisäistä motivaatiota, sitoutumista ja hyvinvointia urheilussa [@deci2000; @mageau2003]."
+      },
+      {
+        "id": "val.ihmiskasitys.k2",
+        "lead": "Yhdessä sovitut toimintatavat.",
+        "text": "Teot arvioidaan sovittujen asioiden noudattamisen perusteella, ei henkilön perusteella."
+      },
+      {
+        "id": "val.ihmiskasitys.k3",
+        "lead": "Vaatiminen on kunnioittamista.",
+        "text": "Edellytämme jokaiselta täyttä yritystä ja sovittujen asioiden tekemistä koko joukkueen yhteisen tapahtuman ajan. Vaadimme sitä, mihin pelaaja itse pystyy vaikuttamaan: asennetta, yritystä ja keskittymistä."
+      }
+    ]
+  },
+  "principles": [
+    {
+      "id": "val.p1",
+      "number": 1,
+      "title": "Ihmisten valmentaminen",
+      "motto": "”Homma haltuun, lämpöä ja lujuutta sopivassa suhteessa”",
+      "intro": [
+        {
+          "id": "val.p1.intro.1",
+          "text": "Valmentaja luo selkeän rakenteen ja on samalla lämmin. Tutkimuksessa tätä kutsutaan autonomiaa tukevaksi valmennukseksi: rakenne ja korkeat vaatimukset eivät ole ristiriidassa autonomian kanssa, kontrollointi ja painostus ovat [@mageau2003; @bartholomew2009]."
+        }
+      ],
+      "points": [
+        {
+          "id": "val.p1.k1",
+          "lead": "Selkeät roolit, rakenne ja vastuut.",
+          "text": "Pelaajat tietävät, kuka johtaa harjoitusta, miten päätökset tehdään ja mitä heiltä odotetaan."
+        },
+        {
+          "id": "val.p1.k2",
+          "lead": "Perustelut ja valinnat.",
+          "text": "Kerromme, miksi jotain tehdään. Annamme pelaajille valinnanvaraa, kun se on mahdollista pelaajien ikä ja harjoituksen vaihe huomioiden."
+        },
+        {
+          "id": "val.p1.k3",
+          "lead": "Vaatiminen ja rohkeus.",
+          "text": "Vaadimme sovittuja asioita ja palkitsemme rohkeaa yrittämistä, myös silloin kun yritys epäonnistuu."
+        },
+        {
+          "id": "val.p1.k4",
+          "lead": "Psykologinen turvallisuus.",
+          "text": "Virheen saa tehdä yrittäessään. Virhe on oppimisen raaka-ainetta, ei rangaistuksen syy."
+        },
+        {
+          "id": "val.p1.k5",
+          "lead": "Positiivisuus ja kannustavuus.",
+          "text": "Huomaamme ja sanoitamme onnistumisia ja kehittymistä."
+        }
+      ]
+    },
+    {
+      "id": "val.p2",
+      "number": 2,
+      "title": "Spesifisyys ja siirtovaikutus",
+      "motto": "”Kehityt siinä mitä teet”",
+      "intro": [
+        {
+          "id": "val.p2.intro.1",
+          "text": "Taito siirtyy peliin parhaiten, kun harjoitus muistuttaa peliä. Harjoitteessa säilyy pelin havainto–toiminta-yhteys: pallo tulee verkon yli, vastustaja ja joukkuekaverit ovat mukana, ja päätös tehdään tilanteen mukaan [@pinder2011; @renshaw2019]."
+        }
+      ],
+      "points": [
+        {
+          "id": "val.p2.k1",
+          "lead": "Taitoharjoittelu mahdollisimman pelinomaisesti.",
+          "text": "Peliä, pienpelejä ja pelinomaisia harjoitteita, joissa valmentaja ohjaa oppimista säännöillä ja rajoitteilla (esim. kenttäkoko, pelaajamäärä, pisteytys)."
+        },
+        {
+          "id": "val.p2.k2",
+          "lead": "Eristetty tekniikkaharjoittelu tarkoituksella.",
+          "text": "Erillisellä taitoharjoittelulla on paikkansa, erityisesti aloittelijoilla ja uutta tekniikkaa opeteltaessa tai sitä kerratessa. Se viedään kuitenkin mahdollisimman pian takaisin pelinomaiseen ympäristöön."
+        },
+        {
+          "id": "val.p2.k3",
+          "lead": "Fyysinen harjoittelu pelin vaatimusten mukaan.",
+          "text": "Pelkkä pelaaminen ei rakenna riittävää voimaa eikä vammojen ehkäisyä [@lauersen2014]. Fyysinen harjoittelu mukana jo pienistä junioreista lähtien, mutta mahdollisuuksien mukaan mahdollisimman paljon saliajan (joka pyhitetty lentopallon lajiharjoittelulle) ulkopuolella ennen/jälkeen, lisäharjoituksena tai kotitehtävinä kunhan ohjeet on annettu hyvin ja liikkeet opeteltu turvallisiksi.",
+          "changed": {
+            "from": {
+              "text": "Pelkkä pelaaminen ei rakenna riittävää voimaa eikä vammojen ehkäisyä. Fyysinen harjoittelu mukana jo pienistä junioreista lähtien, mutta mahdollisuuksien mukaan mahdollisimman paljon saliajan (joka pyhitetty lentopallon lajiharjoittelulle) ulkopuolella ennen/jälkeen, lisäharjoituksena tai kotitehtävinä kunhan ohjeet on annettu hyvin ja liikkeet opeteltu turvallisiksi."
+            },
+            "date": "2026-12-14",
+            "why": "Lähdeluettelon Lauersen ym. 2014 viitattu kohtaan, jota se koskee (Jarkko)."
+          }
+        }
+      ]
+    },
+    {
+      "id": "val.p3",
+      "number": 3,
+      "title": "Määrätietoinen harjoittelu ja palaute",
+      "motto": "\"Kokonaissuorituksia, mutta keskittyminen ja palaute yhteen asiaan kerrallaan sekä pelaajalla että valmentajalla.\"",
+      "intro": [
+        {
+          "id": "val.p3.intro.1",
+          "text": "Jokaisella harjoitteella on selkeä tavoite, ja sekä pelaaja että valmentaja keskittyvät samaan asiaan kerrallaan. Määrätietoinen, tavoitteellinen harjoittelu on tärkeä osa kehittymistä [@ericsson1993; @macnamara2016].",
+          "changed": {
+            "from": {
+              "text": "Jokaisella harjoitteella on selkeä tavoite, ja sekä pelaaja että valmentaja keskittyvät samaan asiaan kerrallaan. Määrätietoinen, tavoitteellinen harjoittelu on tärkeä osa kehittymistä (Ericsson ym. 1993.)"
+            },
+            "date": "2026-12-14",
+            "why": "Macnamara ym. 2016 viitattu Ericssonin rinnalle (Jarkko), ja piste siirretty viitteen jälkeen."
+          }
+        }
+      ],
+      "points": [
+        {
+          "id": "val.p3.k1",
+          "lead": "Selkeä tavoite ja mittari.",
+          "text": "Pelaaja tietää, mitä harjoitteessa tavoitellaan ja mistä onnistumisen tunnistaa (demonstraatio, video).",
+          "bulleted": false
+        },
+        {
+          "id": "val.p3.k2",
+          "lead": "Ulkoinen fokus [@wulf2013].",
+          "text": "Paitsi uuden tekniikan (pallokosketus) opettelu- tai muuttamisvaiheen alussa, jossa ohjeet vartalon osista on tarpeellisia.",
+          "changed": {
+            "from": {
+              "lead": "Ulkoinen fokus.",
+              "text": "Paitsi uuden tekniikan (pallokosketus) opettelu- tai muuttamisvaiheen alussa, jossa ohjeet vartalon osista on tarpeellisia."
+            },
+            "date": "2026-12-14",
+            "why": "Lähdeluettelon Wulf 2013 viitattu ulkoiseen fokukseen (Jarkko). Viite on otsikossa, koska katsaus tukee ulkoista fokusta mutta ei kohdan poikkeusta."
+          }
+        },
+        {
+          "id": "val.p3.k3",
+          "lead": "Palautetta sopivasti, ei jatkuvasti.",
+          "text": "Liian tiheä palaute tekee pelaajasta siitä riippuvaisen ja heikentää oppimista [@salmoni1984]. Palautetta vähennetään vähitellen, ja sitä annetaan myös pelaajan pyynnöstä."
+        },
+        {
+          "id": "val.p3.k4",
+          "lead": "Pelaaja arvioi myös.",
+          "text": "Se kehittää itsearviointia ja tukee autonomiaa."
+        },
+        {
+          "id": "val.p3.k5",
+          "lead": "Taidon oppimisen alkuvaiheessa tai taitoa kerrattaessa –",
+          "text": "yksittäisen harjoitussession alussa tai alkupuolella pienissä pätkissä kilpailun lomassa."
+        },
+        {
+          "id": "val.p3.k6",
+          "lead": "Pelaaminen on määrätietoista harjoittelua.",
+          "text": "Pelaaminen on tavoitteellinen oppimisympäristö, jossa valmentajan aktiivinen ja määrätietoinen toiminta on keskeistä. Pelaaminen on valmentamisen ydintä, ei harjoituksen irrallinen osa."
+        }
+      ],
+      "note": {
+        "id": "val.p3.huom",
+        "lead": "HUOM.",
+        "text": "Periaatteet 3. ja 4. eivät ole toisia poissulkevia eikä vastakkaisia, vaan näiden ”kahden maailman” välillä pitää löytää paremmaksi lentopalloilijaksi tulemiseksi toisiaan tukeva jatkumo. Tiedämme, että pelaaminen tekee jo opituista taidoista pysyviä. Jos kuitenkin taidot ovat puutteellisia jatkoa ajatellen, pitää taitoja oppia lisää, syvemmin tai niitä pitää muuttaa. Tässä tarvitaan yksinkertaisempaa harjoitusympäristöä – kaikkea mitä periaatteessa 3. on kerrottu – jossa määrätietoisesti opitaan taitoja paremmaksi ja pyritään viemään ne nopeasti kilpailuun eli 4. periaatteen kohtaan. Oppiminen ei myöskään lopu kilpailun alkaessa, vaan valmentaja voi ja pitää jatkaa valmentamista kilpailun aikana kysyen, ohjaten ja välillä jopa pysäyttäen sen. Nämä kaksi osa-aluetta ovat siis molemmat tärkeitä elementtejä onnistuneessa lentopalloharjoituksessa."
+      }
+    },
+    {
+      "id": "val.p4",
+      "number": 4,
+      "title": "Kilpailu",
+      "motto": "\"Kilpailu kehittää\"",
+      "intro": [
+        {
+          "id": "val.p4.intro.1",
+          "text": "Kilpailu on myönteinen asia, joka tuo harjoitteluun pelin paineen, tehon ja tarkoituksen. Kilpailu toimii parhaiten tehtäväsuuntautuneessa ilmapiirissä, jossa menestys tarkoittaa omaa kehittymistä ja yrittämistä eikä vain muiden voittamista [@ames1992; @harwood2015]."
+        }
+      ],
+      "points": [
+        {
+          "id": "val.p4.k1",
+          "lead": "Kilpailua joka harjoitukseen.",
+          "text": "Pisteytetyt harjoitteet ja pelit kuuluvat jokaiseen harjoitukseen kaikilla ikätasoilla."
+        },
+        {
+          "id": "val.p4.k2",
+          "lead": "Tasaväkiset asetelmat.",
+          "text": "Joukkueet ja pisteytys rakennetaan niin, että lopputulos on epävarma."
+        },
+        {
+          "id": "val.p4.k3",
+          "lead": "Voitto ja tappio käsitellään kehittymisen kautta.",
+          "text": "Kilpailun jälkeen puhutaan siitä, mikä toimi ja mitä harjoitellaan seuraavaksi, eikä vain siitä, kuka voitti."
+        },
+        {
+          "id": "val.p4.k4",
+          "lead": "Kilpailu kaveria vastaan, ei kaveria kohtaan.",
+          "text": "Harjoituskilpailussa vastustaja on kehittymisen kumppani. Joukkueen sisäinen kilpailu ei saa murentaa yhteenkuuluvuutta."
+        }
+      ]
+    },
+    {
+      "id": "val.p5",
+      "number": 5,
+      "title": "Kehitysvaiheen huomioiminen",
+      "motto": "\"Oikea asia oikeaan aikaan\"",
+      "intro": [
+        {
+          "id": "val.p5.intro.1",
+          "text": "Valmennus sovitetaan pelaajan biologiseen kehitysvaiheeseen, ei pelkästään kalenteri-ikään. Saman ikäluokan pelaajien biologinen ikä voi erota useita vuosia [@lloyd2015]."
+        }
+      ],
+      "points": [
+        {
+          "id": "val.p5.k1",
+          "lead": "Biologinen kypsyminen.",
+          "text": "Pituuskasvun aikana kuormitusta ja hyppymääriä seurataan tarkemmin, ja koordinaation hetkellinen heikkeneminen hyväksytään."
+        },
+        {
+          "id": "val.p5.k2",
+          "lead": "Suhteellinen ikä.",
+          "text": "Valinnoissa ja peliajassa tunnistetaan suhteellisen iän vaikutus: vuoden alussa syntyneet näyttävät junioreissa usein lupaavammilta kuin he ovat [@cobley2009]."
+        },
+        {
+          "id": "val.p5.k3",
+          "lead": "Monipuolisuus ennen erikoistumista.",
+          "text": "Junioreilla useamman lajin harrastaminen ja monipuolinen pelipaikkakokemus tukevat pitkää uraa [@cote2009; @bergeron2015]."
+        },
+        {
+          "id": "val.p5.k4",
+          "lead": "Kuormitus ja palautuminen.",
+          "text": "Harjoitusmäärä kasvaa vähitellen, ja hyppykuormaa sekä lepoa seurataan systemaattisesti kaikilla tasoilla [@soligard2016]."
+        },
+        {
+          "id": "val.p5.k5",
+          "lead": "Sukupuolten erot.",
+          "text": "Tytöt ja pojat kypsyvät eri tahdissa. Tyttöjen pituuskasvu on nopeimmillaan keskimäärin noin kaksi vuotta aiemmin kuin poikien [@lloyd2015], joten kasvupyrähdys osuu tyttö- ja poikajoukkueissa eri ikävuosiin. Kuormitusta seurataan ja valintoja tehdään sen mukaan. Tyttöjen riski saada polven eturistisidevamma kasvaa murrosiässä. Siksi vammoja ehkäisevä harjoittelu (alastulot, tasapaino ja voima) kuuluu kaikkien junioreiden ja erityisesti tyttöjen ohjelmaan [@petushek2019].",
+          "changed": {
+            "from": {
+              "text": "Tytöt ja pojat kypsyvät eri tahdissa."
+            },
+            "date": "2026-12-14",
+            "why": "Kesken jäänyt kohta korvattu Jarkon tekstillä; viitteet Lloyd ym. 2015 ja Petushek ym. 2019."
+          }
+        }
+      ]
+    }
+  ],
+  "sourcesHeading": "Lähteet:",
+  "derived": {
+    "selfAssessment": [
+      {
+        "id": "ia.val.p1.1",
+        "source": "val.p1.k1",
+        "text": "Pelaajat tietävät, kuka johtaa harjoitusta, miten päätökset tehdään ja mitä heiltä odotetaan."
+      },
+      {
+        "id": "ia.val.p1.2",
+        "source": "val.p1.k2",
+        "text": "Kerron pelaajille, miksi jotain tehdään."
+      },
+      {
+        "id": "ia.val.p1.3",
+        "source": "val.p1.k4",
+        "text": "Kun pelaaja tekee virheen yrittäessään, kohtelen virhettä oppimisen raaka-aineena enkä rangaistuksen syynä."
+      },
+      {
+        "id": "ia.val.p1.4",
+        "source": "val.p1.k5",
+        "text": "Huomaan ja sanoitan onnistumisia ja kehittymistä."
+      },
+      {
+        "id": "ia.val.p2.1",
+        "source": "val.p2.k1",
+        "text": "Harjoittelemme taitoja pelaamalla, pienpeleillä ja pelinomaisilla harjoitteilla."
+      },
+      {
+        "id": "ia.val.p2.2",
+        "source": "val.p2.k1",
+        "text": "Ohjaan oppimista säännöillä ja rajoitteilla, esimerkiksi kenttäkoolla, pelaajamäärällä tai pisteytyksellä."
+      },
+      {
+        "id": "ia.val.p2.3",
+        "source": "val.p2.k2",
+        "text": "Kun harjoittelemme tekniikkaa erillään, vien sen mahdollisimman pian takaisin pelinomaiseen ympäristöön."
+      },
+      {
+        "id": "ia.val.p3.1",
+        "source": "val.p3.k1",
+        "text": "Pelaaja tietää, mitä harjoitteessa tavoitellaan ja mistä onnistumisen tunnistaa."
+      },
+      {
+        "id": "ia.val.p3.2",
+        "source": "val.p3.k3",
+        "text": "Annan palautetta sopivasti, en jatkuvasti."
+      },
+      {
+        "id": "ia.val.p3.3",
+        "source": "val.p3.k4",
+        "text": "Pelaajat arvioivat myös itse omaa tekemistään."
+      },
+      {
+        "id": "ia.val.p3.4",
+        "source": "val.p3.huom",
+        "text": "Jatkan valmentamista myös kilpailun aikana: kysyn, ohjaan ja välillä pysäytän kilpailun."
+      },
+      {
+        "id": "ia.val.p4.1",
+        "source": "val.p4.k1",
+        "text": "Harjoituksessa on pisteytettyjä harjoitteita tai pelejä."
+      },
+      {
+        "id": "ia.val.p4.2",
+        "source": "val.p4.k2",
+        "text": "Rakennan joukkueet ja pisteytyksen niin, että lopputulos on epävarma."
+      },
+      {
+        "id": "ia.val.p4.3",
+        "source": "val.p4.k3",
+        "text": "Kilpailun jälkeen puhumme siitä, mikä toimi ja mitä harjoittelemme seuraavaksi."
+      },
+      {
+        "id": "ia.val.p5.1",
+        "source": "val.p5.k1",
+        "text": "Pituuskasvun aikana seuraan pelaajan kuormitusta ja hyppymääriä tarkemmin."
+      },
+      {
+        "id": "ia.val.p5.2",
+        "source": "val.p5.k2",
+        "text": "Tunnistan valinnoissa ja peliajassa suhteellisen iän vaikutuksen."
+      },
+      {
+        "id": "ia.val.p5.3",
+        "source": "val.p5.k4",
+        "text": "Seuraan hyppykuormaa ja lepoa systemaattisesti."
+      }
+    ],
+    "note": "shortTitle on oma lyhenteemme sivujen linkkeihin; muu teksti on liiton."
+  },
+  "openQuestions": [
+    {
+      "id": "q.orpo-kohta-p3",
+      "about": [
+        "val.p3.k5"
+      ],
+      "question": "Periaatteen 3 kohta ”Taidon oppimisen alkuvaiheessa tai taitoa kerrattaessa – yksittäisen harjoitussession alussa tai alkupuolella pienissä pätkissä kilpailun lomassa.” ei kerro, mitä silloin tehdään. Mihin kohtaan se kuuluu, vai jatkaako se edellistä kohtaa?"
+    },
+    {
+      "id": "q.ulkoinen-fokus-poikkeus",
+      "about": [
+        "val.p3.k2",
+        "wulf2013"
+      ],
+      "question": "Wulf 2013 tukee ulkoista fokusta mutta ei kohdan poikkeusta: katsauksen mukaan ulkoinen fokus auttaa myös aloittelijoita oppimisen alusta asti. Pidetäänkö poikkeus, ja millä lähteellä?"
+    },
+    {
+      "id": "q.phv-lahde",
+      "about": [
+        "val.p5.k5",
+        "lloyd2015"
+      ],
+      "question": "Lloyd ym. 2015 tukee noin kahden vuoden eroa vain välillisesti: sen määritelmissä lapsuus päättyy tytöillä 11 ja pojilla 13 vuoden iässä, ja sen tyttöjen ja poikien mallikuvissa nopein pituuskasvu on eri iässä. Suoraa lausetta kasvun huippuikien erosta siinä ei ole. Riittääkö tämä, vai haetaanko suora lähde?"
+    },
+    {
+      "id": "q.tasapaino",
+      "about": [
+        "val.p5.k5",
+        "petushek2019"
+      ],
+      "question": "Petushek ym. 2019 tukee alastuloja ja alaraajojen voimaa, mutta tasapainoharjoitteet eivät sen aineistossa tehostaneet eturistisidevammojen ehkäisyä. Poistetaanko sana ”tasapaino”, vai haetaanko sille oma lähde?"
+    },
+    {
+      "id": "q.murrosika-riski",
+      "about": [
+        "val.p5.k5"
+      ],
+      "question": "Lause ”Tyttöjen riski saada polven eturistisidevamma kasvaa murrosiässä.” on ilman viitettä. Petushek ym. 2019 sanoo vain, että naisilla riski on noin kolminkertainen miehiin verrattuna ja että ehkäisy tehoaa nuorilla paremmin. Haetaanko lauseelle lähde?"
+    }
+  ]
+}

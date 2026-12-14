@@ -1,0 +1,149 @@
+{
+  "about": "Yhteinen lähderekisteri. Teksti viittaa lähteeseen merkinnällä [@id] tai [@id1; @id2]; sivut näyttävät sen muodossa (inText) ja kokoavat jokaiselle sivulle lähdeluettelon vain sen omista viitteistä. apa on APA 7 -viite (*kursiivi*), doi linkitetään. original on liiton lähdeluettelon rivi sellaisenaan.",
+  "sources": [
+    {
+      "id": "ames1992",
+      "inText": "Ames 1992",
+      "apa": "Ames, C. (1992). Classrooms: Goals, structures, and student motivation. *Journal of Educational Psychology, 84*(3), 261–271.",
+      "doi": "10.1037/0022-0663.84.3.261",
+      "original": "Ames, C. (1992). Classrooms: Goals, structures, and student motivation. Journal of Educational Psychology, 84(3).",
+      "checked": "Crossref 2026-12-14: DOI, tekijät, numero ja sivut tarkistettu."
+    },
+    {
+      "id": "bartholomew2009",
+      "inText": "Bartholomew ym. 2009",
+      "apa": "Bartholomew, K. J., Ntoumanis, N., & Thøgersen-Ntoumani, C. (2009). A review of controlling motivational strategies from a self-determination theory perspective: Implications for sports coaches. *International Review of Sport and Exercise Psychology, 2*(2), 215–233.",
+      "doi": "10.1080/17509840903235330",
+      "original": "Bartholomew, K., Ntoumanis, N. & Thøgersen-Ntoumani, C. (2009). A review of controlling motivational strategies from a self-determination theory perspective. International Review of Sport and Exercise Psychology, 2(2).",
+      "checked": "Crossref 2026-12-14: DOI, tekijät, numero ja sivut tarkistettu."
+    },
+    {
+      "id": "bergeron2015",
+      "inText": "Bergeron ym. 2015",
+      "apa": "Bergeron, M. F., Mountjoy, M., Armstrong, N., Chia, M., Côté, J., Emery, C. A., Faigenbaum, A., Hall, G., Kriemler, S., Léglise, M., Malina, R. M., Pensgaard, A. M., Sanchez, A., Soligard, T., Sundgot-Borgen, J., van Mechelen, W., Weissensteiner, J. R., & Engebretsen, L. (2015). International Olympic Committee consensus statement on youth athletic development. *British Journal of Sports Medicine, 49*(13), 843–851.",
+      "doi": "10.1136/bjsports-2015-094962",
+      "original": "Bergeron, M. ym. (2015). International Olympic Committee consensus statement on youth athletic development. British Journal of Sports Medicine, 49.",
+      "checked": "Crossref 2026-12-14: DOI, tekijät, numero ja sivut tarkistettu."
+    },
+    {
+      "id": "cobley2009",
+      "inText": "Cobley ym. 2009",
+      "apa": "Cobley, S., Baker, J., Wattie, N., & McKenna, J. (2009). Annual age-grouping and athlete development: A meta-analytical review of relative age effects in sport. *Sports Medicine, 39*(3), 235–256.",
+      "doi": "10.2165/00007256-200939030-00005",
+      "original": "Cobley, S. ym. (2009). Annual age-grouping and athlete development: A meta-analytical review of relative age effects in sport. Sports Medicine, 39(3).",
+      "checked": "Crossref 2026-12-14: DOI, tekijät, numero ja sivut tarkistettu."
+    },
+    {
+      "id": "cote2009",
+      "inText": "Côté ym. 2009",
+      "apa": "Côté, J., Lidor, R., & Hackfort, D. (2009). ISSP position stand: To sample or to specialize? Seven postulates about youth sport activities that lead to continued participation and elite performance. *International Journal of Sport and Exercise Psychology, 7*(1), 7–17.",
+      "doi": "10.1080/1612197x.2009.9671889",
+      "original": "Côté, J., Lidor, R. & Hackfort, D. (2009). ISSP position stand: To sample or to specialize? International Journal of Sport and Exercise Psychology, 7(1).",
+      "checked": "Crossref 2026-12-14: DOI, tekijät, numero ja sivut tarkistettu."
+    },
+    {
+      "id": "deci2000",
+      "inText": "Deci & Ryan 2000",
+      "apa": "Deci, E. L., & Ryan, R. M. (2000). The \"what\" and \"why\" of goal pursuits: Human needs and the self-determination of behavior. *Psychological Inquiry, 11*(4), 227–268.",
+      "doi": "10.1207/s15327965pli1104_01",
+      "original": "Deci, E. & Ryan, R. (2000). The \"what\" and \"why\" of goal pursuits. Psychological Inquiry, 11(4).",
+      "checked": "Crossref 2026-12-14: DOI, tekijät, numero ja sivut tarkistettu."
+    },
+    {
+      "id": "ericsson1993",
+      "inText": "Ericsson ym. 1993",
+      "apa": "Ericsson, K. A., Krampe, R. T., & Tesch-Römer, C. (1993). The role of deliberate practice in the acquisition of expert performance. *Psychological Review, 100*(3), 363–406.",
+      "doi": "10.1037/0033-295x.100.3.363",
+      "original": "Ericsson, K. A., Krampe, R. & Tesch-Römer, C. (1993). The role of deliberate practice in the acquisition of expert performance. Psychological Review, 100(3).",
+      "checked": "Crossref 2026-12-14: DOI, tekijät, numero ja sivut tarkistettu."
+    },
+    {
+      "id": "harwood2015",
+      "inText": "Harwood ym. 2015",
+      "apa": "Harwood, C. G., Keegan, R. J., Smith, J. M. J., & Raine, A. S. (2015). A systematic review of the intrapersonal correlates of motivational climate perceptions in sport and physical activity. *Psychology of Sport and Exercise, 18*, 9–25.",
+      "doi": "10.1016/j.psychsport.2014.11.005",
+      "original": "Harwood, C., Keegan, R., Smith, J. & Raine, A. (2015). A systematic review of the intrapersonal correlates of motivational climate perceptions in sport and physical activity. Psychology of Sport and Exercise, 18.",
+      "checked": "Crossref 2026-12-14: DOI, tekijät, numero ja sivut tarkistettu."
+    },
+    {
+      "id": "lauersen2014",
+      "inText": "Lauersen ym. 2014",
+      "apa": "Lauersen, J. B., Bertelsen, D. M., & Andersen, L. B. (2014). The effectiveness of exercise interventions to prevent sports injuries: A systematic review and meta-analysis of randomised controlled trials. *British Journal of Sports Medicine, 48*(11), 871–877.",
+      "doi": "10.1136/bjsports-2013-092538",
+      "original": "Lauersen, J., Bertelsen, D. & Andersen, L. (2014). The effectiveness of exercise interventions to prevent sports injuries. British Journal of Sports Medicine, 48.",
+      "checked": "Crossref 2026-12-14: verkossa 2013, numerossa 48(11) 2014."
+    },
+    {
+      "id": "lloyd2015",
+      "inText": "Lloyd ym. 2015",
+      "apa": "Lloyd, R. S., Oliver, J. L., Faigenbaum, A. D., Howard, R., De Ste Croix, M. B. A., Williams, C. A., Best, T. M., Alvar, B. A., Micheli, L. J., Thomas, D. P., Hatfield, D. L., Cronin, J. B., & Myer, G. D. (2015). Long-term athletic development—Part 1: A pathway for all youth. *Journal of Strength and Conditioning Research, 29*(5), 1439–1450.",
+      "doi": "10.1519/jsc.0000000000000756",
+      "original": "Lloyd, R. ym. (2015). Long-term athletic development – part 1: A pathway for all youth. Journal of Strength and Conditioning Research, 29(5).",
+      "checked": "Crossref 2026-12-14: DOI, tekijät, numero ja sivut tarkistettu."
+    },
+    {
+      "id": "macnamara2016",
+      "inText": "Macnamara ym. 2016",
+      "apa": "Macnamara, B. N., Moreau, D., & Hambrick, D. Z. (2016). The relationship between deliberate practice and performance in sports: A meta-analysis. *Perspectives on Psychological Science, 11*(3), 333–350.",
+      "doi": "10.1177/1745691616635591",
+      "original": "Macnamara, B., Moreau, D. & Hambrick, D. (2016). The relationship between deliberate practice and performance in sports: A meta-analysis. Perspectives on Psychological Science, 11(3).",
+      "checked": "Crossref 2026-12-14: DOI, tekijät, numero ja sivut tarkistettu."
+    },
+    {
+      "id": "mageau2003",
+      "inText": "Mageau & Vallerand 2003",
+      "apa": "Mageau, G. A., & Vallerand, R. J. (2003). The coach–athlete relationship: A motivational model. *Journal of Sports Sciences, 21*(11), 883–904.",
+      "doi": "10.1080/0264041031000140374",
+      "original": "Mageau, G. & Vallerand, R. (2003). The coach–athlete relationship: A motivational model. Journal of Sports Sciences, 21(11).",
+      "checked": "Crossref 2026-12-14: DOI, tekijät, numero ja sivut tarkistettu."
+    },
+    {
+      "id": "petushek2019",
+      "inText": "Petushek ym. 2019",
+      "apa": "Petushek, E. J., Sugimoto, D., Stoolmiller, M., Smith, G., & Myer, G. D. (2019). Evidence-based best-practice guidelines for preventing anterior cruciate ligament injuries in young female athletes: A systematic review and meta-analysis. *The American Journal of Sports Medicine, 47*(7), 1744–1753.",
+      "doi": "10.1177/0363546518782460",
+      "original": "Petushek, E. ym. (2019). Comparative effectiveness of common anterior cruciate ligament injury prevention programs. American Journal of Sports Medicine, 47(2).",
+      "checked": "Crossref ja PubMed 2026-12-14: liiton luettelon viitettä (Comparative effectiveness of common anterior cruciate ligament injury prevention programs, AJSM 47(2)) ei löydy. Petushekin ainoa vuoden 2019 ACL-ehkäisykatsaus AJSM:ssä on tämä, 47(7)."
+    },
+    {
+      "id": "pinder2011",
+      "inText": "Pinder ym. 2011",
+      "apa": "Pinder, R. A., Davids, K., Renshaw, I., & Araújo, D. (2011). Representative learning design and functionality of research and practice in sport. *Journal of Sport and Exercise Psychology, 33*(1), 146–155.",
+      "doi": "10.1123/jsep.33.1.146",
+      "original": "Pinder, R., Davids, K., Renshaw, I. & Araújo, D. (2011). Representative learning design and functionality of research and practice in sport. Journal of Sport & Exercise Psychology, 33(1).",
+      "checked": "Crossref 2026-12-14: DOI, tekijät, numero ja sivut tarkistettu."
+    },
+    {
+      "id": "renshaw2019",
+      "inText": "Renshaw & Chow 2019",
+      "apa": "Renshaw, I., & Chow, J.-Y. (2019). A constraint-led approach to sport and physical education pedagogy. *Physical Education and Sport Pedagogy, 24*(2), 103–116.",
+      "doi": "10.1080/17408989.2018.1552676",
+      "original": "Renshaw, I. & Chow, J. Y. (2019). A constraint-led approach to sport and physical education pedagogy. Physical Education and Sport Pedagogy, 24(2).",
+      "checked": "Crossref 2026-12-14: verkossa 2018, numerossa 24(2) 2019."
+    },
+    {
+      "id": "salmoni1984",
+      "inText": "Salmoni ym. 1984",
+      "apa": "Salmoni, A. W., Schmidt, R. A., & Walter, C. B. (1984). Knowledge of results and motor learning: A review and critical reappraisal. *Psychological Bulletin, 95*(3), 355–386.",
+      "doi": "10.1037/0033-2909.95.3.355",
+      "original": "Salmoni, A., Schmidt, R. & Walter, C. (1984). Knowledge of results and motor learning: A review and critical reappraisal. Psychological Bulletin, 95(3).",
+      "checked": "Crossref 2026-12-14: DOI, tekijät, numero ja sivut tarkistettu."
+    },
+    {
+      "id": "soligard2016",
+      "inText": "Soligard ym. 2016",
+      "apa": "Soligard, T., Schwellnus, M., Alonso, J.-M., Bahr, R., Clarsen, B., Dijkstra, H. P., Gabbett, T., Gleeson, M., Hägglund, M., Hutchinson, M. R., Janse van Rensburg, C., Khan, K. M., Meeusen, R., Orchard, J. W., Pluim, B. M., Raftery, M., Budgett, R., & Engebretsen, L. (2016). How much is too much? (Part 1) International Olympic Committee consensus statement on load in sport and risk of injury. *British Journal of Sports Medicine, 50*(17), 1030–1041.",
+      "doi": "10.1136/bjsports-2016-096581",
+      "original": "Soligard, T. ym. (2016). How much is too much? International Olympic Committee consensus statement on load in sport and risk of injury. British Journal of Sports Medicine, 50.",
+      "checked": "Crossref 2026-12-14: otsikossa on (Part 1), joka puuttuu liiton luettelosta."
+    },
+    {
+      "id": "wulf2013",
+      "inText": "Wulf 2013",
+      "apa": "Wulf, G. (2013). Attentional focus and motor learning: A review of 15 years. *International Review of Sport and Exercise Psychology, 6*(1), 77–104.",
+      "doi": "10.1080/1750984x.2012.723728",
+      "original": "Wulf, G. (2013). Attentional focus and motor learning: A review of 15 years. International Review of Sport and Exercise Psychology, 6(1).",
+      "checked": "Crossref 2026-12-14: DOI, tekijät, numero ja sivut tarkistettu."
+    }
+  ]
+}
