@@ -1,7 +1,8 @@
 // Itsearviointi: the coach rates how often each behaviour shows in their practices, sees what the
 // principle says after answering it, and gets a profile per principle at the end. Data and copy
 // come from the page's #sa-data JSON (built by coachinglab/tools/periaatteet-pages.mjs); this file
-// holds no Finnish. Nothing is stored or sent: the answers live in memory and in the URL fragment
+// holds no Finnish. Nothing is stored, and nothing is sent unless the coach presses the send button
+// (a test questionnaire, set in the generator's SITE.submit). The answers live in memory and in the URL fragment
 // (#profiili-v2-3241x0…-1k.3), which never leaves the browser (the analytics tag excludes the hash). The
 // fragment is kept in sync with replaceState, so a reload, back and forward, a page the browser
 // dropped (as some do around the print dialog) and a copied link all bring the answers back.
@@ -11,6 +12,7 @@ const app = document.getElementById('app');
 const N = GROUPS.length;
 const NA = 0;
 const SURVEY = DATA.survey.questions;
+const SUBMIT = DATA.submit; // { endpoint, privacy } or null: then nothing is ever sent
 const BG = N; // the optional background step comes after the principles
 const PROFILE = N + 1;
 let answers = new Map(); // statement id -> 1..4, or NA
@@ -85,7 +87,7 @@ function intro(notice = '') {
   return `${notice}<div class="sa-intro">
     <h1>${esc(UI.title)}</h1>
     <p class="lede">${esc(UI.lede)}</p>
-    <p class="privacy">${esc(UI.privacy)}</p>
+    <p class="privacy">${SUBMIT ? `${esc(UI.privacySend)} <a href="${esc(SUBMIT.privacy)}" target="_blank" rel="noopener">${esc(UI.privacyLink)}<span class="vh"> ${esc(UI.newTab)}</span></a>` : esc(UI.privacy)}</p>
     <button type="button" class="btn btn-primary" data-act="start">${esc(UI.start)}</button>
   </div>`;
 }
@@ -172,6 +174,73 @@ function bgSummary() {
     <p class="bg-edit"><button type="button" class="btn btn-quiet" data-act="bg">${esc(rows ? UI.bgEdit : UI.bgAdd)}</button></p>`;
 }
 
+// Sending (a test): only on the button, one request at a time, and the same answers only once. The
+// state lives outside the markup so a re-render (back, forward, an edit) shows it unchanged.
+let send = { state: 'idle', sentKey: null }; // idle | sending | error; sentKey: the payload last sent
+const payload = () => {
+  const out = {};
+  for (const [id, v] of answers) out[id.replace(/\./g, '_')] = String(v);
+  for (const q of SURVEY) {
+    const v = bg.get(q.key);
+    if (v === undefined) continue;
+    out[q.key] = q.type === 'multi' ? q.options.filter((o) => v.has(o.key)).map((o) => o.key) : v;
+  }
+  return out;
+};
+function sendBlock() {
+  if (!SUBMIT) return '';
+  const key = JSON.stringify(payload());
+  const sent = send.state !== 'sending' && send.sentKey === key;
+  const busy = send.state === 'sending';
+  const status = sent ? UI.sent : send.state === 'error' ? UI.sendError : '';
+  const cls = sent ? ' is-sent' : send.state === 'error' ? ' is-error' : '';
+  return `<div class="send">
+      <p class="send-note">${esc(UI.sendNote)} <a href="${esc(SUBMIT.privacy)}" target="_blank" rel="noopener">${esc(UI.privacyLink)}<span class="vh"> ${esc(UI.newTab)}</span></a></p>
+      ${sent ? '' : `<button type="button" class="btn btn-primary" data-act="send"${busy ? ' aria-disabled="true" aria-busy="true"' : ''}>${esc(busy ? UI.sending : send.state === 'error' ? UI.sendRetry : UI.send)}</button>`}
+      <p class="send-status${cls}" role="status" tabindex="-1">${esc(status)}</p>
+    </div>`;
+}
+async function submit() {
+  if (!SUBMIT || send.state === 'sending') return;
+  const body = payload();
+  const key = JSON.stringify(body);
+  if (send.sentKey === key || !Object.keys(body).length) return;
+  send = { ...send, state: 'sending' };
+  // update the button and the status in place: the focused button keeps focus, and the status region
+  // stays in the page so screen readers announce its new text
+  const refresh = () => {
+    const box = app.querySelector('.send');
+    if (!box) return;
+    const tmp = document.createElement('div');
+    tmp.innerHTML = sendBlock();
+    const status = box.querySelector('.send-status');
+    const fresh = tmp.querySelector('.send-status');
+    const cur = box.querySelector('[data-act=send]');
+    const next = tmp.querySelector('[data-act=send]');
+    status.className = fresh.className;
+    status.textContent = fresh.textContent;
+    if (cur && next) {
+      for (const a of ['aria-disabled', 'aria-busy']) { if (next.hasAttribute(a)) cur.setAttribute(a, 'true'); else cur.removeAttribute(a); }
+      cur.textContent = next.textContent;
+    } else if (cur) {
+      const hadFocus = document.activeElement === cur;
+      cur.remove();
+      if (hadFocus) status.focus(); // the button is gone once sent; focus the confirmation
+    } else if (next) status.before(next);
+  };
+  refresh();
+  const abort = new AbortController();
+  const timer = setTimeout(() => abort.abort(), 20000);
+  let ok = false;
+  try {
+    const res = await fetch(SUBMIT.endpoint, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify({ answers: body }), credentials: 'omit', signal: abort.signal });
+    ok = res.ok && (await res.json().catch(() => null))?.status === 'received';
+  } catch { ok = false; }
+  clearTimeout(timer);
+  send = ok ? { state: 'idle', sentKey: key } : { ...send, state: 'error' };
+  refresh();
+}
+
 function profile() {
   const rows = GROUPS.map((g) => ({ g, s: stats(g) }));
   const lows = rows.filter((r) => r.s?.low);
@@ -198,6 +267,7 @@ function profile() {
     <div class="summary">${summary}</div>
     ${docs.map((d) => `<h3 class="sec">${esc(d)}</h3><ul class="profile">${rows.filter((r) => r.g.doc === d).map(row).join('')}</ul>`).join('')}
     ${bgSummary()}
+    ${sendBlock()}
     <p class="link-note">${esc(UI.linkNote)}</p>
     <div class="actions">
       <button type="button" class="btn btn-quiet" data-act="copy">${esc(UI.copyLink)}</button>
@@ -300,6 +370,7 @@ app.addEventListener('click', (e) => {
   else if (act === 'back') go(step - 1);
   else if (act === 'print') window.print();
   else if (act === 'copy') copyLink();
+  else if (act === 'send') submit();
   else if (act === 'bg') go(BG);
   else if (act === 'clear') {
     const q = btn.closest('.bgq');
