@@ -48,38 +48,22 @@
       "label": "Sukupuolet, joita valmennat",
       "options": [
         {
-          "key": "tytot",
-          "label": "Tytöt"
+          "key": "naiset_tytot",
+          "label": "Naiset ja tytöt"
         },
         {
-          "key": "pojat",
-          "label": "Pojat"
-        },
-        {
-          "key": "naiset",
-          "label": "Naiset"
-        },
-        {
-          "key": "miehet",
-          "label": "Miehet"
-        },
-        {
-          "key": "seka",
-          "label": "Sekajoukkueet"
+          "key": "miehet_pojat",
+          "label": "Miehet ja pojat"
         }
       ],
       "sources": [
         {
+          "by": "Jarkko",
+          "note": "Jarkon päätös (2026-12-14): ikäryhmäkysymys erottaa jo juniorit aikuisista, joten tytöt ja naiset sekä pojat ja miehet ovat kumpikin yksi vaihtoehto. Sekajoukkueille ei ole omaa vaihtoehtoa, koska kysymys on monivalinta: sekajoukkueen valmentaja valitsee molemmat."
+        },
+        {
           "url": "https://www.lentopallo.fi/nuorten-sarjamaaraykset/",
           "note": "Nuorten sarjat: tytöt ja pojat. Aikuisten sarjat: naiset ja miehet."
-        },
-        {
-          "url": "https://www.lentopallo.fi/minilentopallosaannot/",
-          "note": "Minisäännöt 2026–2027: U13- ja U11-joukkueet voivat olla tyttö-, poika- tai sekajoukkueita."
-        },
-        {
-          "url": "https://sivustot.lentopallo.fi/harrastaminen/saantokirja-mixti/",
-          "note": "Harraste MIXTI on sekajoukkuesarja."
         }
       ]
     },
@@ -259,11 +243,6 @@
         {
           "key": "veat",
           "label": "Valmentajan erikoisammattitutkinto (VEAT)"
-        },
-        {
-          "key": "ei",
-          "label": "Ei valmentajakoulutusta",
-          "exclusive": true
         }
       ],
       "sources": [
@@ -297,11 +276,6 @@
         {
           "key": "muu",
           "label": "Muu, mikä?"
-        },
-        {
-          "key": "ei_mitaan",
-          "label": "En mihinkään näistä",
-          "exclusive": true
         }
       ],
       "sources": [

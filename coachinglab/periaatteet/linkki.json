@@ -335,6 +335,151 @@
           ]
         }
       ]
+    },
+    "4": {
+      "statements": [
+        "ia.har.p1.1",
+        "ia.har.p1.2",
+        "ia.har.p1.3",
+        "ia.har.p2.1",
+        "ia.har.p2.2",
+        "ia.har.p2.3",
+        "ia.har.p3.1",
+        "ia.har.p3.2",
+        "ia.har.p3.3",
+        "ia.har.p4.1",
+        "ia.har.p4.2",
+        "ia.har.p4.3",
+        "ia.val.p1.1",
+        "ia.val.p1.2",
+        "ia.val.p1.3",
+        "ia.val.p1.4",
+        "ia.val.p2.1",
+        "ia.val.p2.2",
+        "ia.val.p2.3",
+        "ia.val.p3.1",
+        "ia.val.p3.2",
+        "ia.val.p3.3",
+        "ia.val.p3.4",
+        "ia.val.p4.1",
+        "ia.val.p4.2",
+        "ia.val.p4.3",
+        "ia.val.p5.1",
+        "ia.val.p5.2",
+        "ia.val.p5.3"
+      ],
+      "background": [
+        {
+          "key": "ikaryhmat",
+          "type": "multi",
+          "options": [
+            "u8_9",
+            "u10_11",
+            "u12_13",
+            "u14_15",
+            "u16_17",
+            "u18_20",
+            "aikuiset"
+          ]
+        },
+        {
+          "key": "sukupuolet",
+          "type": "multi",
+          "options": [
+            "naiset_tytot",
+            "miehet_pojat"
+          ]
+        },
+        {
+          "key": "tasot",
+          "type": "multi",
+          "options": [
+            "aloittelija",
+            "harraste",
+            "kilpa",
+            "huippu"
+          ]
+        },
+        {
+          "key": "toimintaymparisto",
+          "type": "multi",
+          "options": [
+            "seura",
+            "alue",
+            "ykl",
+            "valmennuskeskus",
+            "maajoukkue"
+          ]
+        },
+        {
+          "key": "kokemus",
+          "type": "single",
+          "options": [
+            "alle_2",
+            "2_5",
+            "6_10",
+            "11_20",
+            "yli_20"
+          ]
+        },
+        {
+          "key": "alue",
+          "type": "single",
+          "options": [
+            "pohjois",
+            "lansi",
+            "lounais",
+            "etela",
+            "ita"
+          ]
+        },
+        {
+          "key": "koulutus",
+          "type": "multi",
+          "options": [
+            "lttv",
+            "llv",
+            "jlvt",
+            "lvt",
+            "hlvt",
+            "lbv",
+            "vat",
+            "veat"
+          ]
+        },
+        {
+          "key": "osallistuminen",
+          "type": "multi",
+          "options": [
+            "tehotreeni",
+            "valmentajainfo",
+            "aluevalmennus_kickoff",
+            "muu"
+          ]
+        },
+        {
+          "key": "osallistuminen_muu",
+          "type": "text",
+          "options": []
+        },
+        {
+          "key": "rooli",
+          "type": "multi",
+          "options": [
+            "vastuuvalmentaja",
+            "apuvalmentaja",
+            "taitovalmentaja"
+          ]
+        },
+        {
+          "key": "laji",
+          "type": "multi",
+          "options": [
+            "sisa",
+            "ranta"
+          ]
+        }
+      ]
     }
   }
 }
