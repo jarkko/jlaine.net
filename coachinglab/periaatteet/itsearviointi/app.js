@@ -130,13 +130,14 @@ function principle(i) {
   const last = i === N - 1;
   return `<section class="step">
     <h1 class="vh">${esc(UI.title)}</h1>
-    <p class="progress"><span>${esc(fill(UI.stepOf, { i: i + 1, n: N }))}</span><span class="track" aria-hidden="true"><span class="fill" data-w="${((i + 1) / N) * 100}"></span></span></p>
+    <p class="progress"><span aria-hidden="true">${esc(fill(UI.stepOf, { i: i + 1, n: N }))}</span><span class="vh">${esc(fill(UI.stepOfSr, { i: i + 1, n: N }))}</span><span class="track" aria-hidden="true"><span class="fill" data-w="${((i + 1) / N) * 100}"></span></span></p>
     <p class="step-doc">${esc(g.doc)}</p>
     <h2 tabindex="-1">${esc(g.label)}</h2>
     ${g.motto ? `<p class="motto">${esc(g.motto)}</p>` : ''}
     <p class="q">${esc(UI.question)}</p>
     ${g.items.map(statement).join('')}
-    <div class="reveal" aria-live="polite">${reveal(g)}</div>
+    <div class="reveal">${reveal(g)}</div>
+    <p class="vh reveal-live" role="status"></p>
     <div class="step-nav">
       <button type="button" class="btn btn-quiet" data-act="back">${esc(UI.back)}</button>
       <button type="button" class="btn btn-primary" data-act="next">${esc(last ? UI.bgNext : UI.next)}</button>
@@ -358,7 +359,13 @@ app.addEventListener('change', (e) => {
   const wasOpen = app.querySelector('.why');
   if (answered(g)) {
     app.querySelectorAll('.src[hidden]').forEach((p) => { p.hidden = false; });
-    if (!wasOpen) app.querySelector('.reveal').innerHTML = reveal(g);
+    if (!wasOpen) {
+      // the explanation opens below the answers; a short status says so, instead of a live region
+      // that would read the whole text out while the coach is still on a radio button
+      app.querySelector('.reveal').innerHTML = reveal(g);
+      const live = app.querySelector('.reveal-live');
+      setTimeout(() => { live.textContent = UI.revealed; }, 50);
+    }
   }
 });
 
