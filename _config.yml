@@ -67,3 +67,10 @@ plugins:
   - jekyll-sitemap
   - jekyll-paginate
   - jekyll-archives
+
+# keep the unlinked collision report out of the sitemap
+defaults:
+  - scope:
+      path: "ruutanantie-2026"
+    values:
+      sitemap: false

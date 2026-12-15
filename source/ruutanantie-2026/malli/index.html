@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="fi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Ruutanantie 18.11.2026 – rekonstruktio</title>
+<style>
+  :root { color-scheme: light dark; --fg: #f4f4f2; --bg: rgba(18,20,24,.78); --mut: #b9bec6; }
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #111; font: 14px/1.4 -apple-system, "Segoe UI", system-ui, sans-serif; color: var(--fg); }
+  #stage { position: fixed; inset: 0; }
+  .panel { position: fixed; background: var(--bg); backdrop-filter: blur(8px); border-radius: 10px; padding: 12px 14px; }
+  #title { top: 14px; left: 14px; max-width: 520px; }
+  #title h1 { font-size: 16px; margin: 0 0 4px; font-weight: 650; }
+  #title p { margin: 0; color: var(--mut); font-size: 12.5px; }
+  #phase { top: 14px; right: 14px; text-align: right; min-width: 210px; }
+  #clock { font: 600 22px/1.1 ui-monospace, Menlo, monospace; font-variant-numeric: tabular-nums; }
+  #phaseText { margin-top: 4px; font-size: 13px; }
+  #slow[hidden] { display: none; }
+  #slow { margin-top: 6px; display: inline-block; margin-left: 6px; padding: 2px 8px; border-radius: 999px; background: #f4f4f2; color: #111; font-size: 12px; font-weight: 600; }
+  #horn { margin-top: 6px; display: inline-block; padding: 2px 8px; border-radius: 999px; background: #c62828; font-size: 12px; font-weight: 600; visibility: hidden; }
+  #controls { left: 14px; right: 14px; bottom: 14px; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+  #controls button { font: inherit; color: var(--fg); background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.18); border-radius: 7px; padding: 6px 10px; cursor: pointer; }
+  #controls button[aria-pressed="true"] { background: #f4f4f2; color: #111; }
+  #views { display: flex; flex-wrap: wrap; gap: 6px; }
+  #controls input[type=range] { flex: 1 1 260px; accent-color: #e3b20e; }
+  #legend { bottom: 76px; left: 14px; font-size: 12px; color: var(--mut); max-width: 520px; }
+  body.still #controls { display: none; }
+  body.still #legend { bottom: 14px; }
+  body.bare .panel { display: none; }
+  body.embed #title, body.embed #legend { display: none; }
+  #top { display: contents; }
+  #legend summary { display: none; }
+  @media (max-width: 640px) {
+    #top { display: flex; flex-direction: column; gap: 8px; position: fixed; top: 10px; left: 10px; right: 10px; }
+    #top .panel { position: static; max-width: none; }
+    #title { padding: 9px 12px; } #title h1 { font-size: 14px; margin: 0; } #title p { display: none; }
+    #phase { min-width: 0; text-align: left; padding: 9px 12px; } #clock { font-size: 18px; }
+    #legend { left: 10px; right: 10px; bottom: calc(var(--ctrl-h, 100px) + 18px); max-width: none; max-height: 45vh; overflow: auto; padding: 0; }
+    #legend summary { display: block; padding: 9px 12px; color: var(--fg); font-weight: 600; cursor: pointer; }
+    #legendBody { padding: 0 12px 12px; }
+    #controls { left: 10px; right: 10px; bottom: 10px; gap: 6px; } #controls button { padding: 5px 8px; font-size: 13px; }
+  }
+</style>
+</head>
+<body>
+<div id="stage"></div>
+<div id="top">
+<div class="panel" id="title">
+  <h1>Ruutanantie 18.11.2026 klo 15.30 – kaivinkone peruuttaa päin pysähtynyttä autoa</h1>
+  <p>Kolmiulotteinen rekonstruktio auton kuljettajan kertomuksesta, vauriokuvista ja julkisesta tiedosta. Auton ja tien mitat ovat todellisia. Koneen mitat ja osa muista arvoista ovat arvioita (ks. alla).</p>
+</div>
+<div class="panel" id="phase">
+  <div id="clock">0,0 s</div>
+  <div id="phaseText"></div>
+  <div id="horn">Auton äänimerkki soi</div>
+  <div id="slow" hidden></div>
+</div>
+</div>
+<details class="panel" id="legend"><summary>Lähteet ja arviot</summary><div id="legendBody"></div></details>
+<div class="panel" id="controls">
+  <button id="play">Toista</button>
+  <input id="time" type="range" min="0" step="0.05" value="0" aria-label="Aika">
+  <span id="views"></span>
+</div>
+<script type="module">
+  import { setTime, setView, timeline as T, state, onTimeChange, views } from './scene.js';
+  import { P } from './params.js';
+  const q = new URLSearchParams(location.search);
+  if (q.has('still')) document.body.classList.add('still');
+  if (q.has('bare')) document.body.classList.add('bare');
+  if (q.has('embed')) document.body.classList.add('embed');
+  if (q.get('slow')) { const el = document.getElementById('slow'); el.hidden = false; el.textContent = `Hidastettu ${q.get('slow')}×`; }
+
+  const fmt = (t) => t.toFixed(1).replace('.', ',') + ' s';
+  const phases = [
+    [T.hold, 'Auto seisoo. Kone työskentelee tien reunassa, yläosa käännettynä ojaan päin.'],
+    [T.swingEnd, 'Koneen yläosa kääntyy tien suuntaiseksi, ohjaamo autosta poispäin.'],
+    [T.moveStart, 'Kone on valmiina liikkeelle.'],
+    [T.impact, 'Kone peruuttaa kohti autoa: yläosa kulkee takaperin ja alavaunu eteenpäin puskulevy edellä.'],
+    [Infinity, 'Puskulevy osuu auton etupuskurin oikeaan puoleen. Auto oli pysähtyneenä.'],
+  ];
+  const range = document.getElementById('time'); range.max = T.end;
+  onTimeChange((t) => {
+    document.getElementById('clock').textContent = fmt(t);
+    document.getElementById('phaseText').textContent = phases.find(([end]) => t < end)[1];
+    document.getElementById('horn').style.visibility = t >= T.hornStart && t <= T.impact ? 'visible' : 'hidden';
+    range.value = t;
+  });
+  range.addEventListener('input', () => { state.playing = false; setTime(+range.value); });
+  const play = document.getElementById('play');
+  play.addEventListener('click', () => { if (state.t >= T.end) setTime(0); state.playing = !state.playing; });
+
+  const names = { yleis: 'Yleiskuva', ylha: 'Ylhäältä', kuljettaja: 'Auton kuljettajan paikalta', osuma: 'Osumakohta', sivu: 'Sivulta' };
+  const vb = document.getElementById('views');
+  for (const k of Object.keys(views)) {
+    const b = document.createElement('button'); b.textContent = names[k]; b.dataset.view = k;
+    b.addEventListener('click', () => { setView(k); vb.querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', x === b)); });
+    vb.appendChild(b);
+  }
+
+  { const c = document.getElementById('controls'); new ResizeObserver(() => document.documentElement.style.setProperty('--ctrl-h', c.offsetHeight + 'px')).observe(c); }
+  document.getElementById('legend').open = !matchMedia('(max-width: 640px)').matches;
+  document.getElementById('legendBody').innerHTML =
+    `Koneen malli ei ole tiedossa. Rekonstruktiossa on tyypillinen noin 25 tonnin telakaivinkone, jossa on puskulevy. Väri oli todennäköisesti keltainen, ja puskulevy oli maalaamatonta terästä. ` +
+    `Peruutusnopeus ${P.machine.speedKmh.v} km/h ja yläosan kääntöaika ${P.machine.swingSec.v} s ovat arvioita. ` +
+    `Vastaantulevaa liikennettä oli jatkuvasti. Autojen tarkka määrä ja välit ovat havainnollistavia. Kone peruuttaa suoraan kohti autoa samalla linjalla ohjaamo autosta poispäin ja puskulevy edellä. Valokuvien mukaan vaurio on puskurin oikealla puolella. Kone on voinut olla hieman vinossa, tai puskuri voi ulottua siinä kohdassa pidemmälle. Kuvista ei voi päätellä, kumpi pitää paikkansa. Vauriot viittaavat hyvin pieneen nopeuteen. Osuman voimakkuus eli puskurin painuma ja auton heilahdus on arvio. Valaistus on havainnollistava: aurinko oli juuri laskenut ja taivas täysin pilvessä. Tien poikkileikkaus, yhdistetty pyörätie ja jalkakäytävä ja tievalaistus ovat tierekisteristä. Puurivit, tienvarsioja ja rakennukset ovat ilmakuvasta. Puiden ja valaisinpylväiden tarkat paikat sekä ojan syvyys ovat arvioita.`;
+
+  setTime(q.has('t') ? +q.get('t') : 0);
+  setView(q.get('view') || 'yleis');
+  window.__ready = true;
+</script>
+</body>
+</html>
