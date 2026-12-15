@@ -104,12 +104,14 @@ const UI = {
     saveRetry: 'Yritä uudelleen',
     start: 'Aloita',
     stepOf: 'Periaate {i}/{n}',
+    stepOfSr: 'Periaate {i}, yhteensä {n}', // the counter for screen readers ("1/9" reads badly)
     question: 'Kuinka usein tämä pitää paikkansa harjoituksissasi?',
     scale: ['Harvoin', 'Joskus', 'Usein', 'Lähes aina'],
     band: ['harvoin', 'joskus', 'usein', 'lähes aina'],
     na: 'Ei koske minua',
     waitHint: 'Vastaa kaikkiin, niin näet, mitä periaate sanoo.',
     revealTitle: 'Mitä periaate sanoo ja miksi',
+    revealed: 'Periaatteen selitys näkyy vastausten alla.', // announced when it opens (the text itself is not read out)
     source: 'Lähde:',
     readMore: 'Lue koko periaate',
     newTab: '(avautuu uuteen välilehteen)',
