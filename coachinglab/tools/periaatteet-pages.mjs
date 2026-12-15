@@ -45,6 +45,7 @@ const SITES = {
     // version: the questionnaire version the answers are validated against (sent in the body)
     submit: { endpoint: 'https://join.koivupiilo.fi/coachinglab-test/q/itsearviointi-testi', version: 5, privacy: 'https://join.koivupiilo.fi/coachinglab-test/privacy' },
     testTag: true, // the "testikysely" pill beside the save status
+    draft: true, // "Luonnos kollegoille kommentoitavaksi" in the hub lede and every footer
   },
   // Launchpad project pages: https://pages.koivupiilo.fi/coachinglab/ serves the bundle's root. Strict
   // CSP: default-src 'none'; script, style, img and font from 'self'; connect only to `connect`.
@@ -58,6 +59,7 @@ const SITES = {
     analytics: null, // off until there is an Umami website id for it
     submit: { endpoint: 'https://join.koivupiilo.fi/coachinglab/q/itsearviointi-2026-27', version: 2, privacy: 'https://join.koivupiilo.fi/coachinglab/privacy' },
     testTag: false,
+    draft: false,
     connect: 'https://join.koivupiilo.fi/coachinglab/q/',
   },
 };
@@ -77,7 +79,8 @@ const TEXT_FIELDS = ['text', 'lead', 'title', 'subtitle', 'motto', 'heading', 'n
 // Our UI copy (Finnish; checked with the suomen-kieli skill and tools/fi-lint.mjs).
 const UI = {
   hubTitle: 'Lentopalloliiton periaatteet',
-  hubLede: 'Luonnos kollegoille kommentoitavaksi: Lentopalloliiton kolme periaatedokumenttia ja niiden pohjalta tehty itsearviointi.',
+  draft: 'Luonnos kollegoille kommentoitavaksi', // only where SITE.draft: before the hub lede and the footer
+  hubLede: 'Lentopalloliiton kolme periaatedokumenttia ja niiden pohjalta tehty itsearviointi.',
   hubMeta: {
     pelaaminen: 'Yhdeksän pelin osa-aluetta: konsepti, tärkein asia ja näin harjoitellaan',
     harjoittelu: 'Neljä periaatetta: miksi ja miten ne näkyvät harjoittelussa',
@@ -90,7 +93,7 @@ const UI = {
   contents: 'Sisältö',
   seeAlso: 'Katso myös',
   sources: 'Lähteet',
-  footer: 'Luonnos kollegoille kommentoitavaksi. Periaatteet: Suomen Lentopalloliitto.',
+  footer: 'Periaatteet: Suomen Lentopalloliitto.',
   sa: {
     title: 'Itsearviointi',
     lede: 'Arvioi, kuinka usein nämä asiat näkyvät omissa harjoituksissasi. Jokaisen periaatteen jälkeen näet, mitä periaate sanoo ja miksi.',
@@ -371,7 +374,7 @@ ${SITE.analytics ? `<script defer data-cfasync="false" src="${SITE.analytics.src
 <main>
 ${body}
 </main>
-<footer><p>${esc(UI.footer)}</p></footer>
+<footer><p>${esc(SITE.draft ? `${UI.draft}. ${UI.footer}` : UI.footer)}</p></footer>
 </body>
 </html>
 `;
@@ -395,7 +398,7 @@ build('index.html', () => page({
   title: UI.hubTitle,
   cls: 'hub',
   body: `${SITE.labHome ? `  <a class="crumb" href="${SITE.labHome}">‹ Coaching Lab</a>\n` : ''}  <h1>${esc(UI.hubTitle)}</h1>
-  <p class="lede">${esc(UI.hubLede)}</p>
+  <p class="lede">${esc(SITE.draft ? `${UI.draft}: ${UI.hubLede}` : UI.hubLede)}</p>
 ${hubCards()}`,
 }));
 
@@ -556,6 +559,7 @@ function checkBundle(files) {
     if (!LIMITS.types.includes(f.split('.').pop().toLowerCase()) || !f.includes('.')) bad.push(`${f}: tiedostotyyppi ei ole sallittu`);
     if (f.split('/').some((seg) => !/^[A-Za-z0-9]/.test(seg))) bad.push(`${f}: polun osa ei ala kirjaimella tai numerolla`);
     const text = typeof files[f] === 'string' ? files[f] : '';
+    if (!SITE.draft && text.includes(UI.draft)) bad.push(`${f}: sisältää luonnosmerkinnän`);
     if (f.endsWith('.html')) {
       if (/<script\b(?![^>]*\ssrc=)[^>]*>/i.test(text)) bad.push(`${f}: tekstin sisäinen <script>`);
       if (/<style\b/i.test(text)) bad.push(`${f}: <style>-elementti`);
