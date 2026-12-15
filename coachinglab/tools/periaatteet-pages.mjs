@@ -119,7 +119,7 @@ const UI = {
     bgNext: 'Jatka',
     bgStep: 'Lopuksi',
     bgTitle: 'Taustatiedot',
-    bgLede: 'Vastaaminen on vapaaehtoista. Voit myös jättää kysymykset väliin ja siirtyä suoraan profiiliin.',
+    bgLede: 'Toivomme, että vastaat kysymyksiin. Taustatietojen avulla kehitämme lajia ja valmennusmateriaaleja. Vastaaminen on vapaaehtoista.',
     bgMulti: 'Valitse kaikki sopivat.',
     bgSingle: 'Valitse yksi.',
     bgClear: 'Poista valinta',

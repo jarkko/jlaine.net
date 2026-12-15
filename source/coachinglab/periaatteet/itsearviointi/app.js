@@ -75,7 +75,7 @@ const parse = (hash) => {
 // Our own history entries carry a marker (no answers in it), so a fragment that comes from outside (a
 // pasted link in an open tab) can be told from one of our older entries.
 const OURS = { sa: 1 };
-const entry = () => (save.sentKey ? { ...OURS, sent: save.sentKey } : OURS);
+const entry = () => (save.sent ? { ...OURS, sent: true } : OURS);
 const sync = (push = false) => history[push ? 'pushState' : 'replaceState'](entry(), '', `${location.pathname}${fragment(step)}`);
 
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -180,12 +180,14 @@ function bgSummary() {
     <p class="bg-edit"><button type="button" class="btn btn-quiet" data-act="bg">${esc(rows ? UI.bgEdit : UI.bgAdd)}</button></p>`;
 }
 
-// Saving (a test questionnaire): finishing saves. The answers go to SUBMIT.endpoint when the coach
-// opens the profile after answering in this page (the finish button, or the profile again after an
-// edit); a profile opened from a link or a reload saves nothing new. The same answers are never sent
-// twice: the last payload sent is kept in memory and in our history entries (history.state survives a
-// reload), never in storage. Saving never holds up the profile; its status is one line at the top.
-let save = { state: 'idle', sentKey: history.state?.sent ?? null }; // idle | saving | error
+// Saving: finishing saves. The answers go to SUBMIT.endpoint when the coach opens the profile after
+// answering in this page; a profile opened from a link or a reload sends nothing. One response is sent
+// once: after a successful send, later edits update the profile but are not sent (every post is a new
+// response, and one coach must count once). The sent flag lives in memory and in our history entries
+// (history.state survives a reload, back and forward), never in storage. A failed send can be retried;
+// "Aloita alusta" starts a new response, which is sent once again. Saving never holds up the profile;
+// its status is one line at the top.
+let save = { state: 'idle', sent: !!history.state?.sent }; // idle | saving | error
 let armed = false; // the coach has answered or finished in this page
 const payload = () => {
   const out = {};
@@ -197,7 +199,7 @@ const payload = () => {
   }
   return out;
 };
-const saveState = () => (save.state !== 'idle' ? save.state : save.sentKey && save.sentKey === JSON.stringify(payload()) ? 'saved' : '');
+const saveState = () => (save.state !== 'idle' ? save.state : save.sent ? 'saved' : '');
 const saveText = (st) => (st === 'saving' ? UI.saving : st === 'saved' ? UI.saved : st === 'error' ? UI.saveError : '');
 function saveLine() {
   if (!SUBMIT) return '';
@@ -228,8 +230,7 @@ function refreshSave() {
 async function submit() {
   if (!SUBMIT || save.state === 'saving') return;
   const body = payload();
-  const key = JSON.stringify(body);
-  if (save.sentKey === key || !Object.keys(body).length) return;
+  if (save.sent || !Object.keys(body).length) return;
   save = { ...save, state: 'saving' };
   refreshSave();
   const abort = new AbortController();
@@ -240,7 +241,7 @@ async function submit() {
     ok = res.ok && (await res.json().catch(() => null))?.status === 'received';
   } catch { ok = false; }
   clearTimeout(timer);
-  save = ok ? { state: 'idle', sentKey: key } : { ...save, state: 'error', failed: true };
+  save = ok ? { state: 'idle', sent: true } : { ...save, state: 'error', failed: true };
   if (ok) sync(); // the current entry remembers what was sent, for a reload
   refreshSave();
 }
@@ -396,14 +397,16 @@ app.addEventListener('click', (e) => {
     q.querySelector('input').focus(); // the button is gone; keep focus in the question
     sync();
   } else if (act === 'restart') {
-    undo = { answers, bg };
+    undo = { answers, bg, save, armed };
     answers = new Map();
     bg = new Map();
+    save = { state: 'idle', sent: false }; // a new response
+    armed = false;
     step = -1;
     history.pushState(entry(), '', location.pathname);
     render({ notice: `<div class="notice" role="status"><p>${esc(UI.cleared)}</p><button type="button" class="btn btn-quiet" data-act="undo">${esc(UI.undo)}</button></div>` });
   } else if (act === 'undo' && undo) {
-    ({ answers, bg } = undo);
+    ({ answers, bg, save, armed } = undo);
     undo = null;
     go(PROFILE);
   }
@@ -415,7 +418,11 @@ app.addEventListener('click', (e) => {
 // brings its own answers.
 window.addEventListener('popstate', () => {
   const p = parse(location.hash);
-  if (!has() || (history.state?.sa !== 1 && (p.answers.size || p.bg.size))) ({ answers, bg } = p);
+  if (!has() || (history.state?.sa !== 1 && (p.answers.size || p.bg.size))) {
+    ({ answers, bg } = p);
+    // the answers come from the entry, so does whether they were sent (an entry from outside: not ours)
+    if (save.state !== 'saving') save = { state: 'idle', sent: history.state?.sa === 1 && !!history.state.sent };
+  }
   step = has() ? p.view : -1; // with nothing answered there is only the intro
   sync();
   render();

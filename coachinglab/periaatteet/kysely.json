@@ -180,30 +180,34 @@
       "label": "Alue",
       "options": [
         {
-          "key": "pohjois",
-          "label": "Pohjois-Suomi"
-        },
-        {
-          "key": "lansi",
-          "label": "Länsi-Suomi"
-        },
-        {
-          "key": "lounais",
-          "label": "Lounais-Suomi"
-        },
-        {
           "key": "etela",
           "label": "Etelä-Suomi"
         },
         {
           "key": "ita",
           "label": "Itä-Suomi"
+        },
+        {
+          "key": "lounais",
+          "label": "Lounais-Suomi"
+        },
+        {
+          "key": "lansi",
+          "label": "Länsi-Suomi"
+        },
+        {
+          "key": "pohjois",
+          "label": "Pohjois-Suomi"
         }
       ],
       "sources": [
         {
           "url": "https://www.lentopallo.fi/alueet/",
           "note": "Lentopalloliiton viisi aluetta."
+        },
+        {
+          "by": "Jarkko",
+          "note": "Alueet ovat aakkosjärjestyksessä (Jarkon pyyntö 2026-12-15)."
         }
       ]
     },
@@ -233,16 +237,16 @@
           "label": "Huippulentopallon valmentajatutkinto (HLVT, ent. 3-taso)"
         },
         {
-          "key": "lbv",
-          "label": "Lasten beach volley valmennus (LBV)"
-        },
-        {
           "key": "vat",
           "label": "Valmentajan ammattitutkinto (VAT)"
         },
         {
           "key": "veat",
           "label": "Valmentajan erikoisammattitutkinto (VEAT)"
+        },
+        {
+          "key": "lbv",
+          "label": "Lasten beach volley valmennus (LBV)"
         }
       ],
       "sources": [
@@ -253,6 +257,10 @@
         {
           "url": "https://www.lentopallo.fi/uutiset/lentopallon-valmentajakoulutus-kohdennetumman-ja-pitkajanteisemman-osaamisen-kehittymisen-tukena/",
           "note": "Valmentajakoulutuksen uudistus 23.3.2026; HLVT:stä jatketaan palloilulajien VAT- ja VEAT-koulutukseen."
+        },
+        {
+          "url": "https://www.lentopallo.fi/koulutukset/",
+          "note": "Järjestys seuraa liiton valmentajakoulutuspolkua: LTTV, LLV, JLVT, LVT ja HLVT, josta jatketaan VAT- ja VEAT-koulutukseen. LBV ei ole polulla, joten se on viimeisenä (2026-12-15)."
         }
       ]
     },
@@ -262,16 +270,16 @@
       "label": "Olen osallistunut seuraaviin tällä kaudella",
       "options": [
         {
-          "key": "tehotreeni",
-          "label": "Tehotreeni"
-        },
-        {
           "key": "valmentajainfo",
           "label": "Aluevalmennuksen avoin infotilaisuus seurojen valmentajille, pelaajille ja vanhemmille"
         },
         {
           "key": "aluevalmennus_kickoff",
           "label": "Aluevalmentajien vuosittainen aloitustilaisuus"
+        },
+        {
+          "key": "tehotreeni",
+          "label": "Tehotreeni"
         }
       ],
       "sources": [
@@ -290,6 +298,10 @@
         {
           "by": "Jarkko",
           "note": "Kysymys mittaa, missä valmentaja on kuullut periaatteista, joten vapaata Muu-vaihtoehtoa ei ole (2026-12-14)."
+        },
+        {
+          "by": "Jarkko",
+          "note": "Tilaisuuksilla ei ole luontevaa järjestystä, joten ne ovat aakkosjärjestyksessä kuten alueetkin (Jarkon pyyntö tarkistaa järjestykset 2026-12-15)."
         }
       ]
     },
