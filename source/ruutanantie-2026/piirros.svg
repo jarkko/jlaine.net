@@ -4,7 +4,7 @@
 <text x="40" y="74" font-size="16" fill="#444">Arvioitu paikka 61.482552, 24.055302 (tarkkaa kohtaa ei varmistettu). Kaavakuva, ei mittakaavassa. Tie mahdollisesti hiukan märkä, ei liukas.</text>
 <!-- frame 1 -->
 <g transform="translate(0,110)">
-<text x="40" y="20" font-size="20" font-weight="bold">1. Ennen törmäystä</text><text x="1160" y="20" font-size="15" fill="#333" text-anchor="end" dx="-1000"></text><text x="1160" y="20" font-size="15" fill="#333" text-anchor="end">Kangasalan keskusta ←   tie   → Ruutana</text>
+<text x="40" y="20" font-size="20" font-weight="bold">1. Ennen törmäystä</text><text x="1160" y="20" font-size="15" fill="#333" text-anchor="end" dx="-1000"></text><text x="1160" y="20" font-size="15" fill="#333" text-anchor="end">Kangasalan keskusta ← Ruutanantie → Ruutana</text>
 <rect x="40" y="40" width="1120" height="220" fill="#d9d9d9"/>
 <line x1="40" y1="150" x2="1160" y2="150" stroke="#fff" stroke-width="4" stroke-dasharray="30 20"/>
 <rect x="40" y="260" width="1120" height="26" fill="#cfe3c4"/>
@@ -27,7 +27,7 @@
 </g>
 <!-- frame 2 -->
 <g transform="translate(0,505)">
-<text x="40" y="20" font-size="20" font-weight="bold">2. Törmäys</text><text x="1160" y="20" font-size="15" fill="#333" text-anchor="end" dx="-1000"></text><text x="1160" y="20" font-size="15" fill="#333" text-anchor="end">Kangasalan keskusta ←   tie   → Ruutana</text>
+<text x="40" y="20" font-size="20" font-weight="bold">2. Törmäys</text><text x="1160" y="20" font-size="15" fill="#333" text-anchor="end" dx="-1000"></text><text x="1160" y="20" font-size="15" fill="#333" text-anchor="end">Kangasalan keskusta ← Ruutanantie → Ruutana</text>
 <rect x="40" y="40" width="1120" height="220" fill="#d9d9d9"/>
 <line x1="40" y1="150" x2="1160" y2="150" stroke="#fff" stroke-width="4" stroke-dasharray="30 20"/>
 <rect x="40" y="260" width="1120" height="26" fill="#cfe3c4"/>
