@@ -43,7 +43,7 @@ const SITES = {
     analytics: { src: 'https://umami.monitoring.koivupiilo.fi/script.js', websiteId: '93d749fa-bc76-4365-8093-b1f7c01fbfe9', domains: 'jlaine.net' }, // null drops the tag
     // the self-assessment's saving (a test questionnaire); null: nothing is ever sent
     // version: the questionnaire version the answers are validated against (sent in the body)
-    submit: { endpoint: 'https://join.koivupiilo.fi/coachinglab-test/q/itsearviointi-testi', version: 4, privacy: 'https://join.koivupiilo.fi/coachinglab-test/privacy' },
+    submit: { endpoint: 'https://join.koivupiilo.fi/coachinglab-test/q/itsearviointi-testi', version: 5, privacy: 'https://join.koivupiilo.fi/coachinglab-test/privacy' },
     testTag: true, // the "testikysely" pill beside the save status
   },
   // Launchpad project pages: https://pages.koivupiilo.fi/coachinglab/ serves the bundle's root. Strict
@@ -56,8 +56,7 @@ const SITES = {
     labHome: null, // nothing points back to jlaine.net
     labAssets: null, // the font and base stylesheet are copied into the bundle's assets/
     analytics: null, // off until there is an Umami website id for it
-    // TODO version: 1 is a placeholder; set it to the live questionnaire's version when it is published
-    submit: { endpoint: 'https://join.koivupiilo.fi/coachinglab/q/itsearviointi-2026-27', version: 1, privacy: 'https://join.koivupiilo.fi/coachinglab/privacy' },
+    submit: { endpoint: 'https://join.koivupiilo.fi/coachinglab/q/itsearviointi-2026-27', version: 2, privacy: 'https://join.koivupiilo.fi/coachinglab/privacy' },
     testTag: false,
     connect: 'https://join.koivupiilo.fi/coachinglab/q/',
   },
@@ -611,7 +610,7 @@ ${hubCards()}` });
   errors.push(...checkBundle(files));
   fail();
   const total = Object.values(files).reduce((n, x) => n + Buffer.byteLength(x), 0);
-  const summary = `${Object.keys(files).length} tiedostoa, ${MiB(total)}. Kyselyn versio: ${SITE.submit?.version}${TARGET === 'launchpad' && SITE.submit?.version === 1 ? ' (paikanpitäjä)' : ''}.`;
+  const summary = `${Object.keys(files).length} tiedostoa, ${MiB(total)}. Kyselyn versio: ${SITE.submit?.version}.`;
   if (process.argv.includes('--check')) { console.error(`launchpad ok. ${summary}`); process.exit(0); }
   if (OUT.startsWith(join(HERE, '../../source'))) { console.error(`${OUT}: paketti ei kuulu source/-kansioon`); process.exit(1); }
   // the out folder is ours to replace: refuse one that holds something else
