@@ -76,8 +76,8 @@ const TEXT_FIELDS = ['text', 'lead', 'title', 'subtitle', 'motto', 'heading', 'n
 
 // Our UI copy (Finnish; checked with the suomen-kieli skill and tools/fi-lint.mjs).
 const UI = {
-  hubTitle: 'Lentopalloliiton periaatteet',
-  hubLede: 'Luonnos kollegoille kommentoitavaksi: Lentopalloliiton kolme periaatedokumenttia ja niiden pohjalta tehty itsearviointi.',
+  hubTitle: 'Suomalaisen lentopallon periaatteet',
+  hubLede: 'Luonnos kollegoille kommentoitavaksi: suomalaisen lentopallon kolme periaatedokumenttia ja niiden pohjalta tehty itsearviointi.',
   hubMeta: {
     pelaaminen: 'Yhdeksän pelin osa-aluetta: konsepti, tärkein asia ja näin harjoitellaan',
     harjoittelu: 'Neljä periaatetta: miksi ja miten ne näkyvät harjoittelussa',
