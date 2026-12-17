@@ -32,10 +32,10 @@ Marraskuussa 2026 julkaistu meta-analyysi, jossa oli mukana yli 9 000 osallistuj
 
 Vammoja ehkäisevät lämmittelyt näyttävät aivan toisenlaisilta. Niissä harjoitellaan tasapainoa, alastuloja, suunnanmuutoksia ja hyppyjä sekä tehdään voimaharjoitteita.
 
-- Suomalaisessa tutkimuksessa 28 naisten salibandyn huippujoukkueessa neuromuskulaarinen lämmittely vähensi kontaktittomia alaraajavammoja 66 %.[^pasanen]
-- Lentopallossa hollantilainen VolleyVeilig-ohjelma pienensi nuorten vammataakkaa 61 %, vaikka vain 44 % joukkueista noudatti ohjelmaa täysin.[^verhagen]
+- Suomalaisessa tutkimuksessa 28 naisten salibandyn huippujoukkueessa hermo-lihasjärjestelmää aktivoiva lämmittely vähensi kontaktittomia alaraajavammoja 66 %.[^pasanen]
+- Lentopallossa hollantilainen VolleyVeilig-ohjelma vähensi nuorten vammojen takia menetettyjä pelipäiviä 61 %, vaikka vain 44 % joukkueista noudatti ohjelmaa täysin.[^verhagen]
 - Norjan lentopallon kahdella ylimmällä sarjatasolla nilkan nyrjähdykset lähes puolittuivat (0,9 → 0,5 nyrjähdystä tuhatta harjoitus- ja pelituntia kohden), kun pelaajat harjoittelivat alastulotekniikkaa ja tekivät tasapainolautaharjoitteita.[^bahr]
-- UKK-instituutin ja PARIPRE-hankkeen vuoden 2023 suositus lasten ja nuorten liikuntavammojen ehkäisyyn neuvoo tekemään neuromuskulaarisen lämmittelyn 2–3 kertaa viikossa, 15–20 minuuttia kerrallaan, jo 7-vuotiaista alkaen. Venyttelyä suosituksessa ei mainita.[^ukk]
+- UKK-instituutin ja PARIPRE-hankkeen vuoden 2023 suositus lasten ja nuorten liikuntavammojen ehkäisyyn neuvoo tekemään hermo-lihasjärjestelmää aktivoivan lämmittelyn 2–3 kertaa viikossa, 15–20 minuuttia kerrallaan, jo 7-vuotiaista alkaen. Venyttelyä suosituksessa ei mainita.[^ukk]
 
 Tässä palataan ensimmäiseen kohtaan. Periaatteiden mukaan harjoittelu alkaa jo ennen salivuoroa, ja urheilullisuutta kehitetään myös salin ulkopuolella.[^slp] Kun lämmittely on tehty ennen vuoroa, salissa voi toteuttaa periaatteen toisenkin kohdan: pallo liikkeelle heti, odottelu minimiin.
 
