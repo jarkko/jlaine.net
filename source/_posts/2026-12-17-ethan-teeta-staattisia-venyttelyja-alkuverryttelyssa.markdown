@@ -24,7 +24,7 @@ Liikkuvuuskaan ei ole peruste. Muu lämmittely lisää liikelaajuutta hetkellise
 
 ## Venyttely ei ehkäise loukkaantumisia
 
-Lauersenin ja kumppaneiden meta-analyysi vuodelta 2014 vertasi eri tapoja ehkäistä urheiluvammoja.[^lauersen] Venyttelyllä ei ollut vaikutusta (riskisuhde 0,96). Voimaharjoittelu laski vammariskin alle kolmannekseen (0,32).
+Lauersenin ja kumppaneiden meta-analyysi vuodelta 2014 vertasi eri tapoja ehkäistä urheiluvammoja.[^lauersen] Venyttelyllä ei ollut vaikutusta (riskisuhde 0,96). Voimaharjoittelu sen sijaan laski vammariskin alle kolmannekseen (0,32).
 
 Marraskuussa 2026 julkaistu meta-analyysi, jossa oli mukana yli 9 000 osallistujaa, päätyi samaan: venyttely ei vähentänyt vammoja, ei edes lihasvammoja.[^afonso26] Vuoden 2025 asiantuntijakonsensuksessa 85 % asiantuntijoista oli sitä mieltä, ettei venyttelyä pidä suositella vammojen ehkäisyyn.[^delphi]
 
