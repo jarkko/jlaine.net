@@ -14,7 +14,7 @@ Edelleen saleissa kierrellessäni näen runsaasti staattisia venyttelysessioita 
 
 ## Venyttely ei paranna suoritusta
 
-Aihetta on tutkittu paljon: jo vuoden 2012 katsaus kokosi yhteen yli sata tutkimusta.[^kay] Katsausten suunta on sama: venyttelyn jälkeen voima ja räjähtävyys ovat heikompia. Venytyksen kesto ratkaisee vain sen, kuinka paljon.
+Aihetta on tutkittu paljon: jo Kayn ja Blazevichin vuonna 2012 julkaisema katsaus kokosi yhteen yli sata tutkimusta.[^kay] Katsausten suunta on sama: venyttelyn jälkeen voima ja räjähtävyys ovat heikompia. Venytyksen kesto ratkaisee vain sen, kuinka paljon.
 
 Vähintään minuutin venytykset lihasta kohden heikentävät voimaa ja räjähtävyyttä 4–7,5 %. Lyhyemmätkin venytykset heikentävät niitä 1–2 %.[^chaabene] Dynaaminen lämmittely venyttelyn perään pienentää haitan niin, ettei selvää eroa enää näy, mutta parannusta ei saada silloinkaan.[^behm] Vaikka tuloksia lukisi minkäväriset lasit päässä, paras mahdollinen lopputulos on se, ettei venyttelystä ole haittaa. Aikaa se silti vie.
 
