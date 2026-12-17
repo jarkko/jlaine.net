@@ -1,1 +1,20 @@
 // This file is imported last — add site-specific overrides here.
+
+// Footnotes get the same dotted divider as section headings.
+article .footnotes {
+  margin-top: 2.5em;
+  padding-top: 1.5em;
+  background: $img-border top left repeat-x;
+}
+
+// Coaching posts link back to Coaching Lab above the title.
+article header p.kicker {
+  text-align: center;
+  text-transform: uppercase;
+  font-family: $sans;
+  letter-spacing: .08em;
+  font-size: .8em;
+  margin: 0 0 .6em;
+  a { color: $text-color-light; text-decoration: none; }
+  a:hover, a:focus-visible { color: $link-color-hover; text-decoration: underline; }
+}
