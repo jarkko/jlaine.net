@@ -49,7 +49,7 @@ Kohdennettu liikkuvuustyö on eri asia. Esimerkiksi norjalainen OSTRC-olkapääo
 
 Jos siis näet joukkueen istumassa piirissä venyttelemässä ennen treeniä, tiedät, että ne minuutit olisi voinut käyttää paremminkin.
 
-[^slp]: Suomen Lentopalloliitto (2026). *Suomalaisen lentopallon harjoittelun periaatteet.* Periaate 1: ”Saliaika on lentopalloa varten”.
+[^slp]: Suomen Lentopalloliitto (2026). *Suomalaisen lentopallon harjoittelun periaatteet.* Periaate 1: ”Saliaika on lentopalloa varten”. Luonnos: <https://jlaine.net/coachinglab/periaatteet/harjoittelu/#p1>
 [^kay]: Kay, A. D., & Blazevich, A. J. (2012). Effect of acute static stretch on maximal muscle performance: a systematic review. *Medicine & Science in Sports & Exercise, 44*(1), 154–164. <https://doi.org/10.1249/MSS.0b013e318225cb27>
 [^chaabene]: Chaabene, H., Behm, D. G., Negra, Y., & Granacher, U. (2019). Acute effects of static stretching on muscle strength and power: an attempt to clarify previous caveats. *Frontiers in Physiology, 10*, 1468. <https://doi.org/10.3389/fphys.2019.01468>
 [^behm]: Behm, D. G., Blazevich, A. J., Kay, A. D., & McHugh, M. (2016). Acute effects of muscle stretching on physical performance, range of motion, and injury incidence in healthy active individuals: a systematic review. *Applied Physiology, Nutrition, and Metabolism, 41*(1), 1–11. <https://doi.org/10.1139/apnm-2015-0235>
