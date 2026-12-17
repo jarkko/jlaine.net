@@ -47,6 +47,50 @@
       
   <header>
     
+      <h1 class="entry-title"><a href="/2005/05/06/upgrading-mysql-on-os-x-for-rails/">Upgrading MySQL on OS X for Rails</a></h1>
+    
+    
+      <p class="meta">
+        
+
+  <time datetime="2005-05-06T00:00:00+00:00" pubdate>May 6, 2005</time>
+
+
+        
+
+  
+  
+  
+  <span class="meta-sep" aria-hidden="true"> &middot; </span><span class="reading-time">276 words &middot; 2 min read</span>
+
+
+      </p>
+    
+  </header>
+
+
+  <div class="entry-content"><p>So I stumbled upon a problem with my Rails app. Or with MySQL, to be precise. I needed to use date() functions in a query to compare timestamps. I know, I could’ve done it some other way but I like to keep things simple. The only problem was that my laptop was running MySQL 4.0 which (imagine that!) didn’t support date().</p>
+
+<p>I hesitated a bit if I wanted to go through the update process just for this but because I from now treat problems, not symptoms, I decided to dive straight into it.</p>
+
+<p>I installed the latest MySQL with DarwinPorts and moved my old databases to the new folder (this wasn’t what I initially tried to do but it was how I got things working in the end. Besides, fighting with MySQL isn’t, despite the headline, the meat of this story). Then I changed the StartupItem in /Library to point to the new mysql.server script and the server was up.</p>
+
+<p>The problems started (oh well, continued) when I tried to use my Rails app. I got the same errors as when I tried to use the old mysql client with the new server. I finally figured out that the reason for this was that the MySQL/Ruby bindings were compiled for the old server. I banged my head against a wall for a while before I found out from Jason’s <a href="http://manuals.textdrive.com/read/chapter/3#page7">OS X tutorials</a> that gem install needs two extra dashes before giving the configure options to it. Finally I got it all working so here’s the command you need to get MySQL/Ruby bindings for a DarwinPorts-installed MySQL server:\</p>
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>
+sudo gem install mysql -- \
+--with-mysql-include=/opt/local/include/mysql/ \
+--with-mysql-lib=/opt/local/lib/mysql/
+</code></pre></div></div>
+</div>
+  
+
+
+    </article>
+  
+    <article>
+      
+  <header>
+    
       <h1 class="entry-title"><a href="/2005/04/19/rails-0-12/">Rails 0.12</a></h1>
     
     
@@ -421,51 +465,6 @@ end
 <p>What surprises me most, tho, is that still - in 2005 - the most common reason for avoiding a Mac seems to be the price. Well, let me tell you something. Powerbooks start at €1500 here in Finland, probably the most expensive corner of Europe. Believe me, you <strong>will</strong> have a hard time finding a comparative PC laptop at that price, let alone half of it.</p>
 
 <p>And to Simen Brekken, who’s starting to love his 12” PowerBook but thinks it’s too slow: it doesn’t need a new CPU. It needs more RAM. Running Photoshop, Indesign and Illustrator simultaneously is nothing spectacular for G4, as long as it has 1GB or more RAM.</p>
-</div>
-  
-
-
-    </article>
-  
-    <article>
-      
-  <header>
-    
-      <h1 class="entry-title"><a href="/2005/03/29/a-touch-of-mark-ii/">A Touch of Mark II</a></h1>
-    
-    
-      <p class="meta">
-        
-
-  <time datetime="2005-03-29T00:00:00+00:00" pubdate>March 29, 2005</time>
-
-
-        
-
-  
-  
-  
-  <span class="meta-sep" aria-hidden="true"> &middot; </span><span class="reading-time">246 words &middot; 2 min read</span>
-
-
-      </p>
-    
-  </header>
-
-
-  <div class="entry-content"><p><strong>A word of caution</strong>: this entry has no other meaning than to show off.</p>
-
-<p><a href="http://www.flickr.com/photos/jarkko/7796967/"><img src="http://photos7.flickr.com/7796967_4104f2d6cb_m.jpg" alt="My hand and a Canon" title="My hand and a Canon" /></a></p>
-
-<p>Yes, that is my hand holding a brand new <a href="http://www.canon-europe.com/For_Home/Product_Finder/Cameras/Digital_SLR/EOS_1Ds_markII/index.asp?ComponentID=230304&amp;SourcePageID=164046">Canon EOS-1Ds Mark II</a>. The bad news: it’s not mine (with the voice of <a href="http://www.imdb.com/title/tt0118655/quotes">Austin Powers</a>). We were visiting Maria’s parents after a while and I finally got a chance to play a bit around with my father-in-law-candidate’s new baby.</p>
-
-<p>So how does it feel? Like a brick. I’m telling ya baby, that’s a helluva pack of hardware. I never touched an EOS-1, but this is certainly heavier than an EOS-3. Of course it has the vertical hand grip built-in, but dragging an EOS-1Ds with e.g. the <a href="http://www.canon-europe.com/For_Home/Product_Finder/Cameras/EF_Lenses/Image_Stabilization_Lenses/EF_70200mm_f28LIS_USM/">70-200mm/2.8 lense</a> for a day sure beats a gym session.</p>
-
-<p><a href="http://www.flickr.com/photos/jarkko/7796937/in/set-194680/"><img src="http://photos7.flickr.com/7796937_775235dd60_m.jpg" alt="A flower" title="A flower" /></a></p>
-
-<p>I took a few quick photos with the camera (and another few of it) and posted them to a <a href="http://www.flickr.com/photos/jarkko/sets/194680/">Flickr set</a>. Nothing spectacular, I seem to a be a bit rusty after shooting too much with the wide focal area of a digital point’n’shoot. In 1Ds with default settings (especially with the <a href="http://www.canon-europe.com/For_Home/Product_Finder/Cameras/EF_Lenses/Macro_Lenses/EF_100mm_f28_Macro_USM/">100mm macro lense</a>) the area is so razor sharp and narrow that I seem to have missed the target in all but a few of the photos.</p>
-
-<p>My <a href="http://www.flickr.com/photos/jarkko/sets/194680/">set</a> was exported as medium jpeg’s (that’s 6MP, folks!) and even then the quality of the photos was astonishing. Can’t wait to get a hold of the 16MP RAW files after a real shooting session, which I sure hope I can get arranged later this spring.</p>
 </div>
   
 

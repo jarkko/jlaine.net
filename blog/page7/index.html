@@ -47,6 +47,45 @@
       
   <header>
     
+      <h1 class="entry-title"><a href="/2007/03/27/sad/">Sad</a></h1>
+    
+    
+      <p class="meta">
+        
+
+  <time datetime="2007-03-27T00:00:00+00:00" pubdate>March 27, 2007</time>
+
+
+        
+
+  
+  
+  
+  <span class="meta-sep" aria-hidden="true"> &middot; </span><span class="reading-time">160 words &middot; 1 min read</span>
+
+
+      </p>
+    
+  </header>
+
+
+  <div class="entry-content"><p>There are few authors whose writings literally change your life. For me, <a href="http://headrush.typepad.com/creating_passionate_users/">Kathy Sierra</a> has been one of them. She’s been the leading teacher in how we can cross the chasm between software and emotions, vendors and clients, hackers and users, male and female hackers, the list goes on. I’ve seen Kathy talk in person and it’s hard to imagine a nicer personality.</p>
+
+<p>It was thus with great shock and sadness when I read about the <a href="http://headrush.typepad.com/creating_passionate_users/2007/03/as_i_type_this_.html">death threats that Kathy has been getting</a>. It made me sick. It made me cry.</p>
+
+<p>The <a href="http://radar.oreilly.com/archives/2007/03/support_for_kathy_sierra.html">comments made about growing a thick skin and getting used to this</a> turned my stomach even worse. This is not about trolling, this is about threatening to kill and sexually harass someone. There is just no excuse in the world for that.</p>
+
+<p>I hope we can now show the power of the community to fight the abusers and show there’s no place for such behaviour in the blogosphere.</p>
+</div>
+  
+
+
+    </article>
+  
+    <article>
+      
+  <header>
+    
       <h1 class="entry-title"><a href="/2007/03/22/making-cached_model-and-observers-like-each-other-in-rails-1-2/">Making Cached_model and Observers Like Each Other in Rails 1.2</a></h1>
     
     
@@ -554,62 +593,6 @@ ZenTest (3.4.2)
 <p>If you haven’t yet visited the site, check it out. I personally feel it has a huge potential to be the place where people go before purchasing stuff to see how the seller or producer treats its customers, employees, environment and the community. Our goal is also to get companies to participate in the discussion, in a true <a href="http://www.cluetrain.com">cluetrain fashion</a>. And the more people participate, the more useful the site is for everyone. And the sooner to sign up, the bigger chance you have to grab a really cool username ;-)</p>
 
 <p>When the situation cools down a bit, I will start a series of articles about the technology and other background details behind the site. So stay tuned!</p>
-</div>
-  
-
-
-    </article>
-  
-    <article>
-      
-  <header>
-    
-      <h1 class="entry-title"><a href="/2007/01/23/hidden-css-stuff-the-outline-property/">Hidden CSS Stuff: The Outline Property</a></h1>
-    
-    
-      <p class="meta">
-        
-
-  <time datetime="2007-01-23T00:00:00+00:00" pubdate>January 23, 2007</time>
-
-
-        
-
-  
-  
-  
-  <span class="meta-sep" aria-hidden="true"> &middot; </span><span class="reading-time">325 words &middot; 2 min read</span>
-
-
-      </p>
-    
-  </header>
-
-
-  <div class="entry-content"><p>Anyone worth calling herself a web developer has probably used some kind of an image replacement technique during her career. You know, replacing a page header text with an image, still keeping the HTML structure semantic and accessible.</p>
-
-<p>One of the most common image replacement technique is called the <a href="http://www.mezzoblue.com/tests/revised-image-replacement/#phark2">Revised Phark technique</a>, named after <a href="http://phark.typepad.com/">Mike «Phark\» Rundle</a>. The idea of the technique is that using the text-indent CSS property the heading text is placed so far away from the visible area that it is never shown:</p>
-
-<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>#replace {
-  text-indent: -5000px;
-  background: url(/background.png) 0 0 no-repeat;
-}
-</code></pre></div></div>
-
-<p>The good thing about this technique is that it doesn’t require any extraneous elements to get the effect, thus making it very straight-forward and easy to grasp. On the other hand, it doesn’t work for the odd people that keep CSS on but images off. I can’t think of a reason to do that (except for mobile browsers but they can be treated with a separate stylesheet), so I wouldn’t consider it a big issue.</p>
-
-<p>However, there is an annoying issue if you use use the Phark technique with an anchor element, something you very often do with the main page header. When you click on the link, it will have a dotted narrow border that will go on to the edge of the screen:</p>
-
-<p><code class="language-plaintext highlighter-rouge">&lt;a href="http://www.flickr.com/photos/jarkko/366928823/" title="Photo Sharing"&gt;</code>{=html}<code class="language-plaintext highlighter-rouge">&lt;img src="http://farm1.static.flickr.com/162/366928823_d5486f8cd0_o.png" width="529" height="263" alt="Outline issue with the Phark method" /&gt;</code>{=html}<code class="language-plaintext highlighter-rouge">&lt;/a&gt;</code>{=html}</p>
-
-<p>A few days ago I was reading Andy Clarke’s excellent <a href="http://www.amazon.com/Transcending-CSS-Design-Voices-Matter/dp/0321410971/">Transcending CSS</a> and on page 279 it mentioned the outline CSS property of which I’d never heard. I wasn’t very impressed about its usefulness, but somehow it got me thinking. What if that’s the blot on the Phark landscape? And lo and behold, it was!</p>
-
-<p>Just by adding</p>
-
-<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>  outline: 0;
-</code></pre></div></div>
-
-<p>to the css rule used for the image replacement fixed it. No more those “What the hell is there on the left where I can’t get?” moments on my pages.</p>
 </div>
   
 
