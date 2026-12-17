@@ -9,7 +9,7 @@ Tämä menee kategoriaan ”I can't believe this is still happening”.
 
 Edelleen saleissa kierrellessäni näen runsaasti staattisia venyttelysessioita osana palloilijoiden alkuverryttelyjä. Tässä on kaksi ongelmaa:
 
-1. Kuten uusissa suomalaisen lentopallon periaatteissa lukee, ”saliaika on lentopalloa varten”. Tämä ei tarkoita, etteikö lämmittely olisi tärkeää, mutta sen ei olisi syytä tapahtua arvokkaalla saliajalla.
+1. Kuten uusissa suomalaisen lentopallon periaatteissa lukee, ”saliaika on lentopalloa varten”.[^slp] Tämä ei tarkoita, etteikö lämmittely olisi tärkeää, mutta sen ei olisi syytä tapahtua arvokkaalla saliajalla.
 2. Staattinen venyttely ei toimi. Se ei paranna suoritusta eikä ehkäise loukkaantumisia, eikä sitä löydy tuoreista tutkimusnäyttöön perustuvista vammoja ehkäisevistä lämmittelyohjelmista. Pitkät venytykset ovat jopa haitallisia.
 
 ## Venyttely ei paranna suoritusta
@@ -37,7 +37,7 @@ Vammoja ehkäisevät lämmittelyt näyttävät aivan toisenlaisilta. Niissä har
 - Norjan lentopallon kahdella ylimmällä sarjatasolla nilkan nyrjähdykset lähes puolittuivat (0,9 → 0,5 nyrjähdystä tuhatta harjoitus- ja pelituntia kohden), kun pelaajat harjoittelivat alastulotekniikkaa ja tekivät tasapainolautaharjoitteita.[^bahr]
 - UKK-instituutin ja PARIPRE-hankkeen vuoden 2023 suositus lasten ja nuorten liikuntavammojen ehkäisyyn neuvoo tekemään neuromuskulaarisen lämmittelyn 2–3 kertaa viikossa, 15–20 minuuttia kerrallaan, jo 7-vuotiaista alkaen. Venyttelyä suosituksessa ei mainita.[^ukk]
 
-Tässä palataan ensimmäiseen kohtaan. Periaatteiden mukaan harjoittelu alkaa jo ennen salivuoroa, ja urheilullisuutta kehitetään myös salin ulkopuolella. Kun lämmittely on tehty ennen vuoroa, salissa voi toteuttaa periaatteen toisenkin kohdan: pallo liikkeelle heti, odottelu minimiin.
+Tässä palataan ensimmäiseen kohtaan. Periaatteiden mukaan harjoittelu alkaa jo ennen salivuoroa, ja urheilullisuutta kehitetään myös salin ulkopuolella.[^slp] Kun lämmittely on tehty ennen vuoroa, salissa voi toteuttaa periaatteen toisenkin kohdan: pallo liikkeelle heti, odottelu minimiin.
 
 Millainen hyvä lämmittely sitten käytännössä on? Siitä kirjoitan pian kokonaan oman jutun esimerkkilämmittelyineen.
 
@@ -49,6 +49,7 @@ Kohdennettu liikkuvuustyö on eri asia. Esimerkiksi norjalainen OSTRC-olkapääo
 
 Jos siis näet joukkueen istumassa piirissä venyttelemässä ennen treeniä, tiedät, että ne minuutit olisi voinut käyttää paremminkin.
 
+[^slp]: Suomen Lentopalloliitto (2026). *Suomalaisen lentopallon harjoittelun periaatteet.* Periaate 1: ”Saliaika on lentopalloa varten”.
 [^kay]: Kay, A. D., & Blazevich, A. J. (2012). Effect of acute static stretch on maximal muscle performance: a systematic review. *Medicine & Science in Sports & Exercise, 44*(1), 154–164. <https://doi.org/10.1249/MSS.0b013e318225cb27>
 [^chaabene]: Chaabene, H., Behm, D. G., Negra, Y., & Granacher, U. (2019). Acute effects of static stretching on muscle strength and power: an attempt to clarify previous caveats. *Frontiers in Physiology, 10*, 1468. <https://doi.org/10.3389/fphys.2019.01468>
 [^behm]: Behm, D. G., Blazevich, A. J., Kay, A. D., & McHugh, M. (2016). Acute effects of muscle stretching on physical performance, range of motion, and injury incidence in healthy active individuals: a systematic review. *Applied Physiology, Nutrition, and Metabolism, 41*(1), 1–11. <https://doi.org/10.1139/apnm-2015-0235>
