@@ -16,7 +16,7 @@ Perinteisesti sijoittumiset on esitelty staattisilla kartoilla. Ne ovat hyödyll
 
 Näiden lisäksi kun jokainen pelaaja tietää, kuka kulkee hänen edellään ja perässään kierrossa, kaiken pitäisi olla yksinkertaista. Teoriassa. Käytännössä asian sisäistäminen vaatii toistoja siinä missä mitkä tahansa pelitaidotkin. Kaikkein parhaiten nämä oppii pelitilanteessa, mutta tällöin painetilanne usein vaikeuttaa niiden muistamista ja keskittymistä. Ja tähän rakoon suunnittelemani työkalu iskee.
 
-Työkalussa on kolme osiota/tasoa. Ensimmäisessä esitellään tyyppisijoittumiset selityksineen ja vaihtoehtoineen. Se perustuu lajisääntöihin ja Outin 2018 tekemään LP Kangasalan junioreiden pelikirjaan (josta toivottavasti saamme kohta interaktiivisen version Lentislabraan). Osiossa tärkeässä osassa on interaktiivisuus ja kokeilujen mahdollisuudet. Eri pelaajia voi raahata sinne tänne ja työkalu kertoo, onko sijoittuminen näin sallittua.
+Työkalussa on kolme osiota/tasoa. Ensimmäisessä esitellään tyyppisijoittumiset selityksineen ja vaihtoehtoineen. Se perustuu lajisääntöihin ja Outin 2018 tekemään LP Kangasalan junioreiden pelikirjaan (josta toivottavasti saamme kohta interaktiivisen version [Lentislabraan](/coachinglab/lentislabra/)). Osiossa tärkeässä osassa on interaktiivisuus ja kokeilujen mahdollisuudet. Eri pelaajia voi raahata sinne tänne ja työkalu kertoo, onko sijoittuminen näin sallittua.
 
 <img src="/images/2026/vastaanotto/miksi-tassa.png?v=2" width="390" alt="Miksi tässä? -näkymä: yleispelaaja on valittuna, ja ruudulla on perustelu hänen paikalleen.">
 
@@ -28,4 +28,4 @@ Kolmas osio vie pelin vielä vaikeammalle tasolle, kun pelaajan pitää syöttä
 
 <img src="/images/2026/vastaanotto/mihin-kaikki-sijoittuvat.png?v=2" width="390" alt="Mihin kaikki sijoittuvat? -näkymä: koko joukkue on sijoitettu kentälle, ja työkalu näyttää tuloksen ”Sallittu”.">
 
-Tämä on lentislabran ensimmäinen varsinainen julkaisu. Tulevaisuudessa tavoitteena on tuottaa lisää työkaluja ja sisältöä helpottamaan lentopallovalmentajan arkea. Ottakaa kokeiluun ja kaikki palaute on tervetullutta!
+Tämä on [Lentislabran](/coachinglab/lentislabra/) ensimmäinen varsinainen julkaisu. Tulevaisuudessa tavoitteena on tuottaa lisää työkaluja ja sisältöä helpottamaan lentopallovalmentajan arkea. Ottakaa kokeiluun ja kaikki palaute on tervetullutta!
