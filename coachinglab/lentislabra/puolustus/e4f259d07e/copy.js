@@ -77,8 +77,8 @@ export const copy = {
   when: {
     raja: { text: 'Joukkue sopii etukäteen, jättääkö torjunta rajan auki vai kiinni.', src: `${SOURCE}, dia 18; Team Alberta 15U–18U (2024)` },
     'hyokkays-4-perimetri': { text: 'Kun vastustaja lyö enemmän kuin pelaa peippejä.', src: 'J. Forman, coachingvb; B. Gibboney, AVCA (2014)' },
-    'hyokkays-3': { text: 'Hyökkäyksen nopeus ratkaisee: nopeaa vastaan mennään mukaan torjumaan.', src: `${SOURCE}, dia 23` },
-    'hyokkays-3-irti-verkolta': { text: 'Hyökkäyksen nopeus ratkaisee: kun ehtii, lähdetään irti verkolta.', src: `${SOURCE}, dia 23` },
+    'hyokkays-3': { text: 'Kun ehditään, mennään mukaan torjumaan.', src: `${SOURCE}, dia 23` },
+    'hyokkays-3-irti-verkolta': { text: 'Kun torjuntaan ei ehditä, lähdetään irti verkolta puolustamaan.', src: `${SOURCE}, dia 23` },
   },
   // D20: our setter's row, the only difference between rotations in defence (owner, 13 Dec)
   ours: {
