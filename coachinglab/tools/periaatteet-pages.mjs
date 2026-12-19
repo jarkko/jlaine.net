@@ -27,6 +27,7 @@ import { createHash } from 'node:crypto';
 import { readFileSync, readdirSync, writeFileSync, mkdirSync, existsSync, rmSync } from 'node:fs';
 import { dirname, join, posix } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { OLD_LINKS, linkPageProblems, draftProblems } from './periaatteet-checks.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const KB = join(HERE, '../periaatteet');
@@ -41,10 +42,8 @@ const SITES = {
     labHome: '/coachinglab/', // the hub's back link to the lab; null drops it
     labAssets: '/coachinglab/assets/', // the lab's shared font and base stylesheet
     analytics: { src: 'https://umami.monitoring.koivupiilo.fi/script.js', websiteId: '93d749fa-bc76-4365-8093-b1f7c01fbfe9', domains: 'jlaine.net' }, // null drops the tag
-    // the self-assessment's saving (a test questionnaire); null: nothing is ever sent
-    // version: the questionnaire version the answers are validated against (sent in the body)
-    submit: { endpoint: 'https://join.koivupiilo.fi/coachinglab-test/q/itsearviointi-testi', version: 5, privacy: 'https://join.koivupiilo.fi/coachinglab-test/privacy' },
-    testTag: true, // the "testikysely" pill beside the save status
+    // the self-assessment lives on Launchpad (a test questionnaire here); the pages only link to it
+    submit: { endpoint: 'https://join.koivupiilo.fi/coachinglab-test/q/itsearviointi-testi' },
   },
   // Launchpad project pages: https://pages.koivupiilo.fi/coachinglab/ serves the bundle's root. Strict
   // CSP: default-src 'none'; script, style, img and font from 'self'; connect only to `connect`.
@@ -56,8 +55,7 @@ const SITES = {
     labHome: null, // nothing points back to jlaine.net
     labAssets: null, // the font and base stylesheet are copied into the bundle's assets/
     analytics: null, // off until there is an Umami website id for it
-    submit: { endpoint: 'https://join.koivupiilo.fi/coachinglab/q/itsearviointi-2026-27', version: 2, privacy: 'https://join.koivupiilo.fi/coachinglab/privacy' },
-    testTag: false,
+    submit: { endpoint: 'https://join.koivupiilo.fi/coachinglab/q/itsearviointi-2026-27' },
     connect: 'https://join.koivupiilo.fi/coachinglab/q/',
   },
 };
@@ -93,59 +91,9 @@ const UI = {
   footer: 'Luonnos kollegoille kommentoitavaksi. Periaatteet: Suomen Lentopalloliitto.',
   sa: {
     title: 'Itsearviointi',
-    lede: 'Arvioi, kuinka usein nämä asiat näkyvät omissa harjoituksissasi. Jokaisen periaatteen jälkeen näet, mitä periaate sanoo ja miksi.',
-    privacy: 'Vastauksia ei lähetetä minnekään eikä tallenneta palvelimelle. Ne ovat vain sivun osoitteessa omassa selaimessasi.',
-    privacySave: 'Kun lopuksi avaat profiilisi, vastauksesi tallennetaan nimettöminä.',
-    privacyLink: 'Tietosuoja',
-    saveTag: 'testikysely',
-    saving: 'Tallennetaan…',
-    saved: 'Vastaukset tallennettu',
-    saveError: 'Tallennus ei onnistunut.',
-    saveRetry: 'Yritä uudelleen',
-    start: 'Aloita',
-    stepOf: 'Periaate {i}/{n}',
-    stepOfSr: 'Periaate {i}, yhteensä {n}', // the counter for screen readers ("1/9" reads badly)
-    question: 'Kuinka usein tämä pitää paikkansa harjoituksissasi?',
-    scale: ['Harvoin', 'Joskus', 'Usein', 'Lähes aina'],
-    band: ['harvoin', 'joskus', 'usein', 'lähes aina'],
-    na: 'Ei koske minua',
-    waitHint: 'Vastaa kaikkiin, niin näet, mitä periaate sanoo.',
-    revealTitle: 'Mitä periaate sanoo ja miksi',
-    revealed: 'Periaatteen selitys näkyy vastausten alla.', // announced when it opens (the text itself is not read out)
-    source: 'Lähde:',
-    readMore: 'Lue koko periaate',
-    newTab: '(avautuu uuteen välilehteen)',
-    next: 'Seuraava periaate',
-    finish: 'Näytä profiili',
-    bgNext: 'Jatka',
-    bgStep: 'Lopuksi',
-    bgTitle: 'Taustatiedot',
-    bgLede: 'Toivomme, että vastaat kysymyksiin. Taustatietojen avulla kehitämme lajia ja valmennusmateriaaleja. Vastaaminen on vapaaehtoista.',
-    bgMulti: 'Valitse kaikki sopivat.',
-    bgSingle: 'Valitse yksi.',
-    bgClear: 'Poista valinta',
-    bgEdit: 'Muokkaa taustatietoja',
-    bgAdd: 'Lisää taustatiedot',
-    back: 'Edellinen',
-    resultTitle: 'Profiilisi',
-    resultLede: 'Pylväs näyttää, kuinka usein periaatteen asiat näkyvät harjoituksissasi keskimäärin.',
-    lowSummary: 'Nämä periaatteet näkyvät harjoituksissasi keskimäärin harvoin tai joskus:',
-    noLow: 'Jokainen periaate näkyy harjoituksissasi keskimäärin vähintään usein.',
-    average: 'Keskimäärin {band}',
-    lowTag: 'Kehityskohde',
-    lowItems: 'Harvoin tai joskus:',
-    notRated: 'Ei arvioitu',
-    print: 'Tallenna tai tulosta',
-    copyLink: 'Kopioi linkki tuloksiin',
-    copied: 'Linkki kopioitu.',
-    copiedButton: 'Linkki kopioitu',
-    copyFallback: 'Kopioi linkki tästä:',
-    linkNote: 'Linkki sisältää vastauksesi. Tallenna se, niin voit verrata tuloksia ensi vuonna.',
-    restart: 'Aloita alusta',
-    cleared: 'Vastaukset poistettiin.',
-    undo: 'Palauta vastaukset',
-    sources: 'Lähteet',
-    noscript: 'Itsearviointi tarvitsee JavaScriptin.',
+    lede: 'Itsearviointi avautuu nyt omalla sivullaan, jossa vastaat yksi vaihe kerrallaan.',
+    button: 'Avaa itsearviointi',
+    oldLinks: OLD_LINKS,
   },
 };
 
@@ -287,8 +235,7 @@ const newest = normV(LINK.versions?.[String(versionKeys.length)]);
 if (newest.s.length !== allStatements.size || newest.s.some((id) => !allStatements.has(id))) errors.push(`linkki.json: väittämät ovat muuttuneet; lisää uusi versio ${versionKeys.length + 1} (älä muuta vanhoja)`);
 if (JSON.stringify(newest.b) !== JSON.stringify(surveyShape)) errors.push(`linkki.json: taustakysymykset ovat muuttuneet; lisää uusi versio ${versionKeys.length + 1} (älä muuta vanhoja)`);
 
-if (SITE.submit && !['endpoint', 'privacy'].every((k) => /^https:\/\/[^\s"<>]+$/.test(SITE.submit[k] ?? ''))) errors.push('SITE.submit: endpoint ja privacy ovat https-osoitteita');
-if (SITE.submit && !(Number.isInteger(SITE.submit.version) && SITE.submit.version >= 1)) errors.push('SITE.submit: version (kyselyn versio, kokonaisluku 1 tai suurempi) puuttuu');
+if (!/^https:\/\/[^\s"<>]+$/.test(SITE.submit?.endpoint ?? '')) errors.push('SITE.submit: endpoint on https-osoite');
 
 const fail = () => { if (errors.length) { console.error(errors.join('\n')); process.exit(1); } };
 fail(); // the pages are built only from a valid base
@@ -332,7 +279,6 @@ const sourceList = (heading) => (pageCites.size ? `  <section class="prose sourc
 const sha = (buf) => createHash('sha1').update(buf).digest('hex').slice(0, 10);
 const hash = (f) => sha(readFileSync(join(SECTION, f)));
 const CSS = () => `${root}periaatteet.css?v=${hash('periaatteet.css')}`;
-const APP = () => `${root}itsearviointi/app.js?v=${hash('itsearviointi/app.js')}`;
 
 const order = [...byId.keys()];
 const seeAlso = (unit) => {
@@ -385,7 +331,7 @@ const toc = (entries) => `  <nav class="toc" aria-label="${esc(UI.contents)}"><h
 const hubCards = () => `  <ul class="docs">
 ${['pelaaminen', 'harjoittelu', 'valmennus'].map((k) => `    <li><a class="doc-card" href="${root}${k}/"><span class="doc-card-title">${esc(sentence(DOCS[k].title))}</span><span class="doc-card-meta">${esc(UI.hubMeta[k])}</span></a></li>`).join('\n')}
   </ul>
-  <a class="doc-card sa-card" href="${root}itsearviointi/"><span class="doc-card-title">${esc(UI.sa.title)}</span><span class="doc-card-meta">${esc(UI.saMeta)}</span><span class="cta">${esc(UI.open)}</span></a>`;
+  <a class="doc-card sa-card" href="${SITE.submit.endpoint}"><span class="doc-card-title">${esc(UI.sa.title)}</span><span class="doc-card-meta">${esc(UI.saMeta)}</span><span class="cta">${esc(UI.open)}</span></a>`;
 const pages = {};
 const bundleFiles = {}; // the bundle's generated files besides the pages
 const build = (file, fn) => { pageCites = new Set(); root = '../'.repeat(file.split('/').length - 1); curDoc = file.split('/').length > 1 ? file.split('/')[0] : null; pages[file] = fn(); };
@@ -450,8 +396,8 @@ ${V.principles.map((p) => `  <article class="unit" id="p${p.number}">
   return page({ title: V.title, body: `${body}\n${sourceList(srcHeading)}` });
 });
 
-// self-assessment: the app gets its data and copy as JSON (text pre-rendered to HTML here, with the
-// page's citations); app.js holds no Finnish
+// self-assessment: now a link page to Launchpad. The loop below still checks that every principle has
+// self-assessment statements and that their sources resolve (the statements live on in the knowledge base).
 const groups = [];
 build('itsearviointi/index.html', () => {
   for (const [doc, d] of [['harjoittelu', H], ['valmennus', V]]) {
@@ -467,25 +413,18 @@ build('itsearviointi/index.html', () => {
       groups.push({ unit: p.id, doc: d.title, docShort: d.shortTitle, label: `${p.number}. ${p.title}`, motto: p.motto ?? null, whyLabel: doc === 'harjoittelu' ? H.columns.why : null, why, href: href(p.id), items, sourcesHtml: sourceItems(pageCites) });
     }
   }
-  const nItems = groups.reduce((n, g) => n + g.items.length, 0);
-  const ui = SITE.testTag ? UI.sa : { ...UI.sa, saveTag: undefined };
-  const data = JSON.stringify({ ui, groups, link: { version: String(versionKeys.length), versions: Object.fromEntries(Object.entries(LINK.versions).map(([k, v]) => [k, normV(v)])) }, submit: SITE.submit ?? null, survey: { questions: SURVEY.questions.map((q) => ({ key: q.key, type: q.type, label: q.label, options: q.options.map((o) => ({ key: o.key, label: o.label, ...(o.exclusive ? { exclusive: true } : {}) })) })) }, count: { items: nItems, groups: groups.length } }).replace(/</g, '\\u003c');
-  // the bundle's CSP allows no inline script, not even a JSON block: the data comes as a module of
-  // its own that runs before app.js (module scripts run in document order)
-  if (SITE.bundle) bundleFiles['itsearviointi/data.js'] = `// Built by coachinglab/tools/periaatteet-pages.mjs; do not edit.\nself.saData = ${data};\n`;
+  // a static link page: the questionnaire itself is served by Launchpad (SITE.submit.endpoint)
   return page({
     title: UI.sa.title,
-    cls: 'sa',
-    extraHead: `${SITE.bundle ? `<script type="module" src="data.js?v=${sha(bundleFiles['itsearviointi/data.js'])}"></script>\n` : ''}<script type="module" src="${APP()}"></script>\n`,
+    cls: 'moved',
     body: `  <a class="crumb" href="${hub()}">${esc(UI.crumb)}</a>
-  <div id="app">
-    <h1>${esc(UI.sa.title)}</h1>
-    <p class="lede">${esc(UI.sa.lede)}</p>
-    <noscript><p class="lede">${esc(UI.sa.noscript)}</p></noscript>
-  </div>${SITE.bundle ? '' : `
-  <script type="application/json" id="sa-data">${data}</script>`}`,
+  <h1 class="doc-title">${esc(UI.sa.title)}</h1>
+  <p class="lede">${esc(UI.sa.lede)}</p>
+  <p class="moved-action"><a class="btn btn-primary" href="${esc(SITE.submit.endpoint)}">${esc(UI.sa.button)}</a></p>
+  <p class="moved-note">${esc(UI.sa.oldLinks)}</p>`,
   });
 });
+errors.push(...linkPageProblems(pages['itsearviointi/index.html'], SITE.submit.endpoint, SITE.analytics?.src));
 
 refTab = false;
 // every item has its anchor on its document's page (open questions are notes for us, not page text)
@@ -497,17 +436,19 @@ for (const [file, html] of Object.entries(pages)) {
     if (url.startsWith('/') && !outside(url)) errors.push(`${file}: osoite ${url} ei ole suhteellinen`);
   }
 }
-const app = readFileSync(join(SECTION, 'itsearviointi/app.js'), 'utf8');
-if (/jlaine\.net|\/coachinglab\//.test(app.replace(/^\s*\/\/.*$/gm, ''))) errors.push('itsearviointi/app.js: kiinteä osoite');
 for (const [f, html] of Object.entries(pages)) if (/\{\{|\{%/.test(html.replace(/^---[\s\S]*?---\n/, ''))) errors.push(`${f}: Liquid-merkintä tekstissä`);
 // The pages stay a draft for colleagues to comment on, in both targets: every footer says so, and so
 // does the hub's lede.
-const DRAFT = 'Luonnos kollegoille kommentoitavaksi';
-const missingDraft = (files) => Object.entries(files).flatMap(([f, html]) => [
-  ...(/<footer>[\s\S]*?<\/footer>/.exec(html)?.[0].includes(DRAFT) ? [] : [`${f}: luonnosmerkintä puuttuu alatunnisteesta`]),
-  ...(f === 'index.html' && !/<p class="lede">([^<]*)</.exec(html)?.[1].includes(DRAFT) ? [`${f}: luonnosmerkintä puuttuu ingressistä`] : []),
-]);
-errors.push(...missingDraft(pages));
+// A hard rule from the owner ("a draft for the foreseeable future"): after writing, every .html in the
+// output is read back and must carry the line (see assertDraftOnDisk).
+errors.push(...draftProblems(pages));
+const htmlFiles = (dir) => readdirSync(dir, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? htmlFiles(join(dir, e.name)) : e.name.endsWith('.html') ? [join(dir, e.name)] : []));
+const assertDraftOnDisk = (dir) => {
+  const found = htmlFiles(dir);
+  const bad = found.filter((f) => !readFileSync(f, 'utf8').includes('Luonnos kollegoille kommentoitavaksi.'));
+  if (bad.length || !found.length) { console.error(`luonnosmerkintä puuttuu: ${bad.join(', ') || `${dir}: ei .html-tiedostoja`}`); process.exit(1); }
+  console.error(`luonnosmerkintä: ${found.length} .html-tiedostoa, kaikissa "Luonnos kollegoille kommentoitavaksi."`);
+};
 
 // ---- output ---------------------------------------------------------------------------------
 fail();
@@ -601,7 +542,7 @@ if (SITE.bundle) {
   <h1>${esc(UI.notFound.title)}</h1>
   <p class="lede">${esc(UI.notFound.lede)}</p>
 ${hubCards()}` });
-  errors.push(...missingDraft({ '404.html': notFound }));
+  errors.push(...draftProblems({ '404.html': notFound }));
   root = '';
   const labCss = readFileSync(join(LAB_ASSETS, 'lab.css'), 'utf8');
   const FONT_RULE = "url('/coachinglab/assets/Archivo.woff') format('woff')";
@@ -611,7 +552,6 @@ ${hubCards()}` });
     '404.html': notFound,
     'periaatteet.css': readFileSync(join(SECTION, 'periaatteet.css'), 'utf8'),
     'check.svg': readFileSync(join(SECTION, 'check.svg'), 'utf8'),
-    'itsearviointi/app.js': app,
     ...bundleFiles,
     'assets/lab.css': labCss.replace(FONT_RULE, "url('Archivo.woff2') format('woff2')"),
     // converted once from the lab's Archivo.woff with fontTools (TTFont(woff); flavor = 'woff2'; save)
@@ -621,16 +561,17 @@ ${hubCards()}` });
   errors.push(...checkBundle(files));
   fail();
   const total = Object.values(files).reduce((n, x) => n + Buffer.byteLength(x), 0);
-  const summary = `${Object.keys(files).length} tiedostoa, ${MiB(total)}. Kyselyn versio: ${SITE.submit?.version}.`;
+  const summary = `${Object.keys(files).length} tiedostoa, ${MiB(total)}. Itsearviointi: ${SITE.submit.endpoint}`;
   if (process.argv.includes('--check')) { console.error(`launchpad ok. ${summary}`); process.exit(0); }
   if (OUT.startsWith(join(HERE, '../../source'))) { console.error(`${OUT}: paketti ei kuulu source/-kansioon`); process.exit(1); }
   // the out folder is ours to replace: refuse one that holds something else
-  if (existsSync(OUT) && readdirSync(OUT).length && !existsSync(join(OUT, 'itsearviointi/data.js'))) { console.error(`${OUT}: kansiossa on muuta kuin paketti; valitse toinen --out`); process.exit(1); }
+  if (existsSync(OUT) && readdirSync(OUT).length && !existsSync(join(OUT, '404.html'))) { console.error(`${OUT}: kansiossa on muuta kuin paketti; valitse toinen --out`); process.exit(1); }
   rmSync(OUT, { recursive: true, force: true });
   for (const [f, body] of Object.entries(files)) {
     mkdirSync(dirname(join(OUT, f)), { recursive: true });
     writeFileSync(join(OUT, f), body);
   }
+  assertDraftOnDisk(OUT);
   console.log(`${OUT}: ${summary}`);
   process.exit(0);
 }
@@ -643,6 +584,7 @@ if (process.argv.includes('--check')) {
   // the Launchpad bundle is built from the same files: check it as well
   const lp = spawnSync(process.execPath, [fileURLToPath(import.meta.url), '--target', 'launchpad', '--check'], { encoding: 'utf8' });
   if (lp.status !== 0) { console.error(lp.stderr.trim()); process.exit(1); }
+  assertDraftOnDisk(OUT);
   console.error(`ok. Kohdat: ${byId.size}. Lähteet: ${SRC.size}. Ristiviittaukset: ${LINKS.length}. Väittämät: ${nItems}, periaatteet: ${groups.length}. Korjaukset: ${changed}. Avoimet kysymykset: ${questions}. Taustakysymykset: ${SURVEY.questions.length}, avoimet: ${(SURVEY.openQuestions ?? []).length}. Linkin versio: ${versionKeys.length}.`);
   console.error(lp.stderr.trim());
   process.exit(0);
@@ -651,4 +593,5 @@ for (const [f, html] of Object.entries(pages)) {
   mkdirSync(dirname(join(OUT, f)), { recursive: true });
   writeFileSync(join(OUT, f), html);
 }
+assertDraftOnDisk(OUT);
 console.log(`${Object.keys(pages).length} sivua: ${Object.keys(pages).join(', ')}`);
