@@ -10,6 +10,7 @@
       <p class="meta">
         {% include post/date.html post=post page=page %}
         {% include post/reading_time.html post=post page=page %}
+        {% unless index %}{% include post/translations.html mode="links" %}{% endunless %}
       </p>
     {% endunless %}
   </header>

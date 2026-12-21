@@ -51,6 +51,8 @@ h1 { font-size: clamp(40px, 9vw, 64px); line-height: 1; font-weight: 800; font-s
 .sec { font-size: 13px; text-transform: uppercase; letter-spacing: 0.06em; font-weight: 700; color: var(--muted); margin: 48px 0 8px; }
 .lang { font-size: 11px; font-weight: 700; letter-spacing: 0.04em; color: var(--muted); border: 1px solid var(--line); border-radius: 4px; padding: 1px 5px; }
 .meta { display: flex; align-items: center; gap: 10px; }
+.posts .meta .lang-link { flex: none; padding: 1px 5px; font-size: 11px; font-weight: 700; color: var(--ink); text-decoration: none; }
+.posts .meta .lang-link:hover { border-color: var(--ink); text-decoration: none; }
 .posts { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
 .posts li { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; border-bottom: 1px solid var(--line); }
 .posts a { color: inherit; font-weight: 650; font-size: 18px; text-decoration: none; padding: 14px 0; flex: 1; }

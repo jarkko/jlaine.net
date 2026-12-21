@@ -2,6 +2,7 @@
 layout: post
 title: "Please don't static stretch in your warm-up"
 date: 2026-12-21
+translation_of: /2026/12/17/ethan-teeta-staattisia-venyttelyja-alkuverryttelyssa/
 categories: [coaching, en, volleyball]
 ---
 

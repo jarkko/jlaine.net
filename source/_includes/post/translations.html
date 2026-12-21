@@ -1,0 +1,25 @@
+{%- comment -%}
+  Links a post to its translations. A translation sets `translation_of: <url of the original>`
+  in its front matter. Usage: include post/translations.html mode="links" (in the post meta line)
+  or mode="head" (hreflang alternates).
+{%- endcomment -%}
+{%- if page.translation_of -%}
+  {%- assign tr_others = site.posts | where: "url", page.translation_of -%}
+  {%- assign tr_siblings = site.posts | where: "translation_of", page.translation_of -%}
+  {%- assign tr_others = tr_others | concat: tr_siblings -%}
+{%- else -%}
+  {%- assign tr_others = site.posts | where: "translation_of", page.url -%}
+{%- endif -%}
+{%- if include.mode == "head" and tr_others.size > 0 -%}
+  {%- assign tr_lang = nil -%}{%- for c in page.categories -%}{%- if c == 'fi' or c == 'en' or c == 'sv' -%}{%- assign tr_lang = c -%}{%- endif -%}{%- endfor -%}
+  <link rel="alternate" hreflang="{{ tr_lang }}" href="{{ page.url | prepend: site.url }}">
+{%- endif -%}
+{%- for tr in tr_others -%}
+  {%- if tr.url == page.url -%}{%- continue -%}{%- endif -%}
+  {%- assign tr_lang = nil -%}{%- for c in tr.categories -%}{%- if c == 'fi' or c == 'en' or c == 'sv' -%}{%- assign tr_lang = c -%}{%- endif -%}{%- endfor -%}
+  {%- if include.mode == "head" -%}
+  <link rel="alternate" hreflang="{{ tr_lang }}" href="{{ tr.url | prepend: site.url }}">
+  {%- else %}
+  <span class="meta-sep" aria-hidden="true"> &middot; </span><a class="translation" href="{{ tr.url | relative_url }}" hreflang="{{ tr_lang }}" lang="{{ tr_lang }}">{% case tr_lang %}{% when 'en' %}Read in English{% when 'sv' %}Läs på svenska{% else %}Lue suomeksi{% endcase %}</a>
+  {%- endif -%}
+{%- endfor -%}
