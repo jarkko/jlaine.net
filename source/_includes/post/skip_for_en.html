@@ -1,0 +1,10 @@
+{%- comment %} English lists (front page, archive): sets skip_post when another version of this post is in English. {% endcomment %}
+{%- assign skip_post = false -%}
+{%- if post.translation_of -%}
+  {%- unless post.categories contains 'en' -%}{%- assign skip_post = true -%}{%- endunless -%}
+{%- else -%}
+  {%- unless post.categories contains 'en' -%}
+    {%- assign en_versions = site.posts | where: "translation_of", post.url | where_exp: "t", "t.categories contains 'en'" -%}
+    {%- if en_versions.size > 0 -%}{%- assign skip_post = true -%}{%- endif -%}
+  {%- endunless -%}
+{%- endif -%}

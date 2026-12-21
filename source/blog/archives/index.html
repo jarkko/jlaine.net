@@ -6,7 +6,7 @@ footer: false
 
 <div id="blog-archives">
 {% for post in site.posts reversed %}
-{% if post.translation_of %}{% continue %}{% endif %}
+{% include post/skip_for_en.html %}{% if skip_post %}{% continue %}{% endif %}
 {% capture this_year %}{{ post.date | date: "%Y" }}{% endcapture %}
 {% unless year == this_year %}
   {% assign year = this_year %}

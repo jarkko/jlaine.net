@@ -5,7 +5,7 @@ layout: default
 <div class="blog-index">
   {% assign index = true %}
   {% for post in paginator.posts %}
-    {% if post.translation_of %}{% continue %}{% endif %}
+    {% include post/skip_for_en.html %}{% if skip_post %}{% continue %}{% endif %}
     <article>
       {% include article.html post=post %}
     </article>
