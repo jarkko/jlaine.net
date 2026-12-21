@@ -47,6 +47,76 @@
       
   <header>
     
+      <h1 class="entry-title"><a href="/2007/09/06/making-globalize-play-nice-with-specs/">Making Globalize Play Nice With Specs</a></h1>
+    
+    
+      <p class="meta">
+        
+
+  <time datetime="2007-09-06T00:00:00+00:00" pubdate>September 6, 2007</time>
+
+
+        
+
+  
+  
+  
+  <span class="meta-sep" aria-hidden="true"> &middot; </span><span class="reading-time">250 words &middot; 2 min read</span>
+
+
+      </p>
+    
+  </header>
+
+
+  <div class="entry-content"><p>We’re using <a href="http://www.globalize-rails.org/globalize/">Globalize</a> for our latest Rails project and I just ran against a problem when running specs with rake.</p>
+
+<p>We specify the base language and the locales our app supports in environment.rb:</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>&lt;code class="ruby"&gt;include Globalize
+Locale.set_base_language('en-US')
+SupportedLocales.define(['fi-FI', 'sv-SE', 'en-US'], 'en-US')
+&lt;/code&gt;
+</code></pre></div></div>
+
+<p>However, <code class="language-plaintext highlighter-rouge">SupportedLocales.define</code> expects that the language and country data exists in the database, otherwise it will die miserably. Of course, when you run specs with rake, it will wipe the database as its first action so you’re pretty much out of luck:</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>.../vendor/plugins/globalize/lib/globalize/localization/supported_locales.rb:282:in `setup': Globalize base language undefined! (RuntimeError)
+</code></pre></div></div>
+
+<p>I fixed this by copying the <code class="language-plaintext highlighter-rouge">db:test:clone</code> rake task from <code class="language-plaintext highlighter-rouge">[RAILS]/railties/lib/tasks/databases.rake</code> to its own file in <code class="language-plaintext highlighter-rouge">lib/tasks</code> and modifying it so that it will load some language and country fixtures automatically:</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>&lt;code class="ruby"&gt;require(File.join(RAILS_ROOT, 'vendor', 'rails', 'activerecord', 'lib', 'active_record', 'fixtures'))
+
+namespace :db do
+  namespace :test do
+    desc "Recreate the test database from the current environment's database schema"
+    task :clone =&gt; %w(db:schema:dump db:test:purge) do
+      ActiveRecord::Base.establish_connection(ActiveRecord::Base.configurations['test'])
+      ActiveRecord::Schema.verbose = false
+      Rake::Task["db:schema:load"].invoke
+      Fixtures.create_fixtures("#{RAILS_ROOT}/spec/fixtures", [:globalize_countries, :globalize_languages])
+    end
+  end
+end
+&lt;/code&gt;
+</code></pre></div></div>
+
+<p>The only thing differing from the original task is the last line creating the fixtures. For some reasons I also need to explicitly require the fixtures file on the top of the file. Aside from this, I needed to change Rakefile in the root of our Rails app to require <code class="language-plaintext highlighter-rouge">config/environment.rb</code> instead of <code class="language-plaintext highlighter-rouge">config/boot.rb</code> for everything to work.</p>
+
+<p>Of course your fixture files need to include all the languages and countries you’re specifying in your <code class="language-plaintext highlighter-rouge">SupportedLocales.define</code> call.</p>
+
+<p>After these modifications, rake runs through fine again.</p>
+</div>
+  
+
+
+    </article>
+  
+    <article>
+      
+  <header>
+    
       <h1 class="entry-title"><a href="/2007/08/22/langaton-tampere/">Langaton Tampere</a></h1>
     
     
@@ -793,39 +863,6 @@ style="display: none;"&gt;
   <div class="entry-content"><p>All the cool kids are heading to <a href="http://conferences.oreillynet.com/rails/">RailsConf</a> in less than a month from now. Dr. Nic Williams, the man who’s obviously found a way to stretch the concept of time as we know it, has now whipped up <a href="http://myconfplan.com">MyConfPlan</a>, a free service you can use to plan your conferences and share the plans with others.</p>
 
 <p>Check the site up! <a href="http://myconfplan.com/conferences/RailsConf2007/users/jarkko">My very preliminary and incomplete plan for RailsConf is open for review</a>.</p>
-</div>
-  
-
-
-    </article>
-  
-    <article>
-      
-  <header>
-    
-      <h1 class="entry-title"><a href="/2007/04/16/dotherightthing-featured-in-san-francisco-chronicle/">Dotherightthing Featured in San Francisco Chronicle</a></h1>
-    
-    
-      <p class="meta">
-        
-
-  <time datetime="2007-04-16T00:00:00+00:00" pubdate>April 16, 2007</time>
-
-
-        
-
-  
-  
-  
-  <span class="meta-sep" aria-hidden="true"> &middot; </span><span class="reading-time">27 words &middot; 1 min read</span>
-
-
-      </p>
-    
-  </header>
-
-
-  <div class="entry-content"><p>Yesterday’s <a href="http://sfgate.com/chronicle/">San Francisco Chronicle</a> ran with an article called <a href="http://sfgate.com/cgi-bin/article.cgi?f=/chronicle/archive/2007/04/15/BUG5SP63BR85.DTL&amp;type=business">Responsibility is in their sites</a>, featuring <a href="http://dotherightthing.com">dotherightthing.com</a> and including an interview with our co-founder <a href="http://blog.ryanmickle.com/">Ryan Mickle</a>. Cool stuff.</p>
 </div>
   
 

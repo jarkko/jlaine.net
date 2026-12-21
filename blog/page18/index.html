@@ -47,6 +47,65 @@
       
   <header>
     
+      <h1 class="entry-title"><a href="/2005/05/07/google-web-accelerator-considered-harmful/">Google Web Accelerator Considered Harmful</a></h1>
+    
+    
+      <p class="meta">
+        
+
+  <time datetime="2005-05-07T00:00:00+00:00" pubdate>May 7, 2005</time>
+
+
+        
+
+  
+  
+  
+  <span class="meta-sep" aria-hidden="true"> &middot; </span><span class="reading-time">640 words &middot; 4 min read</span>
+
+
+      </p>
+    
+  </header>
+
+
+  <div class="entry-content"><p>There’s risen a <a href="http://37signals.com/svn/archives2/google_web_accelerator_hey_not_so_fast_an_alert_for_web_app_designers.php">helluva</a> <a href="http://groups-beta.google.com/group/Google-Web-Accelerator">discussion</a> about Google’s new service, Google Web Accelerator. The main point of the discussion is that GWA preloads all the links on a web page (even a password-protected one), possibly deleting items in a web app or otherwise wreaking havoc.</p>
+
+<h3 id="what-is-google-web-accelerator">What is Google Web Accelerator?</h3>
+
+<p>GWA is a service that preloads all the links on a web page a user requests (note that this is not what their <a href="http://webaccelerator.google.com/webmasterhelp.html">Webmaster Help</a> indicates or what many people <a href="http://37signals.com/svn/archives2/google_web_accelerator_hey_not_so_fast_an_alert_for_web_app_designers.php#comments">claim</a>). This will theoretically (and also in practice, in many cases) make surfing a lot leaner for the user because a page behind a link is already preloaded and she will get it in front of her face in an instant when she clicks the link.</p>
+
+<h3 id="clouds-in-paradise">Clouds in paradise</h3>
+
+<p>The problem with GWA is that it follows the user everywhere, even to password-protected admin sections of web apps that have traditionally been safe harbour from e.g. web crawlers clicking links they shouldn’t. It seems that only links GWA will not prefetch are SSL-encoded (i.e. https://) pages. Unfortunately most of today’s web applications can’t use SSL because of added certificate and hardware costs.</p>
+
+<p>When the user then loads a CMS admin page with a delete link for each article, GWA happily follows each link leaving you nothing but an empty system. Not exactly what you expected a “web accelerator” to accelerate.</p>
+
+<h3 id="so-whos-to-blame">So who’s to blame</h3>
+
+<p>It has been a known (but often forgotten/ignored) fact that GET method (i.e. normal links) shouldn’t be used to change a state of a web app. However, as Simon Willison quotes in a <a href="http://simon.incutio.com/archive/2005/05/06/bad">blog entry</a>, “[SHOULD NOT] mean[s] that there may exist valid reasons in particular circumstances when the particular behavior is acceptable or even useful”. The fact that a link has been on a password-protected admin page has widely been considered as one of those “particular circumstances”.</p>
+
+<p>It’d be easy to run around bashing the stupid developers but I doubt many of us is really pure enough to throw the first stone (even if they think so). Even if it’s been stupid and relentless to use links to perform critical actions, it’s just the fact of life. No matter how much malicious pleasure the current situation might give certain people, it just doesn’t help anyone very much to put all the blame on the application developers. It’s a total pipedream that all the developers in the world would wake up overnight and go fix their “broken” apps. And the one who suffers the most is always the end user who might lose some invaluable content in the process.</p>
+
+<h3 id="lessons-learned">Lessons learned</h3>
+
+<p>This has been a good reminder for us that we should take the security considerations seriously even if we don’t store mission-critical data in our apps. Simon’s <a href="http://simon.incutio.com/archive/2005/05/06/bad">post</a> reminds that even if using POST forms for actions like deleting items might save us from Web Accelerator it doesn’t protect us from <a href="http://www.squarefree.com/securitytips/web-developers.html#CSRF">cross-site request forgery attacks</a>. They are really not a part of this post but it’s a good example of how we can learn more from these issues than what the first impression might suggest.</p>
+
+<p>But as web developers have a lot to learn from this, so does Google. It doesn’t operate in a vacuum. It doesn’t operate in a perfect world. It doesn’t operate in a web where everyone obeys the rules to the letter. They should’ve known better. But no hard feelings, if they only take this to the heart: you need not only cooperate with the standards. You also need to cooperate with the world surrounding you.</p>
+
+<p><strong>P.S.</strong> There’s also another issue with GWA, Google storing possibly extremely private data on their servers (as <a href="http://www.baekdal.com/">Thomas Baekdal</a> notes in the comments of the SvN <a href="http://37signals.com/svn/archives2/google_web_accelerator_hey_not_so_fast_an_alert_for_web_app_designers.php#comments">post</a>), but that’s a topic for another post…</p>
+
+<p><strong>P.P.S.</strong> There’s already <a href="http://david.backpackit.com/pub/37983">a trick</a> for protecting your Rails actions from GWA.</p>
+</div>
+  
+
+
+    </article>
+  
+    <article>
+      
+  <header>
+    
       <h1 class="entry-title"><a href="/2005/05/06/upgrading-mysql-on-os-x-for-rails/">Upgrading MySQL on OS X for Rails</a></h1>
     
     
@@ -418,53 +477,6 @@ end
 <p>After I got the port from Jason, I made a few small changes to the llighttpd config file I was using on my local dev server, went to Webmin (Apache =&gt; Aliases and Redirects) and pointed aaltonenshoe.com to aaltonenshoe.com:8504. Saving those settings resulted in an error in webmin but that was fixed by Jason very fast.</p>
 
 <p>My conclusion: The site now runs very, <strong>very</strong> fast without any caching.</p>
-</div>
-  
-
-
-    </article>
-  
-    <article>
-      
-  <header>
-    
-      <h1 class="entry-title"><a href="/2005/03/30/what-s-in-a-mac/">What's in a Mac?</a></h1>
-    
-    
-      <p class="meta">
-        
-
-  <time datetime="2005-03-30T00:00:00+00:00" pubdate>March 30, 2005</time>
-
-
-        
-
-  
-  
-  
-  <span class="meta-sep" aria-hidden="true"> &middot; </span><span class="reading-time">310 words &middot; 2 min read</span>
-
-
-      </p>
-    
-  </header>
-
-
-  <div class="entry-content"><p><a href="http://www.loudthinking.com">David Heinemeier Hansson</a> of <a href="http://rubyonrails.com">Ruby on Rails</a> fame has yet again stirred a hor€est by <a href="http://www.loudthinking.com/arc/000433.html">stating</a> that he would “have a hard time imagining hiring a programmer who was still on Windows for 37signals.”</p>
-
-<p>While David’s tone is (more or less intentionally) pretty provocative, most of the angry commenters seem to have taken his thoughts totally backwards:</p>
-
-<blockquote>
-  <p>Great programmers are made by talent, not by the tools and platform they choose, damn it. Saying anything remotely otherwise is incredibly ignorant. … Like I said, talent. I really don’t see any link between the above and the choice of tools.</p>
-</blockquote>
-
-<p>Well, David never said great programmers are made of the tools. But as anyone who’s read <a href="http://www.pragmaticprogrammer.com/ppbook/index.shtml">Pragmatic Programmer: From Journeyman to Master</a> knows, great hackers are passionate about the tools they use. That’s why David is concerned about the “covers both needs just fine” attitude a few of the commenters advocate.</p>
-
-<p>I wouldn’t be as harsh as David. I can imagine there are reasons why people really want to have a Windows PC. But if a developer is not passionate about making herself more productive, how could she be passionate about the project I would be hiring her for?</p>
-
-<p>What surprises me most, tho, is that still - in 2005 - the most common reason for avoiding a Mac seems to be the price. Well, let me tell you something. Powerbooks start at €1500 here in Finland, probably the most expensive corner of Europe. Believe me, you <strong>will</strong> have a hard time finding a comparative PC laptop at that price, let alone half of it.</p>
-
-<p>And to Simen Brekken, who’s starting to love his 12” PowerBook but thinks it’s too slow: it doesn’t need a new CPU. It needs more RAM. Running Photoshop, Indesign and Illustrator simultaneously is nothing spectacular for G4, as long as it has 1GB or more RAM.</p>
 </div>
   
 

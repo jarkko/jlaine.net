@@ -47,6 +47,45 @@
       
   <header>
     
+      <h1 class="entry-title"><a href="/2005/06/20/recruiting/">Recruiting</a></h1>
+    
+    
+      <p class="meta">
+        
+
+  <time datetime="2005-06-20T00:00:00+00:00" pubdate>June 20, 2005</time>
+
+
+        
+
+  
+  
+  
+  <span class="meta-sep" aria-hidden="true"> &middot; </span><span class="reading-time">99 words &middot; 1 min read</span>
+
+
+      </p>
+    
+  </header>
+
+
+  <div class="entry-content"><p><a href="http://www.joelonsoftware.com/items/2005/06/15.html">Joel Spolsky</a>:</p>
+
+<blockquote>
+  <p>Recruiting has to be done at the Bill and Steve level, not at the Gretchen level. No matter how good a recruiter you are, you can’t compensate for working at a company that people don’t want to work for; you can’t compensate for being the target of eight years of fear and loathing from the slashdot community, which very closely overlaps the people you’re trying to recruit, and you can’t compensate for the fact that a company with a market cap of $272 billion <a href="http://blogs.apress.com/archives/000449.php?author=gary_cornell">just ain’t going to see their stock price go up</a>.</p>
+</blockquote>
+
+<p>Plus a <a href="http://www.joelonsoftware.com/items/2005/06/17.html">follow-up</a>.</p>
+</div>
+  
+
+
+    </article>
+  
+    <article>
+      
+  <header>
+    
       <h1 class="entry-title"><a href="/2005/06/15/eyetv-610-coming/">EyeTV 610 Coming</a></h1>
     
     
@@ -507,65 +546,6 @@ aftercommandwait: 30
     </li>
   </ol>
 </div>
-</div>
-  
-
-
-    </article>
-  
-    <article>
-      
-  <header>
-    
-      <h1 class="entry-title"><a href="/2005/05/07/google-web-accelerator-considered-harmful/">Google Web Accelerator Considered Harmful</a></h1>
-    
-    
-      <p class="meta">
-        
-
-  <time datetime="2005-05-07T00:00:00+00:00" pubdate>May 7, 2005</time>
-
-
-        
-
-  
-  
-  
-  <span class="meta-sep" aria-hidden="true"> &middot; </span><span class="reading-time">640 words &middot; 4 min read</span>
-
-
-      </p>
-    
-  </header>
-
-
-  <div class="entry-content"><p>There’s risen a <a href="http://37signals.com/svn/archives2/google_web_accelerator_hey_not_so_fast_an_alert_for_web_app_designers.php">helluva</a> <a href="http://groups-beta.google.com/group/Google-Web-Accelerator">discussion</a> about Google’s new service, Google Web Accelerator. The main point of the discussion is that GWA preloads all the links on a web page (even a password-protected one), possibly deleting items in a web app or otherwise wreaking havoc.</p>
-
-<h3 id="what-is-google-web-accelerator">What is Google Web Accelerator?</h3>
-
-<p>GWA is a service that preloads all the links on a web page a user requests (note that this is not what their <a href="http://webaccelerator.google.com/webmasterhelp.html">Webmaster Help</a> indicates or what many people <a href="http://37signals.com/svn/archives2/google_web_accelerator_hey_not_so_fast_an_alert_for_web_app_designers.php#comments">claim</a>). This will theoretically (and also in practice, in many cases) make surfing a lot leaner for the user because a page behind a link is already preloaded and she will get it in front of her face in an instant when she clicks the link.</p>
-
-<h3 id="clouds-in-paradise">Clouds in paradise</h3>
-
-<p>The problem with GWA is that it follows the user everywhere, even to password-protected admin sections of web apps that have traditionally been safe harbour from e.g. web crawlers clicking links they shouldn’t. It seems that only links GWA will not prefetch are SSL-encoded (i.e. https://) pages. Unfortunately most of today’s web applications can’t use SSL because of added certificate and hardware costs.</p>
-
-<p>When the user then loads a CMS admin page with a delete link for each article, GWA happily follows each link leaving you nothing but an empty system. Not exactly what you expected a “web accelerator” to accelerate.</p>
-
-<h3 id="so-whos-to-blame">So who’s to blame</h3>
-
-<p>It has been a known (but often forgotten/ignored) fact that GET method (i.e. normal links) shouldn’t be used to change a state of a web app. However, as Simon Willison quotes in a <a href="http://simon.incutio.com/archive/2005/05/06/bad">blog entry</a>, “[SHOULD NOT] mean[s] that there may exist valid reasons in particular circumstances when the particular behavior is acceptable or even useful”. The fact that a link has been on a password-protected admin page has widely been considered as one of those “particular circumstances”.</p>
-
-<p>It’d be easy to run around bashing the stupid developers but I doubt many of us is really pure enough to throw the first stone (even if they think so). Even if it’s been stupid and relentless to use links to perform critical actions, it’s just the fact of life. No matter how much malicious pleasure the current situation might give certain people, it just doesn’t help anyone very much to put all the blame on the application developers. It’s a total pipedream that all the developers in the world would wake up overnight and go fix their “broken” apps. And the one who suffers the most is always the end user who might lose some invaluable content in the process.</p>
-
-<h3 id="lessons-learned">Lessons learned</h3>
-
-<p>This has been a good reminder for us that we should take the security considerations seriously even if we don’t store mission-critical data in our apps. Simon’s <a href="http://simon.incutio.com/archive/2005/05/06/bad">post</a> reminds that even if using POST forms for actions like deleting items might save us from Web Accelerator it doesn’t protect us from <a href="http://www.squarefree.com/securitytips/web-developers.html#CSRF">cross-site request forgery attacks</a>. They are really not a part of this post but it’s a good example of how we can learn more from these issues than what the first impression might suggest.</p>
-
-<p>But as web developers have a lot to learn from this, so does Google. It doesn’t operate in a vacuum. It doesn’t operate in a perfect world. It doesn’t operate in a web where everyone obeys the rules to the letter. They should’ve known better. But no hard feelings, if they only take this to the heart: you need not only cooperate with the standards. You also need to cooperate with the world surrounding you.</p>
-
-<p><strong>P.S.</strong> There’s also another issue with GWA, Google storing possibly extremely private data on their servers (as <a href="http://www.baekdal.com/">Thomas Baekdal</a> notes in the comments of the SvN <a href="http://37signals.com/svn/archives2/google_web_accelerator_hey_not_so_fast_an_alert_for_web_app_designers.php#comments">post</a>), but that’s a topic for another post…</p>
-
-<p><strong>P.P.S.</strong> There’s already <a href="http://david.backpackit.com/pub/37983">a trick</a> for protecting your Rails actions from GWA.</p>
 </div>
   
 

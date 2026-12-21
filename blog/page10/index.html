@@ -47,6 +47,43 @@
       
   <header>
     
+      <h1 class="entry-title"><a href="/2006/08/16/options-and-opinions/">Options and Opinions</a></h1>
+    
+    
+      <p class="meta">
+        
+
+  <time datetime="2006-08-16T00:00:00+00:00" pubdate>August 16, 2006</time>
+
+
+        
+
+  
+  
+  
+  <span class="meta-sep" aria-hidden="true"> &middot; </span><span class="reading-time">21 words &middot; 1 min read</span>
+
+
+      </p>
+    
+  </header>
+
+
+  <div class="entry-content"><blockquote>
+  <p>With Rails, the split is that opinions go into core and<br />
+options go into plugins.<br />
+— David Heinemeier Hansson in <a href="http://www.ruby-forum.com/topic/77473#123386">Rails-Core</a></p>
+</blockquote>
+</div>
+  
+
+
+    </article>
+  
+    <article>
+      
+  <header>
+    
       <h1 class="entry-title"><a href="/2006/08/16/caboose-doc-project-wiki/">Caboose Doc Project Wiki</a></h1>
     
     
@@ -450,78 +487,6 @@ Clerk: OK, thank you and welcome to US.</p>
 <p>I also contacted and got a very warm response from the <a href="http://www.chicago-orienteering.org/">Chicago Area Orienteering Club</a>. I’ll run a sprint-O event on Wednesday 21st, just before the conf, and they also promised me some maps where I can go training during my stay. I was even invited to a dinner by a local orienteer whose wife happens to be Finnish. Clark is renting out very nice <a href="http://www.aptschicago.com/">historic apartments around Chicago</a>, so if you’re looking for a place to stay there for longer periods, get in contact with him.</p>
 
 <p>I’m really excited about the whole trip. It’ll be my first visit to US and there are so many people I’ve known for a long time from the Rails community but whom I’ve never met in person. See you all in Chitown!</p>
-</div>
-  
-
-
-    </article>
-  
-    <article>
-      
-  <header>
-    
-      <h1 class="entry-title"><a href="/2006/06/14/hidden-rails-goodies-blank/">Hidden Rails Goodies: Blank?</a></h1>
-    
-    
-      <p class="meta">
-        
-
-  <time datetime="2006-06-14T00:00:00+00:00" pubdate>June 14, 2006</time>
-
-
-        
-
-  
-  
-  
-  <span class="meta-sep" aria-hidden="true"> &middot; </span><span class="reading-time">217 words &middot; 2 min read</span>
-
-
-      </p>
-    
-  </header>
-
-
-  <div class="entry-content"><p>When submitting forms in a web app, you often need to check whether a variable is set <em>and</em> not an empty string, because unfilled text input fields will be set but empty. In OpenACS there was a procedure called <code class="language-plaintext highlighter-rouge">exists_and_not_null</code> for this.</p>
-
-<p>In Ruby you could do something like:</p>
-
-<p><code class="language-plaintext highlighter-rouge">&lt;filter:code lang="ruby"&gt;</code>{=html}<br />
-if params[:string] and !params[:string].empty?<br />
-<code class="language-plaintext highlighter-rouge">&lt;/filter:code&gt;</code>{=html}</p>
-
-<p>However, that is both laborious and risky. If the variable happened to be something else than a string, calling <code class="language-plaintext highlighter-rouge">empty?</code> would bomb.</p>
-
-<p>Fortunately, Rails defines a pretty much undocumented method <code class="language-plaintext highlighter-rouge">blank?</code>. <code class="language-plaintext highlighter-rouge">blank?</code> is defined in the <code class="language-plaintext highlighter-rouge">Object</code> class so every possible class in a Rails app will respond to it. By default, <code class="language-plaintext highlighter-rouge">blank?</code> returns true only for <code class="language-plaintext highlighter-rouge">nil</code>, <code class="language-plaintext highlighter-rouge">false</code>, an empty array or hash and “” (an empty string, after stripping the whitespace). Of course, you can overwrite the method in your own classes to make <code class="language-plaintext highlighter-rouge">blank?</code> behave as you please for them.</p>
-
-<p><code class="language-plaintext highlighter-rouge">&lt;filter:code lang="ruby"&gt;</code>{=html}<br />
-&gt;&gt; 5.blank?<br />
-=&gt; false<br />
-&gt;&gt; o = Object.new<br />
-=&gt; #<code class="language-plaintext highlighter-rouge">&lt;Object:0x10f8c6c&gt;</code>{=html}<br />
-&gt;&gt; o.blank?<br />
-=&gt; false<br />
-&gt;&gt; n = nil<br />
-=&gt; nil<br />
-&gt;&gt; n.blank?<br />
-=&gt; true<br />
-&gt;&gt; n = “”<br />
-=&gt; “”<br />
-&gt;&gt; n.blank?<br />
-=&gt; true<br />
-&gt;&gt; f = false<br />
-=&gt; false<br />
-&gt;&gt; f.blank?<br />
-=&gt; true<br />
-<code class="language-plaintext highlighter-rouge">&lt;/filter:code&gt;</code>{=html}</p>
-
-<p>So using <code class="language-plaintext highlighter-rouge">blank?</code> you can replace the code above by</p>
-
-<p><code class="language-plaintext highlighter-rouge">&lt;filter:code lang="ruby"&gt;</code>{=html}<br />
-unless params[:string].blank?<br />
-<code class="language-plaintext highlighter-rouge">&lt;/filter:code&gt;</code>{=html}</p>
-
-<p>and you’re good to go. Enjoy!</p>
 </div>
   
 

@@ -47,6 +47,53 @@
       
   <header>
     
+      <h1 class="entry-title"><a href="/2005/03/30/what-s-in-a-mac/">What's in a Mac?</a></h1>
+    
+    
+      <p class="meta">
+        
+
+  <time datetime="2005-03-30T00:00:00+00:00" pubdate>March 30, 2005</time>
+
+
+        
+
+  
+  
+  
+  <span class="meta-sep" aria-hidden="true"> &middot; </span><span class="reading-time">310 words &middot; 2 min read</span>
+
+
+      </p>
+    
+  </header>
+
+
+  <div class="entry-content"><p><a href="http://www.loudthinking.com">David Heinemeier Hansson</a> of <a href="http://rubyonrails.com">Ruby on Rails</a> fame has yet again stirred a hor€est by <a href="http://www.loudthinking.com/arc/000433.html">stating</a> that he would “have a hard time imagining hiring a programmer who was still on Windows for 37signals.”</p>
+
+<p>While David’s tone is (more or less intentionally) pretty provocative, most of the angry commenters seem to have taken his thoughts totally backwards:</p>
+
+<blockquote>
+  <p>Great programmers are made by talent, not by the tools and platform they choose, damn it. Saying anything remotely otherwise is incredibly ignorant. … Like I said, talent. I really don’t see any link between the above and the choice of tools.</p>
+</blockquote>
+
+<p>Well, David never said great programmers are made of the tools. But as anyone who’s read <a href="http://www.pragmaticprogrammer.com/ppbook/index.shtml">Pragmatic Programmer: From Journeyman to Master</a> knows, great hackers are passionate about the tools they use. That’s why David is concerned about the “covers both needs just fine” attitude a few of the commenters advocate.</p>
+
+<p>I wouldn’t be as harsh as David. I can imagine there are reasons why people really want to have a Windows PC. But if a developer is not passionate about making herself more productive, how could she be passionate about the project I would be hiring her for?</p>
+
+<p>What surprises me most, tho, is that still - in 2005 - the most common reason for avoiding a Mac seems to be the price. Well, let me tell you something. Powerbooks start at €1500 here in Finland, probably the most expensive corner of Europe. Believe me, you <strong>will</strong> have a hard time finding a comparative PC laptop at that price, let alone half of it.</p>
+
+<p>And to Simen Brekken, who’s starting to love his 12” PowerBook but thinks it’s too slow: it doesn’t need a new CPU. It needs more RAM. Running Photoshop, Indesign and Illustrator simultaneously is nothing spectacular for G4, as long as it has 1GB or more RAM.</p>
+</div>
+  
+
+
+    </article>
+  
+    <article>
+      
+  <header>
+    
       <h1 class="entry-title"><a href="/2005/03/29/a-touch-of-mark-ii/">A Touch of Mark II</a></h1>
     
     
@@ -410,54 +457,6 @@
 <p>This reminds me of the Monday night when I went to watch <a href="http://teamamerica.com/">Team America</a> in the local cinema. Among the pre-movie commercials there was an “infomercial” from MPAA. The shoot showed several “normal-life” crimes like burglary and then ended with huge letters stating that “<strong>DOWNLOADING IS A CRIME</strong>”.</p>
 
 <p>The problem? It’s not. Distributing copyrighted material (other than fair use) is a crime in Finland, downloading is <strong>not</strong>. That seems to be a fact conveniently “forgotten” by MPAA (and RIAA, BSA, you name it…) in <em>every possible occasion</em>. Anyone smell double standards here?</p>
-</div>
-  
-
-
-    </article>
-  
-    <article>
-      
-  <header>
-    
-      <h1 class="entry-title"><a href="/2005/02/08/new-firefox-safari-exploit/">New Firefox/Safari Exploit</a></h1>
-    
-    
-      <p class="meta">
-        
-
-  <time datetime="2005-02-08T00:00:00+00:00" pubdate>February 8, 2005</time>
-
-
-        
-
-  
-  
-  
-  <span class="meta-sep" aria-hidden="true"> &middot; </span><span class="reading-time">246 words &middot; 2 min read</span>
-
-
-      </p>
-    
-  </header>
-
-
-  <div class="entry-content"><p>Both <a href="http://www.boingboing.net/2005/02/06/shmoo_group_exploit_.html">BoingBoing</a> and <a href="http://www.theregister.co.uk/2005/02/07/browsers_idn_spoofing/">The Register</a> report about a security exploit affecting most modern browsers. The vulnerability makes it possible to create links that look ok in the browser (like www.paypal.com) but that actually lead to another site that has non-7-bit-ascii characters in their address. <a href="http://secunia.com">Secunia</a> has prepared a <a href="http://secunia.com/multiple_browsers_idn_spoofing_test/">test</a> you can run to see if your browser is vulnerable to the exploit.</p>
-
-<p>In the BoingBoing story, they tell about a way to secure Firefox by changing a config parameter. However, in a later update they say that the fix doesn’t stand restarting the browser. Another update <a href="http://users.tns.net/~skingery/weblog/2005/02/permanent-fix-for-shmoo-group-exploit.html">tells</a> how to make the fix permanent. The fix is for Windows users, so here’s a rewrite of it for all Mac Firefox people:</p>
-
-<ol>
-  <li>Exit Firefox</li>
-  <li>Open ~/Library/Application Support/Firefox/Profiles/ ###.default (or default.###) in finder (### being a number of random characters)</li>
-  <li>Backup compreg.dat</li>
-  <li>Open compreg.dat in a text editor (right-click =&gt; open with… =&gt; other =&gt; select textedit or some other text editor)</li>
-  <li>Scroll down to [CONTRACTIDS] section and find this row: `mozilla.org/network/idn-service;1,{62b778a6-bce3-456b-8c31-2865fbb68c91}
-    <h1 id="change-the-1-after-idn-service-to-0-so-that-the-line-will-be-mozillaorgnetworkidn-service062b778a6-bce3-456b-8c31-2865fbb68c91">change the 1 after idn-service; to 0, so that the line will be `mozilla.org/network/idn-service;0,{62b778a6-bce3-456b-8c31-2865fbb68c91}</h1>
-  </li>
-  <li>Save the file and restart Firefox. Navigate to <a href="http://secunia.com/multiple_browsers_idn_spoofing_test/">Secunia’s test</a> and run the test. If you get a “not found” error, you should be all fine.</li>
-</ol>
-
-<p>I’ve tested the fix and it works fine for me, but I can’t promise it will for you. So stay tuned for security updates. And don’t forget Safari is vulnerable to this exploit, too, as is Opera.</p>
 </div>
   
 

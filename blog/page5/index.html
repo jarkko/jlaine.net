@@ -47,6 +47,60 @@
       
   <header>
     
+      <h1 class="entry-title"><a href="/2008/01/15/note-to-self-when-autotest-fails/">Note to Self: When Autotest Fails...</a></h1>
+    
+    
+      <p class="meta">
+        
+
+  <time datetime="2008-01-15T00:00:00+00:00" pubdate>January 15, 2008</time>
+
+
+        
+
+  
+  
+  
+  <span class="meta-sep" aria-hidden="true"> &middot; </span><span class="reading-time">150 words &middot; 1 min read</span>
+
+
+      </p>
+    
+  </header>
+
+
+  <div class="entry-content"><p>I just run into the following error when running autotest within a Rails app:</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>
+/Users/jarkko/Sites/koulutusweb/vendor/rails/activerecord/lib/../../activesupport/lib/active_support/dependencies.rb:402:in `to_constant_name': Anonymous modules have no name to be referenced by (ArgumentError)
+	from /Users/jarkko/Sites/koulutusweb/vendor/rails/activerecord/lib/../../activesupport/lib/active_support/dependencies.rb:214:in `qualified_name_for'
+	from /Users/jarkko/Sites/koulutusweb/vendor/rails/activerecord/lib/../../activesupport/lib/active_support/dependencies.rb:477:in `const_missing'
+	from /Users/jarkko/Sites/koulutusweb/vendor/plugins/rspec/lib/spec/example/example_group_factory.rb:7:in `reset'
+	from /Users/jarkko/Sites/koulutusweb/vendor/plugins/rspec/lib/spec/example/example_group_factory.rb:59
+	from /Library/Ruby/Site/1.8/rubygems/custom_require.rb:27:in `gem_original_require'
+	from /Library/Ruby/Site/1.8/rubygems/custom_require.rb:27:in `require'
+	from /Users/jarkko/Sites/koulutusweb/vendor/rails/activerecord/lib/../../activesupport/lib/active_support/dependencies.rb:496:in `require'
+	from /Users/jarkko/Sites/koulutusweb/vendor/rails/activerecord/lib/../../activesupport/lib/active_support/dependencies.rb:342:in `new_constants_in'
+	 ... 59 levels...
+	from /Library/Ruby/Gems/1.8/gems/rspec-1.0.8/lib/spec/runner/command_line.rb:17:in `run'
+	from /Library/Ruby/Gems/1.8/gems/rspec-1.0.8/bin/spec:3
+	from /usr/bin/spec:19:in `load'
+	from /usr/bin/spec:19
+</code></pre></div></div>
+
+<p>It turned out I had typed “sudo gem update zentest” to get the latest version of the gem. However, the correct way would have been to use the camel-cased version ZenTest. The funny thing is, that if you run the command in lower case (like I’m use to do with RubyGems), you <em>will</em> get ZenTest, it’s just version 3.5.0 (as opposed to 3.8 that I supposedly got).</p>
+
+<p>So here’s hoping that the next time I do the same mistake, this page will pop up from the big G.</p>
+</div>
+  
+
+
+    </article>
+  
+    <article>
+      
+  <header>
+    
       <h1 class="entry-title"><a href="/2008/01/09/sony-bmg-goes-drm-free-or-sony-bmg-the-dumbest-of-the-dumb/">Sony BMG "Goes DRM-free" (or: Sony BMG, the Dumbest of the Dumb)</a></h1>
     
     
@@ -455,76 +509,6 @@ Fields Inline”. However, I don’t get any royalties from the book sales so th
 <p>Would I swap my omnipotent Nokia for a device using years-old phone technology? In a heartbeat. While the E90 is really nice and all, it’s an epitome of feature list competition where the more buzzwords your feature list contains, the better your phone is. And while getting 3.5G speeds is really cool, the coverage is still so bad around Finland that just having Edge for a while (until the 3G iPhone comes out) wouldn’t be too bad.</p>
 
 <p>It kind of hurts me to say this as a Finn, but at the moment it seems that a newcomer in the mobile phone market has beaten the current leader pretty badly. For the customer and the market in general, that’s all but certainly a good thing.</p>
-</div>
-  
-
-
-    </article>
-  
-    <article>
-      
-  <header>
-    
-      <h1 class="entry-title"><a href="/2007/09/06/making-globalize-play-nice-with-specs/">Making Globalize Play Nice With Specs</a></h1>
-    
-    
-      <p class="meta">
-        
-
-  <time datetime="2007-09-06T00:00:00+00:00" pubdate>September 6, 2007</time>
-
-
-        
-
-  
-  
-  
-  <span class="meta-sep" aria-hidden="true"> &middot; </span><span class="reading-time">250 words &middot; 2 min read</span>
-
-
-      </p>
-    
-  </header>
-
-
-  <div class="entry-content"><p>We’re using <a href="http://www.globalize-rails.org/globalize/">Globalize</a> for our latest Rails project and I just ran against a problem when running specs with rake.</p>
-
-<p>We specify the base language and the locales our app supports in environment.rb:</p>
-
-<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>&lt;code class="ruby"&gt;include Globalize
-Locale.set_base_language('en-US')
-SupportedLocales.define(['fi-FI', 'sv-SE', 'en-US'], 'en-US')
-&lt;/code&gt;
-</code></pre></div></div>
-
-<p>However, <code class="language-plaintext highlighter-rouge">SupportedLocales.define</code> expects that the language and country data exists in the database, otherwise it will die miserably. Of course, when you run specs with rake, it will wipe the database as its first action so you’re pretty much out of luck:</p>
-
-<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>.../vendor/plugins/globalize/lib/globalize/localization/supported_locales.rb:282:in `setup': Globalize base language undefined! (RuntimeError)
-</code></pre></div></div>
-
-<p>I fixed this by copying the <code class="language-plaintext highlighter-rouge">db:test:clone</code> rake task from <code class="language-plaintext highlighter-rouge">[RAILS]/railties/lib/tasks/databases.rake</code> to its own file in <code class="language-plaintext highlighter-rouge">lib/tasks</code> and modifying it so that it will load some language and country fixtures automatically:</p>
-
-<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>&lt;code class="ruby"&gt;require(File.join(RAILS_ROOT, 'vendor', 'rails', 'activerecord', 'lib', 'active_record', 'fixtures'))
-
-namespace :db do
-  namespace :test do
-    desc "Recreate the test database from the current environment's database schema"
-    task :clone =&gt; %w(db:schema:dump db:test:purge) do
-      ActiveRecord::Base.establish_connection(ActiveRecord::Base.configurations['test'])
-      ActiveRecord::Schema.verbose = false
-      Rake::Task["db:schema:load"].invoke
-      Fixtures.create_fixtures("#{RAILS_ROOT}/spec/fixtures", [:globalize_countries, :globalize_languages])
-    end
-  end
-end
-&lt;/code&gt;
-</code></pre></div></div>
-
-<p>The only thing differing from the original task is the last line creating the fixtures. For some reasons I also need to explicitly require the fixtures file on the top of the file. Aside from this, I needed to change Rakefile in the root of our Rails app to require <code class="language-plaintext highlighter-rouge">config/environment.rb</code> instead of <code class="language-plaintext highlighter-rouge">config/boot.rb</code> for everything to work.</p>
-
-<p>Of course your fixture files need to include all the languages and countries you’re specifying in your <code class="language-plaintext highlighter-rouge">SupportedLocales.define</code> call.</p>
-
-<p>After these modifications, rake runs through fine again.</p>
 </div>
   
 
