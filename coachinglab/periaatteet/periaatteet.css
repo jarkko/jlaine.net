@@ -80,6 +80,13 @@ span.caps { display: inline-block; }
 .sa-card .doc-card-title { font-size: 24px; }
 .sa-card .cta { margin-top: 14px; }
 
+/* self-assessment: the link page to Launchpad */
+a.btn { display: inline-flex; align-items: center; justify-content: center; text-decoration: none; }
+.moved-action { margin: 0 0 20px; }
+.moved .btn { min-width: min(100%, 260px); }
+.moved-note { color: var(--muted); font-size: 15px; margin: 0; max-width: 34em; }
+@media (max-width: 480px) { .moved .btn { display: flex; width: 100%; } }
+
 /* self-assessment */
 .sa-intro .meta-line { color: var(--muted); font-size: 15px; margin: -16px 0 24px; }
 .privacy { font-size: 15px; color: var(--muted); margin: 0 0 28px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 12px; }
